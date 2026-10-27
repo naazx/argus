@@ -1,0 +1,8 @@
+id,owner,kind
+ACC001,Олена Іваненко,personal
+ACC002,"Коваль, Петро",personal
+ACC003,Ірина Мельник,personal
+BIZ001,"ТОВ ""Сонях""",business
+SHOP01,Супермаркет «Колосок»,merchant
+SHOP02,Кав'ярня «Зерно»,merchant
+SHOP03,Інтернет-магазин «Гаджет»,merchant
