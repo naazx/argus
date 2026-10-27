@@ -8,5 +8,17 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 # compile_commands.json потрібен редактору для автодоповнення
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
+# Без Qt можна зібрати логіку й тести, наприклад на CI
+option(ARGUS_BUILD_APP "Збирати Qt-застосунок" ON)
+option(ARGUS_BUILD_TESTS "Збирати тести" ON)
+
 add_subdirectory(core)   # логіка, без Qt
-add_subdirectory(app)    # Qt-інтерфейс
+
+if(ARGUS_BUILD_APP)
+    add_subdirectory(app)    # Qt-інтерфейс
+endif()
+
+if(ARGUS_BUILD_TESTS)
+    enable_testing()
+    add_subdirectory(tests)
+endif()
