@@ -6,6 +6,8 @@
 - Logic lives in `code/core/` (library `argus_core`, standard library only, no Qt). The Qt app in `code/app/` only shows it.
 - Current state and plan: `docs/Загальний план.md`. After each stage: add a dated note in `docs/Розробка/` (what was done, decisions, a "Qt: що нового" section, what was checked) and update the plan and `README.md`. Dated notes are not rewritten.
 - Work in stages; after each stage the app builds and all tests pass. Commit and push straight to `main`, no branches or PRs.
+- Each stage also gets an explanation file `docs/Пояснення/Етап N — <тема>.md` for the owner, who knows C++ but not Qt: walk through every new or changed file (logic and Qt), what each class and method does and why, the Qt concepts used, and likely defense questions. After a stage, stop: the owner reviews the code with the explanation, we discuss it, and only then start the next stage.
+- At the end: UML diagrams and the explanatory note (звіт).
 - Checks, from `code/`: `cmake --preset debug && cmake --build --preset debug && ctest --preset debug`.
 - Write explanatory comments in both the core and the app (what it is for, what is Qt-specific). The owner deletes comments once understood; do not re-add deleted ones.
 - Notes and code comments are in Ukrainian; identifiers in English.
