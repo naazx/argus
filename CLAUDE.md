@@ -1,0 +1,11 @@
+# Argus
+
+Курсовий з ООП (варіант 7), C++17 і Qt 6 Widgets, CMake.
+
+- Before writing code, read `docs/Принципи коду.md`: classic OOP (classes, inheritance, abstract classes, interfaces as pure virtual classes), RAII and `unique_ptr` ownership, SOLID, no singletons or globals. If a change does not fit, update that note in the same change.
+- Logic lives in `code/core/` (library `argus_core`, standard library only, no Qt). The Qt app in `code/app/` only shows it.
+- Current state and plan: `docs/Загальний план.md`. After each stage: add a dated note in `docs/Розробка/` (what was done, decisions, a "Qt: що нового" section, what was checked) and update the plan and `README.md`. Dated notes are not rewritten.
+- Work in stages; after each stage the app builds and all tests pass. Commit and push straight to `main`, no branches or PRs.
+- Checks, from `code/`: `cmake --preset debug && cmake --build --preset debug && ctest --preset debug`.
+- Write explanatory comments in both the core and the app (what it is for, what is Qt-specific). The owner deletes comments once understood; do not re-add deleted ones.
+- Notes and code comments are in Ukrainian; identifiers in English.
