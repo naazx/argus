@@ -8,6 +8,7 @@
 - Work in stages; after each stage the app builds and all tests pass. Commit and push straight to `main`, no branches or PRs.
 - Each stage also gets an explanation file `docs/Пояснення/Етап N — <тема>.md` for the owner, who knows C++ but not Qt: walk through every new or changed file (logic and Qt), what each class and method does and why, the Qt concepts used, and likely defense questions. After a stage, stop: the owner reviews the code with the explanation, we discuss it, and only then start the next stage.
 - At the end: UML diagrams and the explanatory note (звіт).
+- `docs/` is the source of truth; a copy lives in the owner's Obsidian vault `mind` (folder `Argus`). After changing notes, sync it: `rsync -a --exclude .DS_Store --exclude .obsidian docs/ ~/Library/Mobile\ Documents/iCloud~md~obsidian/Documents/mind/Argus/`.
 - Checks, from `code/`: `cmake --preset debug && cmake --build --preset debug && ctest --preset debug`.
 - Write explanatory comments in both the core and the app (what it is for, what is Qt-specific). The owner deletes comments once understood; do not re-add deleted ones.
 - Notes and code comments are in Ukrainian; identifiers in English.
