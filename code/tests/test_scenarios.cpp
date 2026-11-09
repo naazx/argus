@@ -7,6 +7,7 @@
 
 #include "argus/account_takeover_scenario.h"
 #include "argus/card_testing_scenario.h"
+#include "argus/cycle_laundering_scenario.h"
 #include "argus/default_generator.h"
 #include "argus/money_mule_scenario.h"
 
@@ -84,6 +85,26 @@ TEST_CASE("MoneyMuleScenario: гроші приходять і швидко ро
     CHECK(fraud.front()->amount() - sentOut < static_cast<Cents>(fraud.size())); // остача — менше копійки на частину
 }
 
+TEST_CASE("CycleLaunderingScenario: два кола між новими рахунками, суми під лімітом")
+{
+    GeneratedData data;
+    const auto fraud = inject(CycleLaunderingScenario(), data);
+
+    REQUIRE(fraud.size() >= 6);
+    REQUIRE(fraud.size() % 2 == 0); // два однакові кола
+    const std::size_t ring = fraud.size() / 2;
+    for (std::size_t i = 0; i < fraud.size(); ++i) {
+        CHECK(fraud[i]->type() == TransactionType::Transfer);
+        CHECK(fraud[i]->amount() < 10'000'00);
+        CHECK(fraud[i]->from()[0] == 'L');
+        if (i + 1 < fraud.size()) {
+            CHECK(fraud[i]->to() == fraud[i + 1]->from());   // гроші йдуть далі по ланцюжку
+            CHECK(fraud[i + 1]->amount() < fraud[i]->amount()); // мінус комісія
+        }
+    }
+    CHECK(fraud[ring - 1]->to() == fraud[0]->from()); // коло замкнулось
+}
+
 TEST_CASE("makeDefaultGenerator: усі сценарії присутні")
 {
     const GeneratedData data = makeDefaultGenerator(42).generate();
@@ -92,7 +113,8 @@ TEST_CASE("makeDefaultGenerator: усі сценарії присутні")
     for (const auto& label : data.labels.all())
         ++byScenario[label.second];
 
-    CHECK(byScenario.size() == 3);
+    CHECK(byScenario.size() == 4);
+    CHECK(byScenario["cycle_laundering"] >= 3 * 6);
     CHECK(byScenario["card_testing"] >= 4 * 5);
     CHECK(byScenario["account_takeover"] >= 4);
     CHECK(byScenario["money_mule"] >= 3 * 5);

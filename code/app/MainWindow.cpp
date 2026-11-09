@@ -23,7 +23,7 @@
 #include "argus/dataset_loader.h"
 #include "argus/dataset_writer.h"
 #include "argus/default_generator.h"
-#include "argus/default_rules.h"
+#include "argus/rule_factory.h"
 #include "argus/evaluator.h"
 #include "argus/version.h"
 
@@ -175,7 +175,7 @@ void MainWindow::loadFolder(const QString& directory)
 void MainWindow::showDataset(
     std::unique_ptr<argus::TransactionSet> data, std::unique_ptr<argus::Labels> labels, const QString& title)
 {
-    argus::Analyzer analyzer = argus::makeDefaultAnalyzer();
+    argus::Analyzer analyzer = argus::RuleFactory().create(argus::RuleSettings());
     auto report = std::make_unique<argus::Report>(analyzer.run(*data));
 
     // Спершу вкладки переходять на нові дані, і лише потім старі видаляються:

@@ -4,8 +4,8 @@
 #include <vector>
 
 #include "argus/default_generator.h"
-#include "argus/default_rules.h"
 #include "argus/evaluator.h"
+#include "argus/rule_factory.h"
 
 using namespace argus;
 
@@ -77,15 +77,25 @@ TEST_CASE("Evaluator: покриття сценаріїв")
 TEST_CASE("Стандартні правила на згенерованих даних")
 {
     const GeneratedData generated = makeDefaultGenerator(42).generate();
-    Analyzer analyzer = makeDefaultAnalyzer();
+    Analyzer analyzer = RuleFactory().create(RuleSettings());
     const Report report = analyzer.run(generated.data);
     const Evaluator evaluator;
     const auto quality = evaluator.evaluate(report, generated.labels);
 
-    // Поріг і частота не помиляються на звичайних клієнтах, а разом правила знаходять більшість шахрайства.
+    // Поріг, частота і цикл не помиляються на звичайних клієнтах, а разом правила знаходять
+    // більшість шахрайства.
+    REQUIRE(quality.size() == 6); // 5 правил і «усі разом»
     CHECK(quality[0].precision() == 1.0);
     CHECK(quality[1].precision() == 1.0);
+    CHECK(quality[3].precision() == 1.0);
     CHECK(quality.back().recall() >= 0.5);
+
+    // Складене правило знаходить те саме, що й відхилення, але майже без хибних тривог.
+    const RuleQuality& deviation = quality[2];
+    const RuleQuality& combined = quality[4];
+    CHECK(combined.truePositives == deviation.truePositives);
+    CHECK(combined.precision() > 0.8);
+    CHECK(deviation.precision() < 0.5);
 
     for (const ScenarioCoverage& scenario : evaluator.coverage(report, generated.labels)) {
         CAPTURE(scenario.scenario);

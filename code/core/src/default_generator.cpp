@@ -4,6 +4,7 @@
 
 #include "argus/account_takeover_scenario.h"
 #include "argus/card_testing_scenario.h"
+#include "argus/cycle_laundering_scenario.h"
 #include "argus/money_mule_scenario.h"
 
 namespace argus {
@@ -17,6 +18,7 @@ DataGenerator makeDefaultGenerator(unsigned seed)
     generator.addScenario(std::make_unique<CardTestingScenario>(), 4);
     generator.addScenario(std::make_unique<AccountTakeoverScenario>(), 4);
     generator.addScenario(std::make_unique<MoneyMuleScenario>(), 3);
+    generator.addScenario(std::make_unique<CycleLaunderingScenario>(), 3);
     return generator;
 }
 

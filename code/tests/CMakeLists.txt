@@ -12,7 +12,9 @@ FetchContent_MakeAvailable(doctest)
 add_executable(argus_tests
     main.cpp
     test_analyzer.cpp
+    test_composite_rule.cpp
     test_csv_reader.cpp
+    test_cycle_rule.cpp
     test_dataset_loader.cpp
     test_dataset_writer.cpp
     test_datetime.cpp

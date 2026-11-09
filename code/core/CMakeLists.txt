@@ -3,13 +3,15 @@ add_library(argus_core
     src/account_takeover_scenario.cpp
     src/analyzer.cpp
     src/card_testing_scenario.cpp
+    src/composite_rule.cpp
+    src/cycle_laundering_scenario.cpp
+    src/cycle_rule.cpp
     src/csv_reader.cpp
     src/dataset_loader.cpp
     src/dataset_writer.cpp
     src/data_generator.cpp
     src/datetime.cpp
     src/default_generator.cpp
-    src/default_rules.cpp
     src/deviation_rule.cpp
     src/errors.cpp
     src/evaluator.cpp
@@ -23,6 +25,7 @@ add_library(argus_core
     src/naive_frequency_rule.cpp
     src/report.cpp
     src/rule.cpp
+    src/rule_factory.cpp
     src/threshold_rule.cpp
     src/transaction.cpp
     src/transaction_set.cpp

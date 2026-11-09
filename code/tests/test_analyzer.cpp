@@ -6,9 +6,9 @@
 #include <vector>
 
 #include "argus/dataset_loader.h"
-#include "argus/default_rules.h"
 #include "argus/errors.h"
 #include "argus/frequency_rule.h"
+#include "argus/rule_factory.h"
 #include "argus/threshold_rule.h"
 #include "rule_test_data.h"
 
@@ -99,17 +99,19 @@ TEST_CASE("Стандартні правила на прикладі з data/ з
 {
     const std::string dir = ARGUS_DATA_DIR;
     const LoadResult loaded = DatasetLoader().load(dir + "/accounts.csv", dir + "/transactions.csv");
-    Analyzer analyzer = makeDefaultAnalyzer();
+    Analyzer analyzer = RuleFactory().create(RuleSettings());
     const Report report = analyzer.run(loaded.data);
 
     CHECK(report.analyzedCount() == 18);
     CHECK(report.countFor("Поріг") == 1);
     CHECK(report.countFor("Частота") == 2);
     CHECK(report.countFor("Відхилення") == 1);
+    CHECK(report.countFor("Цикл") == 0);
+    CHECK(report.countFor("Незвична велика сума") == 1);
 
     // Четверта й п'ята покупки по 1 грн за хвилину, а потім велика покупка на тому ж сайті.
     CHECK(report.suspiciousCount() == 3);
     CHECK(report.isSuspicious("T0015"));
     CHECK(report.isSuspicious("T0016"));
-    CHECK(report.findingsFor("T0017").size() == 2); // і поріг, і відхилення
+    CHECK(report.findingsFor("T0017").size() == 3); // поріг, відхилення і їхня комбінація
 }
