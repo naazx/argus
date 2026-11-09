@@ -17,6 +17,7 @@
 #include <QVBoxLayout>
 
 #include "DisplayText.h"
+#include "PerformancePage.h"
 #include "QualityPage.h"
 #include "TransactionsPage.h"
 #include "argus/dataset_loader.h"
@@ -89,6 +90,8 @@ QWidget* MainWindow::createCentralArea()
     tabs_->addTab(transactionsPage_, "Транзакції");
     qualityPage_ = new QualityPage(tabs_);
     tabs_->addTab(qualityPage_, "Якість правил");
+    performancePage_ = new PerformancePage(tabs_);
+    tabs_->addTab(performancePage_, "Швидкодія");
     layout->addWidget(tabs_);
     return area;
 }

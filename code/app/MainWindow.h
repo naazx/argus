@@ -12,6 +12,7 @@
 
 class QLabel;
 class QTabWidget;
+class PerformancePage;
 class QualityPage;
 class TransactionsPage;
 
@@ -54,4 +55,5 @@ private:
     QTabWidget* tabs_ = nullptr;
     TransactionsPage* transactionsPage_ = nullptr;
     QualityPage* qualityPage_ = nullptr;
+    PerformancePage* performancePage_ = nullptr;
 };

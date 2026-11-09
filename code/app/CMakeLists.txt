@@ -9,6 +9,8 @@ qt_add_executable(argus
     DisplayText.cpp
     MainWindow.h
     MainWindow.cpp
+    PerformancePage.h
+    PerformancePage.cpp
     QualityPage.h
     QualityPage.cpp
     TransactionTableModel.h
