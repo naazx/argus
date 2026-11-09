@@ -33,6 +33,19 @@ public:
     std::vector<std::size_t> seenCounts;
 };
 
+// Спостерігач для тестів: записує, про які транзакції і скільки спрацювань йому повідомили.
+class RecordingObserver final : public AnalysisObserver {
+public:
+    void onTransactionAnalyzed(const Transaction& transaction, const std::vector<Finding>& findings) override
+    {
+        ids.push_back(transaction.id());
+        hits += findings.size();
+    }
+
+    std::vector<std::string> ids;
+    std::size_t hits = 0;
+};
+
 } // namespace
 
 TEST_CASE("Analyzer: правило бачить лише минуле")
@@ -114,4 +127,70 @@ TEST_CASE("Стандартні правила на прикладі з data/ з
     CHECK(report.isSuspicious("T0015"));
     CHECK(report.isSuspicious("T0016"));
     CHECK(report.findingsFor("T0017").size() == 3); // поріг, відхилення і їхня комбінація
+}
+
+TEST_CASE("Analyzer: живий режим дає те саме, що пакетний")
+{
+    RuleTestData data;
+    data.pay(0, 1).pay(1, 1).pay(2, 1).pay(3, 1).pay(100, 1).pay(101, 1);
+
+    Analyzer batch;
+    batch.addRule(std::make_unique<FrequencyRule>(FrequencyLimits{3, 60}));
+    const Report expected = batch.run(data.set());
+
+    Analyzer live;
+    live.addRule(std::make_unique<FrequencyRule>(FrequencyLimits{3, 60}));
+    RecordingObserver observer;
+    live.subscribe(&observer);
+    live.start(data.set());
+    std::size_t hits = 0;
+    for (const Transaction& transaction : data.set().transactions())
+        hits += live.feed(transaction).size();
+
+    CHECK(hits == expected.findings().size());
+    CHECK(live.liveReport().findings().size() == expected.findings().size());
+    CHECK(live.liveReport().analyzedCount() == 6);
+    CHECK(observer.ids.size() == 6); // про кожну транзакцію, і про чесні теж
+    CHECK(observer.hits == hits);
+}
+
+TEST_CASE("Analyzer: спостерігачі в пакетному режимі і відписка")
+{
+    RuleTestData data;
+    data.pay(0, 1).pay(1, 1);
+    Analyzer analyzer;
+    RecordingObserver first;
+    RecordingObserver second;
+    analyzer.subscribe(&first);
+    analyzer.subscribe(&first); // повторна підписка не дублює
+    analyzer.subscribe(&second);
+    analyzer.run(data.set());
+    CHECK(first.ids.size() == 2);
+    CHECK(second.ids.size() == 2);
+
+    analyzer.unsubscribe(&second);
+    analyzer.run(data.set());
+    CHECK(first.ids.size() == 4);
+    CHECK(second.ids.size() == 2);
+    CHECK_THROWS_AS(analyzer.subscribe(nullptr), ValidationError);
+}
+
+TEST_CASE("Analyzer: некоректна транзакція в живому режимі нічого не псує")
+{
+    RuleTestData data;
+    data.pay(10, 1).pay(20, 1).pay(30, 1);
+    const auto& t = data.set().transactions();
+
+    Analyzer analyzer;
+    analyzer.addRule(std::make_unique<FrequencyRule>(FrequencyLimits{2, 60}));
+    CHECK_THROWS_AS(analyzer.feed(t[0]), ValidationError); // ще не почали
+    CHECK_THROWS_AS(analyzer.liveReport(), ValidationError);
+
+    analyzer.start(data.set());
+    analyzer.feed(t[1]);
+    CHECK_THROWS_AS(analyzer.feed(t[0]), ValidationError); // час назад
+    CHECK_THROWS_AS(analyzer.feed(t[1]), ValidationError); // повторний id
+    // Якби відхилені транзакції потрапили у вікно правила, тут було б 4 операції і спрацювання.
+    CHECK(analyzer.feed(t[2]).empty());
+    CHECK(analyzer.liveReport().analyzedCount() == 2);
 }

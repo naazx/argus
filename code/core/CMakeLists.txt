@@ -19,13 +19,17 @@ add_library(argus_core
     src/frequency_benchmark.cpp
     src/frequency_rule.cpp
     src/generator_context.cpp
+    src/json_parser.cpp
+    src/json_value.cpp
     src/labels.cpp
     src/money.cpp
     src/money_mule_scenario.cpp
     src/naive_frequency_rule.cpp
     src/report.cpp
+    src/report_writer.cpp
     src/rule.cpp
     src/rule_factory.cpp
+    src/rule_settings_file.cpp
     src/threshold_rule.cpp
     src/transaction.cpp
     src/transaction_set.cpp

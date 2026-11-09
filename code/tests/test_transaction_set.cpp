@@ -98,3 +98,18 @@ TEST_CASE("TransactionSet: вказівники в індексах не псу�
     CHECK(moved.outgoing("ACC1").front() == first);
     CHECK(moved.outgoing("ACC1").back()->id() == "T9999");
 }
+
+TEST_CASE("TransactionSet: пошук за id і перевірка без додавання")
+{
+    TransactionSet set = makeSetWithAccounts();
+    set.add(payment("T1", 100));
+
+    REQUIRE(set.findTransaction("T1") != nullptr);
+    CHECK(set.findTransaction("T1")->timestamp() == 100);
+    CHECK(set.findTransaction("T2") == nullptr);
+
+    CHECK_NOTHROW(set.checkCanAdd(payment("T2", 100)));
+    CHECK_THROWS_AS(set.checkCanAdd(payment("T1", 200)), ValidationError);
+    CHECK_THROWS_AS(set.checkCanAdd(payment("T2", 50)), ValidationError);
+    CHECK(set.transactionCount() == 1); // перевірка нічого не додала
+}

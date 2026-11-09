@@ -16,7 +16,19 @@ void TransactionSet::addAccount(Account account)
 
 void TransactionSet::add(Transaction transaction)
 {
-    if (transactionIds_.count(transaction.id()) != 0)
+    checkCanAdd(transaction);
+
+    const Transaction& stored = transactions_.emplace_back(std::move(transaction));
+    byId_.emplace(stored.id(), &stored);
+    if (!stored.from().empty())
+        outgoing_[stored.from()].push_back(&stored);
+    if (!stored.to().empty())
+        incoming_[stored.to()].push_back(&stored);
+}
+
+void TransactionSet::checkCanAdd(const Transaction& transaction) const
+{
+    if (byId_.count(transaction.id()) != 0)
         throw ValidationError("транзакція " + transaction.id() + " уже існує");
     if (!transactions_.empty() && transaction.timestamp() < transactions_.back().timestamp())
         throw ValidationError("транзакція " + transaction.id() + " (" + formatTimestamp(transaction.timestamp())
@@ -25,13 +37,12 @@ void TransactionSet::add(Transaction transaction)
         requireKnownAccount(transaction.from(), transaction);
     if (!transaction.to().empty())
         requireKnownAccount(transaction.to(), transaction);
+}
 
-    transactionIds_.insert(transaction.id());
-    const Transaction& stored = transactions_.emplace_back(std::move(transaction));
-    if (!stored.from().empty())
-        outgoing_[stored.from()].push_back(&stored);
-    if (!stored.to().empty())
-        incoming_[stored.to()].push_back(&stored);
+const Transaction* TransactionSet::findTransaction(const std::string& id) const
+{
+    const auto it = byId_.find(id);
+    return it == byId_.end() ? nullptr : it->second;
 }
 
 const Account* TransactionSet::findAccount(const AccountId& id) const

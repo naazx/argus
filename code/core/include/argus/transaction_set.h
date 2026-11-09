@@ -3,7 +3,6 @@
 #include <deque>
 #include <string>
 #include <unordered_map>
-#include <unordered_set>
 
 #include "argus/transaction_history.h"
 
@@ -31,6 +30,13 @@ public:
     // або час менший за час попередньої транзакції.
     void add(Transaction transaction);
 
+    // Ті самі перевірки, що в add, але без додавання. Потрібна живому режиму Analyzer:
+    // перевірити транзакцію ДО того, як її побачать правила.
+    void checkCanAdd(const Transaction& transaction) const;
+
+    // nullptr, якщо транзакції з таким id немає. O(1).
+    const Transaction* findTransaction(const std::string& id) const;
+
     const Account* findAccount(const AccountId& id) const override;
     const TransactionList& outgoing(const AccountId& id) const override;
     const TransactionList& incoming(const AccountId& id) const override;
@@ -50,7 +56,7 @@ private:
     std::unordered_map<AccountId, Account> accounts_;
     std::unordered_map<AccountId, TransactionList> outgoing_;
     std::unordered_map<AccountId, TransactionList> incoming_;
-    std::unordered_set<std::string> transactionIds_;
+    std::unordered_map<std::string, const Transaction*> byId_; // id → транзакція в transactions_
 };
 
 } // namespace argus
