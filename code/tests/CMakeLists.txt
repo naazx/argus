@@ -17,6 +17,7 @@ add_executable(argus_tests
     test_dataset_writer.cpp
     test_datetime.cpp
     test_evaluator.cpp
+    test_frequency_benchmark.cpp
     test_generator.cpp
     test_labels.cpp
     test_money.cpp
