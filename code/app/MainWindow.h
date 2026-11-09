@@ -12,6 +12,7 @@
 
 class QLabel;
 class QTabWidget;
+class QualityPage;
 class TransactionsPage;
 
 // Головне вікно: зверху зведення, нижче вкладки. Меню «Файл» відкриває папку з даними,
@@ -52,4 +53,5 @@ private:
     QLabel* summary_ = nullptr;
     QTabWidget* tabs_ = nullptr;
     TransactionsPage* transactionsPage_ = nullptr;
+    QualityPage* qualityPage_ = nullptr;
 };

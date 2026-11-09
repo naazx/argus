@@ -3,10 +3,14 @@ qt_standard_project_setup()
 
 qt_add_executable(argus
     main.cpp
+    ChartStyle.h
+    ChartStyle.cpp
     DisplayText.h
     DisplayText.cpp
     MainWindow.h
     MainWindow.cpp
+    QualityPage.h
+    QualityPage.cpp
     TransactionTableModel.h
     TransactionTableModel.cpp
     TransactionsPage.h

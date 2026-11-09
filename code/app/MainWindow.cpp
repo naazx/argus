@@ -17,11 +17,13 @@
 #include <QVBoxLayout>
 
 #include "DisplayText.h"
+#include "QualityPage.h"
 #include "TransactionsPage.h"
 #include "argus/dataset_loader.h"
 #include "argus/dataset_writer.h"
 #include "argus/default_generator.h"
 #include "argus/default_rules.h"
+#include "argus/evaluator.h"
 #include "argus/version.h"
 
 MainWindow::MainWindow(QWidget* parent)
@@ -85,6 +87,8 @@ QWidget* MainWindow::createCentralArea()
     tabs_ = new QTabWidget(area);
     transactionsPage_ = new TransactionsPage(tabs_);
     tabs_->addTab(transactionsPage_, "Транзакції");
+    qualityPage_ = new QualityPage(tabs_);
+    tabs_->addTab(qualityPage_, "Якість правил");
     layout->addWidget(tabs_);
     return area;
 }
@@ -174,6 +178,12 @@ void MainWindow::showDataset(
     // Спершу вкладки переходять на нові дані, і лише потім старі видаляються:
     // жодна вкладка ні на мить не дивиться на знищений об'єкт.
     transactionsPage_->setSource(data.get(), report.get(), labels.get());
+    if (labels) {
+        const argus::Evaluator evaluator;
+        qualityPage_->showQuality(evaluator.evaluate(*report, *labels), evaluator.coverage(*report, *labels));
+    } else {
+        qualityPage_->showNoLabels();
+    }
     data_ = std::move(data);
     report_ = std::move(report);
     labels_ = std::move(labels);
