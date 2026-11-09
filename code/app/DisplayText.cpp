@@ -19,6 +19,8 @@ QString scenarioTitle(const std::string& scenario)
         return "захоплення рахунку";
     if (scenario == "money_mule")
         return "дроп";
+    if (scenario == "cycle_laundering")
+        return "карусель";
     return fromStd(scenario);
 }
 

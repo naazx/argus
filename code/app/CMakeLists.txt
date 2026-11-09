@@ -13,6 +13,8 @@ qt_add_executable(argus
     PerformancePage.cpp
     QualityPage.h
     QualityPage.cpp
+    RulesPage.h
+    RulesPage.cpp
     TransactionTableModel.h
     TransactionTableModel.cpp
     TransactionsPage.h

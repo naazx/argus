@@ -34,6 +34,13 @@ void setCell(QTableWidget* table, int row, int column, const QString& text, bool
     table->setItem(row, column, item);
 }
 
+// Висота рівно під усі рядки, щоб таблицю не треба було прокручувати.
+void fitHeightToRows(QTableWidget* table)
+{
+    const int rows = table->rowCount() * table->verticalHeader()->defaultSectionSize();
+    table->setMinimumHeight(table->horizontalHeader()->height() + rows + 2 * table->frameWidth());
+}
+
 QTableWidget* makeTable(const QStringList& headers, QWidget* parent)
 {
     auto* table = new QTableWidget(0, static_cast<int>(headers.size()), parent);
@@ -67,8 +74,8 @@ QualityPage::QualityPage(QWidget* parent)
 
     auto* layout = new QVBoxLayout(this);
     layout->addWidget(hint_);
-    layout->addLayout(tables, 1);
-    layout->addWidget(chartView_, 2);
+    layout->addLayout(tables);
+    layout->addWidget(chartView_, 1);
 
     showNoLabels();
 }
@@ -110,6 +117,7 @@ void QualityPage::fillRulesTable(const std::vector<argus::RuleQuality>& quality)
         setCell(rules_, row, 6, QString::number(q.f1(), 'f', 2), true);
     }
     rules_->resizeColumnsToContents();
+    fitHeightToRows(rules_);
 }
 
 void QualityPage::fillScenariosTable(const std::vector<argus::ScenarioCoverage>& coverage)
@@ -121,6 +129,7 @@ void QualityPage::fillScenariosTable(const std::vector<argus::ScenarioCoverage>&
         setCell(scenarios_, row, 1, QString("%1 з %2").arg(c.caught).arg(c.total), true);
     }
     scenarios_->resizeColumnsToContents();
+    fitHeightToRows(scenarios_);
 }
 
 void QualityPage::showChart(const std::vector<argus::RuleQuality>& quality)

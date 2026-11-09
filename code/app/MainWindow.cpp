@@ -11,6 +11,7 @@
 #include <QLabel>
 #include <QMenuBar>
 #include <QMessageBox>
+#include <QStatusBar>
 #include <QStringList>
 #include <QTabWidget>
 #include <QToolBar>
@@ -19,11 +20,11 @@
 #include "DisplayText.h"
 #include "PerformancePage.h"
 #include "QualityPage.h"
+#include "RulesPage.h"
 #include "TransactionsPage.h"
 #include "argus/dataset_loader.h"
 #include "argus/dataset_writer.h"
 #include "argus/default_generator.h"
-#include "argus/rule_factory.h"
 #include "argus/evaluator.h"
 #include "argus/version.h"
 
@@ -88,8 +89,12 @@ QWidget* MainWindow::createCentralArea()
     tabs_ = new QTabWidget(area);
     transactionsPage_ = new TransactionsPage(tabs_);
     tabs_->addTab(transactionsPage_, "Транзакції");
+    rulesPage_ = new RulesPage(tabs_);
+    tabs_->addTab(rulesPage_, "Правила");
     qualityPage_ = new QualityPage(tabs_);
     tabs_->addTab(qualityPage_, "Якість правил");
+    // Власний сигнал сторінки правил → метод вікна, який заново аналізує дані.
+    connect(rulesPage_, &RulesPage::settingsApplied, this, &MainWindow::applySettings);
     performancePage_ = new PerformancePage(tabs_);
     tabs_->addTab(performancePage_, "Швидкодія");
     layout->addWidget(tabs_);
@@ -175,24 +180,46 @@ void MainWindow::loadFolder(const QString& directory)
 void MainWindow::showDataset(
     std::unique_ptr<argus::TransactionSet> data, std::unique_ptr<argus::Labels> labels, const QString& title)
 {
-    argus::Analyzer analyzer = argus::RuleFactory().create(argus::RuleSettings());
-    auto report = std::make_unique<argus::Report>(analyzer.run(*data));
+    auto report = std::make_unique<argus::Report>(argus::RuleFactory().create(settings_).run(*data));
 
     // Спершу вкладки переходять на нові дані, і лише потім старі видаляються:
     // жодна вкладка ні на мить не дивиться на знищений об'єкт.
-    transactionsPage_->setSource(data.get(), report.get(), labels.get());
-    if (labels) {
-        const argus::Evaluator evaluator;
-        qualityPage_->showQuality(evaluator.evaluate(*report, *labels), evaluator.coverage(*report, *labels));
-    } else {
-        qualityPage_->showNoLabels();
-    }
+    showResults(data.get(), report.get(), labels.get());
     data_ = std::move(data);
     report_ = std::move(report);
     labels_ = std::move(labels);
 
     setWindowTitle("Argus — " + title);
     updateSummary();
+}
+
+void MainWindow::applySettings(const argus::RuleSettings& settings)
+{
+    try {
+        // Фабрика перевіряє параметри (кидає ValidationError) ще до того, як ми щось змінили.
+        argus::Analyzer analyzer = argus::RuleFactory().create(settings);
+        settings_ = settings;
+        if (data_) {
+            auto report = std::make_unique<argus::Report>(analyzer.run(*data_));
+            showResults(data_.get(), report.get(), labels_.get());
+            report_ = std::move(report);
+            updateSummary();
+        }
+        statusBar()->showMessage("Правила застосовано", 3'000); // рядок стану внизу вікна, зникне за 3 с
+    } catch (const argus::ArgusError& error) {
+        QMessageBox::critical(this, "Некоректні налаштування", fromStd(error.what()));
+    }
+}
+
+void MainWindow::showResults(const argus::TransactionSet* data, const argus::Report* report, const argus::Labels* labels)
+{
+    transactionsPage_->setSource(data, report, labels);
+    if (labels != nullptr) {
+        const argus::Evaluator evaluator;
+        qualityPage_->showQuality(evaluator.evaluate(*report, *labels), evaluator.coverage(*report, *labels));
+    } else {
+        qualityPage_->showNoLabels();
+    }
 }
 
 void MainWindow::showLoadProblems(const std::vector<argus::ParseError>& problems)

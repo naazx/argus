@@ -8,12 +8,14 @@
 #include "argus/errors.h"
 #include "argus/labels.h"
 #include "argus/report.h"
+#include "argus/rule_factory.h"
 #include "argus/transaction_set.h"
 
 class QLabel;
 class QTabWidget;
 class PerformancePage;
 class QualityPage;
+class RulesPage;
 class TransactionsPage;
 
 // Головне вікно: зверху зведення, нижче вкладки. Меню «Файл» відкриває папку з даними,
@@ -43,17 +45,23 @@ private:
     // Аналізує набір і показує його в усіх вкладках. labels може бути nullptr.
     void showDataset(std::unique_ptr<argus::TransactionSet> data, std::unique_ptr<argus::Labels> labels,
         const QString& title);
+    // Нові налаштування правил: перевірити, запам'ятати і заново проаналізувати поточні дані.
+    void applySettings(const argus::RuleSettings& settings);
+    // Роздати дані й результат вкладкам.
+    void showResults(const argus::TransactionSet* data, const argus::Report* report, const argus::Labels* labels);
     void showLoadProblems(const std::vector<argus::ParseError>& problems);
     void updateSummary();
 
     std::unique_ptr<argus::TransactionSet> data_;
     std::unique_ptr<argus::Report> report_;
     std::unique_ptr<argus::Labels> labels_;
+    argus::RuleSettings settings_; // з якими правилами аналізуємо; змінює вкладка «Правила»
 
     // Віджети створюються з батьком і належать вікну: Qt видалить їх сам. Тут лише вказівники.
     QLabel* summary_ = nullptr;
     QTabWidget* tabs_ = nullptr;
     TransactionsPage* transactionsPage_ = nullptr;
+    RulesPage* rulesPage_ = nullptr;
     QualityPage* qualityPage_ = nullptr;
     PerformancePage* performancePage_ = nullptr;
 };
