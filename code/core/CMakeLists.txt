@@ -3,11 +3,14 @@ add_library(argus_core
     src/analyzer.cpp
     src/csv_reader.cpp
     src/dataset_loader.cpp
+    src/data_generator.cpp
     src/datetime.cpp
     src/default_rules.cpp
     src/deviation_rule.cpp
     src/errors.cpp
+    src/fraud_scenario.cpp
     src/frequency_rule.cpp
+    src/generator_context.cpp
     src/labels.cpp
     src/money.cpp
     src/naive_frequency_rule.cpp
