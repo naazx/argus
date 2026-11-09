@@ -2,6 +2,7 @@
 
 #include <QAbstractTableModel>
 
+#include "argus/labels.h"
 #include "argus/report.h"
 #include "argus/transaction_set.h"
 
@@ -12,19 +13,19 @@
 // перевизначає ці віртуальні методи. Це поділ Model/View: ті самі дані можна показати
 // різними view, а view не знає, звідки дані.
 //
-// Модель не володіє даними: вона лише дивиться на TransactionSet і Report, якими володіє
-// MainWindow. Тому зберігає вказівники на const.
+// Модель не володіє даними: вона лише дивиться на TransactionSet, Report і Labels, якими
+// володіє MainWindow. Тому зберігає вказівники на const.
 class TransactionTableModel final : public QAbstractTableModel {
     Q_OBJECT
 
 public:
-    enum Column { Id, Time, From, To, Amount, Type, Rules, ColumnCount };
+    enum Column { Id, Time, From, To, Amount, Type, Rules, Scenario, ColumnCount };
 
     explicit TransactionTableModel(QObject* parent = nullptr);
 
-    // Показати інші дані (або нічого, якщо nullptr). Обидва об'єкти мають жити, доки
-    // модель їх показує.
-    void setSource(const argus::TransactionSet* data, const argus::Report* report);
+    // Показати інші дані (або нічого, якщо nullptr). Об'єкти мають жити, доки модель їх
+    // показує. labels може бути nullptr: тоді колонка «Насправді» порожня.
+    void setSource(const argus::TransactionSet* data, const argus::Report* report, const argus::Labels* labels);
 
     // Транзакція в рядку row; nullptr, якщо такого рядка немає.
     const argus::Transaction* transactionAt(int row) const;
@@ -42,4 +43,5 @@ private:
 
     const argus::TransactionSet* data_ = nullptr;
     const argus::Report* report_ = nullptr;
+    const argus::Labels* labels_ = nullptr;
 };

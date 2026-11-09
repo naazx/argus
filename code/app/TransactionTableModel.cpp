@@ -3,36 +3,24 @@
 #include <QColor>
 #include <QStringList>
 
+#include "DisplayText.h"
 #include "argus/datetime.h"
 #include "argus/money.h"
-
-namespace {
-
-QString typeTitle(argus::TransactionType type)
-{
-    switch (type) {
-    case argus::TransactionType::Payment: return "оплата";
-    case argus::TransactionType::Transfer: return "переказ";
-    case argus::TransactionType::Withdrawal: return "зняття";
-    case argus::TransactionType::Deposit: return "поповнення";
-    }
-    return {};
-}
-
-} // namespace
 
 TransactionTableModel::TransactionTableModel(QObject* parent)
     : QAbstractTableModel(parent)
 {
 }
 
-void TransactionTableModel::setSource(const argus::TransactionSet* data, const argus::Report* report)
+void TransactionTableModel::setSource(
+    const argus::TransactionSet* data, const argus::Report* report, const argus::Labels* labels)
 {
     // beginResetModel/endResetModel кажуть усім view: «дані змінились повністю, забудьте
     // старі рядки й перечитайте все». Без цього таблиця показувала б застарілий вміст.
     beginResetModel();
     data_ = data;
     report_ = report;
+    labels_ = labels;
     endResetModel();
 }
 
@@ -91,13 +79,14 @@ QVariant TransactionTableModel::data(const QModelIndex& index, int role) const
 QVariant TransactionTableModel::displayText(const argus::Transaction& transaction, int column) const
 {
     switch (column) {
-    case Id: return QString::fromStdString(transaction.id());
-    case Time: return QString::fromStdString(argus::formatTimestamp(transaction.timestamp()));
-    case From: return QString::fromStdString(transaction.from());
-    case To: return QString::fromStdString(transaction.to());
-    case Amount: return QString::fromStdString(argus::formatMoney(transaction.amount())) + " ₴";
+    case Id: return fromStd(transaction.id());
+    case Time: return fromStd(argus::formatTimestamp(transaction.timestamp()));
+    case From: return fromStd(transaction.from());
+    case To: return fromStd(transaction.to());
+    case Amount: return fromStd(argus::formatMoney(transaction.amount())) + " ₴";
     case Type: return typeTitle(transaction.type());
     case Rules: return ruleNames(transaction);
+    case Scenario: return labels_ == nullptr ? QString() : scenarioTitle(labels_->scenarioOf(transaction.id()));
     default: return {};
     }
 }
@@ -114,6 +103,7 @@ QVariant TransactionTableModel::headerData(int section, Qt::Orientation orientat
     case Amount: return "Сума";
     case Type: return "Тип";
     case Rules: return "Спрацювали правила";
+    case Scenario: return "Насправді";
     default: return {};
     }
 }
@@ -124,7 +114,7 @@ QString TransactionTableModel::ruleNames(const argus::Transaction& transaction) 
         return {};
     QStringList names;
     for (const argus::Finding* finding : report_->findingsFor(transaction.id()))
-        names << QString::fromStdString(finding->ruleName);
+        names << fromStd(finding->ruleName);
     return names.join(", ");
 }
 
@@ -132,6 +122,6 @@ QString TransactionTableModel::reasons(const argus::Transaction& transaction) co
 {
     QStringList lines;
     for (const argus::Finding* finding : report_->findingsFor(transaction.id()))
-        lines << QString::fromStdString(finding->ruleName + ": " + finding->reason);
+        lines << fromStd(finding->ruleName + ": " + finding->reason);
     return lines.join("\n");
 }

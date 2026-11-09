@@ -3,10 +3,14 @@ qt_standard_project_setup()
 
 qt_add_executable(argus
     main.cpp
+    DisplayText.h
+    DisplayText.cpp
     MainWindow.h
     MainWindow.cpp
     TransactionTableModel.h
     TransactionTableModel.cpp
+    TransactionsPage.h
+    TransactionsPage.cpp
 )
 
 target_link_libraries(argus PRIVATE

@@ -1,43 +1,34 @@
 #include "MainWindow.h"
 
+#include <climits>
 #include <filesystem>
 #include <utility>
 
 #include <QAction>
 #include <QDir>
 #include <QFileDialog>
-#include <QHeaderView>
+#include <QInputDialog>
 #include <QLabel>
 #include <QMenuBar>
 #include <QMessageBox>
-#include <QPlainTextEdit>
-#include <QSplitter>
 #include <QStringList>
-#include <QTableView>
+#include <QTabWidget>
 #include <QToolBar>
 #include <QVBoxLayout>
 
-#include "TransactionTableModel.h"
+#include "DisplayText.h"
+#include "TransactionsPage.h"
 #include "argus/dataset_loader.h"
-#include "argus/datetime.h"
+#include "argus/dataset_writer.h"
+#include "argus/default_generator.h"
 #include "argus/default_rules.h"
-#include "argus/money.h"
 #include "argus/version.h"
-
-namespace {
-
-QString fromStd(const std::string& text)
-{
-    return QString::fromStdString(text);
-}
-
-} // namespace
 
 MainWindow::MainWindow(QWidget* parent)
     : QMainWindow(parent)
 {
     setWindowTitle("Argus " + fromStd(argus::version()));
-    resize(1000, 650);
+    resize(1100, 700);
 
     createActions();
     setCentralWidget(createCentralArea());
@@ -56,15 +47,27 @@ void MainWindow::createActions()
     auto* openSampleAction = new QAction("Відкрити приклад", this);
     connect(openSampleAction, &QAction::triggered, this, &MainWindow::openSample);
 
+    auto* generate = new QAction("Згенерувати дані…", this);
+    generate->setShortcut(QKeySequence::New); // ⌘N
+    connect(generate, &QAction::triggered, this, &MainWindow::generateData);
+
+    auto* save = new QAction("Зберегти дані…", this);
+    save->setShortcut(QKeySequence::Save); // ⌘S
+    connect(save, &QAction::triggered, this, &MainWindow::saveData);
+
     // На macOS Qt сам переносить це меню у верхній рядок екрана, як у всіх Mac-програм.
     QMenu* fileMenu = menuBar()->addMenu("Файл");
     fileMenu->addAction(openFolder);
     fileMenu->addAction(openSampleAction);
+    fileMenu->addAction(generate);
+    fileMenu->addSeparator();
+    fileMenu->addAction(save);
 
     QToolBar* toolBar = addToolBar("Файл");
     toolBar->setMovable(false);
     toolBar->addAction(openFolder);
     toolBar->addAction(openSampleAction);
+    toolBar->addAction(generate);
 }
 
 QWidget* MainWindow::createCentralArea()
@@ -78,29 +81,11 @@ QWidget* MainWindow::createCentralArea()
     summary_->setWordWrap(true);
     layout->addWidget(summary_);
 
-    model_ = new TransactionTableModel(this);
-    table_ = new QTableView(area);
-    table_->setModel(model_);
-    table_->setSelectionBehavior(QAbstractItemView::SelectRows);
-    table_->setSelectionMode(QAbstractItemView::SingleSelection);
-    table_->verticalHeader()->hide();
-    table_->horizontalHeader()->setStretchLastSection(true);
-
-    details_ = new QPlainTextEdit(area);
-    details_->setReadOnly(true);
-    details_->setPlaceholderText("Виберіть транзакцію, щоб побачити, чому вона підозріла.");
-
-    // QSplitter — дві частини з роздільником, який користувач може тягнути мишкою.
-    auto* splitter = new QSplitter(Qt::Vertical, area);
-    splitter->addWidget(table_);
-    splitter->addWidget(details_);
-    splitter->setStretchFactor(0, 3); // таблиці втричі більше місця, ніж подробицям
-    splitter->setStretchFactor(1, 1);
-    layout->addWidget(splitter);
-
-    // Модель виділення існує лише після setModel. Її сигнал currentRowChanged приходить
-    // щоразу, коли користувач вибирає інший рядок (мишкою або стрілками).
-    connect(table_->selectionModel(), &QItemSelectionModel::currentRowChanged, this, &MainWindow::showDetails);
+    // QTabWidget — вкладки; кожна вкладка — окремий віджет зі своєю відповідальністю.
+    tabs_ = new QTabWidget(area);
+    transactionsPage_ = new TransactionsPage(tabs_);
+    tabs_->addTab(transactionsPage_, "Транзакції");
+    layout->addWidget(tabs_);
     return area;
 }
 
@@ -118,28 +103,57 @@ void MainWindow::openSample()
     loadFolder(ARGUS_SAMPLE_DIR);
 }
 
+void MainWindow::generateData()
+{
+    // Маленький діалог з полем для числа. ok == false, якщо користувач натиснув «Скасувати».
+    bool ok = false;
+    const int seed = QInputDialog::getInt(this, "Згенерувати дані",
+        "Зерно генератора (те саме зерно — ті самі дані):", 42, 0, INT_MAX, 1, &ok);
+    if (!ok)
+        return;
+
+    try {
+        argus::GeneratedData generated = argus::makeDefaultGenerator(static_cast<unsigned>(seed)).generate();
+        showDataset(std::make_unique<argus::TransactionSet>(std::move(generated.data)),
+            std::make_unique<argus::Labels>(std::move(generated.labels)), QString("згенеровано, зерно %1").arg(seed));
+    } catch (const std::exception& error) {
+        QMessageBox::critical(this, "Не вдалося згенерувати дані", fromStd(error.what()));
+    }
+}
+
+void MainWindow::saveData()
+{
+    if (!data_) {
+        QMessageBox::information(this, "Немає даних", "Спершу відкрийте або згенеруйте дані.");
+        return;
+    }
+    const QString directory = QFileDialog::getExistingDirectory(this, "Папка, куди зберегти CSV-файли");
+    if (directory.isEmpty())
+        return;
+
+    try {
+        argus::DatasetWriter().write(directory.toStdString(), *data_, labels_ ? *labels_ : argus::Labels());
+        QMessageBox::information(this, "Збережено", "У папці " + directory + " записано accounts.csv, transactions.csv і labels.csv.");
+    } catch (const argus::ArgusError& error) {
+        QMessageBox::critical(this, "Не вдалося зберегти", fromStd(error.what()));
+    }
+}
+
 void MainWindow::loadFolder(const QString& directory)
 {
     try {
         // toStdString дає UTF-8, і саме його std::filesystem чекає на macOS.
         const std::filesystem::path folder = directory.toStdString();
-        argus::LoadResult loaded = argus::DatasetLoader().load(folder / "accounts.csv", folder / "transactions.csv");
+        const argus::DatasetLoader loader;
+        argus::LoadResult loaded = loader.load(folder / "accounts.csv", folder / "transactions.csv");
 
-        auto data = std::make_unique<argus::TransactionSet>(std::move(loaded.data));
-        argus::Analyzer analyzer = argus::makeDefaultAnalyzer();
-        auto report = std::make_unique<argus::Report>(analyzer.run(*data));
+        // labels.csv необов'язковий: є — оцінимо якість правил, немає — просто покажемо дані.
+        std::unique_ptr<argus::Labels> labels;
+        if (std::filesystem::exists(folder / "labels.csv"))
+            labels = std::make_unique<argus::Labels>(loader.loadLabels(folder / "labels.csv", loaded.problems));
 
-        // Спершу модель переходить на нові дані, і лише потім старі видаляються:
-        // таблиця жодної миті не дивиться на знищений об'єкт.
-        model_->setSource(data.get(), report.get());
-        data_ = std::move(data);
-        report_ = std::move(report);
-
-        table_->resizeColumnsToContents();
-        details_->clear();
-        setWindowTitle("Argus — " + QDir(directory).dirName());
-        updateSummary();
-
+        showDataset(std::make_unique<argus::TransactionSet>(std::move(loaded.data)), std::move(labels),
+            QDir(directory).dirName());
         if (!loaded.problems.empty())
             showLoadProblems(loaded.problems);
     } catch (const argus::ArgusError& error) {
@@ -149,6 +163,23 @@ void MainWindow::loadFolder(const QString& directory)
         // Непередбачена помилка (наприклад, забракло пам'яті) — теж не падаємо.
         QMessageBox::critical(this, "Неочікувана помилка", fromStd(error.what()));
     }
+}
+
+void MainWindow::showDataset(
+    std::unique_ptr<argus::TransactionSet> data, std::unique_ptr<argus::Labels> labels, const QString& title)
+{
+    argus::Analyzer analyzer = argus::makeDefaultAnalyzer();
+    auto report = std::make_unique<argus::Report>(analyzer.run(*data));
+
+    // Спершу вкладки переходять на нові дані, і лише потім старі видаляються:
+    // жодна вкладка ні на мить не дивиться на знищений об'єкт.
+    transactionsPage_->setSource(data.get(), report.get(), labels.get());
+    data_ = std::move(data);
+    report_ = std::move(report);
+    labels_ = std::move(labels);
+
+    setWindowTitle("Argus — " + title);
+    updateSummary();
 }
 
 void MainWindow::showLoadProblems(const std::vector<argus::ParseError>& problems)
@@ -167,7 +198,7 @@ void MainWindow::showLoadProblems(const std::vector<argus::ParseError>& problems
 void MainWindow::updateSummary()
 {
     if (!data_ || !report_) {
-        summary_->setText("Відкрийте папку з accounts.csv і transactions.csv (⌘O) або «Відкрити приклад».");
+        summary_->setText("Відкрийте папку з accounts.csv і transactions.csv (⌘O), приклад або згенеруйте дані (⌘N).");
         return;
     }
 
@@ -175,37 +206,11 @@ void MainWindow::updateSummary()
     for (const auto& rule : report_->ruleNames())
         counts << QString("%1: %2").arg(fromStd(rule)).arg(report_->countFor(rule));
 
-    summary_->setText(QString("Транзакцій: %1 · підозрілих: %2 · спрацювання правил — %3")
-            .arg(report_->analyzedCount())
-            .arg(report_->suspiciousCount())
-            .arg(counts.join(", ")));
-}
-
-void MainWindow::showDetails(const QModelIndex& current)
-{
-    const argus::Transaction* transaction = model_->transactionAt(current.row());
-    if (transaction == nullptr || !report_) {
-        details_->clear();
-        return;
-    }
-
-    QStringList lines;
-    lines << QString("%1 · %2 · %3 ₴")
-                 .arg(fromStd(transaction->id()), fromStd(argus::formatTimestamp(transaction->timestamp())),
-                     fromStd(argus::formatMoney(transaction->amount())));
-    lines << QString("Від: %1   Кому: %2")
-                 .arg(transaction->from().empty() ? "—" : fromStd(transaction->from()),
-                     transaction->to().empty() ? "—" : fromStd(transaction->to()));
-    lines << "";
-
-    const auto findings = report_->findingsFor(transaction->id());
-    if (findings.empty())
-        lines << "Жодне правило не спрацювало.";
-    for (const argus::Finding* finding : findings) {
-        lines << QString("• %1 (підозра %2%): %3")
-                     .arg(fromStd(finding->ruleName))
-                     .arg(qRound(finding->score * 100))
-                     .arg(fromStd(finding->reason));
-    }
-    details_->setPlainText(lines.join("\n"));
+    QString text = QString("Транзакцій: %1 · підозрілих: %2 · спрацювання правил — %3")
+                       .arg(report_->analyzedCount())
+                       .arg(report_->suspiciousCount())
+                       .arg(counts.join(", "));
+    if (labels_)
+        text += QString(" · насправді шахрайських: %1").arg(labels_->count());
+    summary_->setText(text);
 }
