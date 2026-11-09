@@ -11,6 +11,7 @@
 #include "argus/rule_factory.h"
 #include "argus/transaction_set.h"
 
+class LivePage;
 class QLabel;
 class QTabWidget;
 class PerformancePage;
@@ -19,7 +20,7 @@ class RulesPage;
 class TransactionsPage;
 
 // Головне вікно: зверху зведення, нижче вкладки. Меню «Файл» відкриває папку з даними,
-// приклад або генерує нові дані; «Зберегти дані…» записує поточний набір у CSV.
+// приклад або генерує нові дані, зберігає дані, звіт (CSV / JSON) і налаштування правил (JSON).
 //
 // Вікно володіє даними, результатом аналізу й мітками (unique_ptr), а вкладки лише на них дивляться.
 class MainWindow final : public QMainWindow {
@@ -37,6 +38,9 @@ private:
     void openSample();
     void generateData();
     void saveData();
+    void saveReport();
+    void openRuleSettings();
+    void saveRuleSettings();
 
     // Завантажує accounts.csv і transactions.csv (і labels.csv, якщо є) з папки.
     // Помилки показує в діалогах, а не пропускає далі: програма не падає.
@@ -61,6 +65,7 @@ private:
     QLabel* summary_ = nullptr;
     QTabWidget* tabs_ = nullptr;
     TransactionsPage* transactionsPage_ = nullptr;
+    LivePage* livePage_ = nullptr;
     RulesPage* rulesPage_ = nullptr;
     QualityPage* qualityPage_ = nullptr;
     PerformancePage* performancePage_ = nullptr;

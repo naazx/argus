@@ -7,6 +7,8 @@ qt_add_executable(argus
     ChartStyle.cpp
     DisplayText.h
     DisplayText.cpp
+    LivePage.h
+    LivePage.cpp
     MainWindow.h
     MainWindow.cpp
     PerformancePage.h

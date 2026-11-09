@@ -18,6 +18,7 @@
 #include <QVBoxLayout>
 
 #include "DisplayText.h"
+#include "LivePage.h"
 #include "PerformancePage.h"
 #include "QualityPage.h"
 #include "RulesPage.h"
@@ -26,6 +27,8 @@
 #include "argus/dataset_writer.h"
 #include "argus/default_generator.h"
 #include "argus/evaluator.h"
+#include "argus/report_writer.h"
+#include "argus/rule_settings_file.h"
 #include "argus/version.h"
 
 MainWindow::MainWindow(QWidget* parent)
@@ -59,6 +62,15 @@ void MainWindow::createActions()
     save->setShortcut(QKeySequence::Save); // ⌘S
     connect(save, &QAction::triggered, this, &MainWindow::saveData);
 
+    auto* saveReport = new QAction("Зберегти звіт…", this);
+    saveReport->setShortcut(QKeySequence("Ctrl+E")); // у Qt «Ctrl» на Mac означає ⌘, тож це ⌘E
+    connect(saveReport, &QAction::triggered, this, &MainWindow::saveReport);
+
+    auto* openRules = new QAction("Відкрити налаштування правил…", this);
+    connect(openRules, &QAction::triggered, this, &MainWindow::openRuleSettings);
+    auto* saveRules = new QAction("Зберегти налаштування правил…", this);
+    connect(saveRules, &QAction::triggered, this, &MainWindow::saveRuleSettings);
+
     // На macOS Qt сам переносить це меню у верхній рядок екрана, як у всіх Mac-програм.
     QMenu* fileMenu = menuBar()->addMenu("Файл");
     fileMenu->addAction(openFolder);
@@ -66,6 +78,10 @@ void MainWindow::createActions()
     fileMenu->addAction(generate);
     fileMenu->addSeparator();
     fileMenu->addAction(save);
+    fileMenu->addAction(saveReport);
+    fileMenu->addSeparator();
+    fileMenu->addAction(openRules);
+    fileMenu->addAction(saveRules);
 
     QToolBar* toolBar = addToolBar("Файл");
     toolBar->setMovable(false);
@@ -89,6 +105,8 @@ QWidget* MainWindow::createCentralArea()
     tabs_ = new QTabWidget(area);
     transactionsPage_ = new TransactionsPage(tabs_);
     tabs_->addTab(transactionsPage_, "Транзакції");
+    livePage_ = new LivePage(tabs_);
+    tabs_->addTab(livePage_, "Живий режим");
     rulesPage_ = new RulesPage(tabs_);
     tabs_->addTab(rulesPage_, "Правила");
     qualityPage_ = new QualityPage(tabs_);
@@ -148,6 +166,64 @@ void MainWindow::saveData()
         QMessageBox::information(this, "Збережено", "У папці " + directory + " записано accounts.csv, transactions.csv і labels.csv.");
     } catch (const argus::ArgusError& error) {
         QMessageBox::critical(this, "Не вдалося зберегти", fromStd(error.what()));
+    }
+}
+
+void MainWindow::saveReport()
+{
+    if (!data_ || !report_) {
+        QMessageBox::information(this, "Немає звіту", "Спершу відкрийте або згенеруйте дані.");
+        return;
+    }
+    // Системне вікно «Зберегти як»; фільтр задає, які розширення пропонувати.
+    QString selectedFilter;
+    QString file = QFileDialog::getSaveFileName(
+        this, "Зберегти звіт", "report.csv", "Таблиця CSV (*.csv);;JSON (*.json)", &selectedFilter);
+    if (file.isEmpty())
+        return;
+    // Якщо розширення не вказали, беремо його з вибраного фільтра.
+    if (!file.endsWith(".csv", Qt::CaseInsensitive) && !file.endsWith(".json", Qt::CaseInsensitive))
+        file += selectedFilter.contains("json") ? ".json" : ".csv";
+
+    try {
+        // Фабричний метод вибирає нащадка ReportWriter за розширенням; далі — звичайний
+        // поліморфний виклик write, і вікну байдуже, який це формат.
+        const std::filesystem::path path = file.toStdString();
+        argus::ReportWriter::forFile(path)->write(path, *report_, *data_);
+        statusBar()->showMessage("Звіт збережено: " + file, 5'000);
+    } catch (const argus::ArgusError& error) {
+        QMessageBox::critical(this, "Не вдалося зберегти звіт", fromStd(error.what()));
+    }
+}
+
+void MainWindow::openRuleSettings()
+{
+    const QString file = QFileDialog::getOpenFileName(this, "Відкрити налаштування правил", "", "JSON (*.json)");
+    if (file.isEmpty())
+        return;
+    try {
+        const argus::RuleSettings settings = argus::RuleSettingsFile().load(file.toStdString());
+        rulesPage_->setSettings(settings); // показати у формі
+        applySettings(settings);           // і застосувати
+    } catch (const argus::ArgusError& error) {
+        // FileError, ParseError (не JSON — з рядком і стовпчиком) або ValidationError (не те значення).
+        QMessageBox::critical(this, "Не вдалося відкрити налаштування", fromStd(error.what()));
+    }
+}
+
+void MainWindow::saveRuleSettings()
+{
+    QString file = QFileDialog::getSaveFileName(this, "Зберегти налаштування правил", "rules.json", "JSON (*.json)");
+    if (file.isEmpty())
+        return;
+    if (!file.endsWith(".json", Qt::CaseInsensitive))
+        file += ".json";
+    try {
+        // Зберігаємо те, що зараз у формі, навіть якщо ще не натиснули «Застосувати».
+        argus::RuleSettingsFile().save(file.toStdString(), rulesPage_->settings());
+        statusBar()->showMessage("Налаштування збережено: " + file, 5'000);
+    } catch (const argus::ArgusError& error) {
+        QMessageBox::critical(this, "Не вдалося зберегти налаштування", fromStd(error.what()));
     }
 }
 
@@ -214,6 +290,7 @@ void MainWindow::applySettings(const argus::RuleSettings& settings)
 void MainWindow::showResults(const argus::TransactionSet* data, const argus::Report* report, const argus::Labels* labels)
 {
     transactionsPage_->setSource(data, report, labels);
+    livePage_->setSource(data, settings_);
     if (labels != nullptr) {
         const argus::Evaluator evaluator;
         qualityPage_->showQuality(evaluator.evaluate(*report, *labels), evaluator.coverage(*report, *labels));
