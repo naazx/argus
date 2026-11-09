@@ -13,6 +13,7 @@ option(ARGUS_BUILD_APP "Збирати Qt-застосунок" ON)
 option(ARGUS_BUILD_TESTS "Збирати тести" ON)
 
 add_subdirectory(core)   # логіка, без Qt
+add_subdirectory(tools)  # консольні утиліти, без Qt
 
 if(ARGUS_BUILD_APP)
     add_subdirectory(app)    # Qt-інтерфейс

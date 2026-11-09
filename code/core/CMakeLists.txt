@@ -5,6 +5,7 @@ add_library(argus_core
     src/card_testing_scenario.cpp
     src/csv_reader.cpp
     src/dataset_loader.cpp
+    src/dataset_writer.cpp
     src/data_generator.cpp
     src/datetime.cpp
     src/default_generator.cpp

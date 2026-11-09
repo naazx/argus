@@ -14,6 +14,7 @@ add_executable(argus_tests
     test_analyzer.cpp
     test_csv_reader.cpp
     test_dataset_loader.cpp
+    test_dataset_writer.cpp
     test_datetime.cpp
     test_generator.cpp
     test_labels.cpp
