@@ -2,3 +2,7 @@ build/
 .cache/
 .DS_Store
 *.user
+
+# тимчасові файли Word і копії звіту для перевірки
+~$*
+docs/Звіт/report-word.*
