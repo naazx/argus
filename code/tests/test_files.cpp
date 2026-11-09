@@ -109,3 +109,11 @@ TEST_CASE("ReportWriter: CSV і JSON")
         CHECK_THROWS_AS(CsvReportWriter().write("/no/such/dir/report.csv", report, data.set()), FileError);
     }
 }
+
+TEST_CASE("RuleSettingsFile: приклад з папки data/ читається")
+{
+    const RuleSettings settings = RuleSettingsFile().load(std::string(ARGUS_DATA_DIR) + "/rules-precise.json");
+    CHECK_FALSE(settings.deviationEnabled);
+    CHECK(settings.combinedEnabled);
+    CHECK(RuleFactory().create(settings).ruleCount() == 4);
+}
