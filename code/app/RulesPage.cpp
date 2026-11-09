@@ -25,6 +25,7 @@ QDoubleSpinBox* makeMoneyBox(QWidget* parent)
     box->setSingleStep(500.0);
     box->setSuffix(" ₴");
     box->setGroupSeparatorShown(true); // 10 000,00 замість 10000,00
+    box->setMinimumWidth(150);
     return box;
 }
 
@@ -33,6 +34,7 @@ QSpinBox* makeIntBox(int min, int max, const QString& suffix, QWidget* parent)
     auto* box = new QSpinBox(parent);
     box->setRange(min, max); // поле не дасть ввести значення поза межами
     box->setSuffix(suffix);
+    box->setMinimumWidth(150); // однакова ширина з полями сум — рамки виглядають рівно
     return box;
 }
 
@@ -41,8 +43,13 @@ QGroupBox* makeGroup(const QString& title, const QString& description, QFormLayo
     auto* group = new QGroupBox(title, parent);
     group->setCheckable(true);
     form = new QFormLayout(group); // підпис ліворуч, поле праворуч
+    form->setFieldGrowthPolicy(QFormLayout::FieldsStayAtSizeHint); // поля компактні, не на всю ширину
+    form->setLabelAlignment(Qt::AlignLeft | Qt::AlignVCenter);
+    form->setHorizontalSpacing(12);
+    form->setVerticalSpacing(8);
     auto* text = new QLabel(description, group);
     text->setWordWrap(true);
+    text->setProperty("role", "muted");
     form->addRow(text);
     return group;
 }
@@ -71,6 +78,8 @@ RulesPage::RulesPage(QWidget* parent)
 
     auto* apply = new QPushButton("Застосувати", this);
     apply->setDefault(true); // Enter натискає саме її
+    apply->setProperty("variant", "primary");
+    apply->setCursor(Qt::PointingHandCursor);
     auto* reset = new QPushButton("Стандартні значення", this);
 
     // emit — «випустити сигнал»: усі, хто підписався через connect, отримають налаштування.
@@ -83,7 +92,10 @@ RulesPage::RulesPage(QWidget* parent)
     buttons->addWidget(reset);
     buttons->addWidget(apply);
 
+    grid->setSpacing(12);
     auto* layout = new QVBoxLayout(this);
+    layout->setContentsMargins(16, 8, 16, 16);
+    layout->setSpacing(12);
     layout->addLayout(grid);
     layout->addLayout(buttons);
     layout->addStretch();

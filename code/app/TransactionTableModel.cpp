@@ -1,15 +1,52 @@
 #include "TransactionTableModel.h"
 
 #include <QColor>
+#include <QPainter>
+#include <QPixmap>
 #include <QStringList>
 
 #include "DisplayText.h"
 #include "argus/datetime.h"
 #include "argus/money.h"
 
+namespace {
+
+QIcon makeDot(const QColor& color)
+{
+    QPixmap pixmap(16, 16); // 8×8 точок на Retina-екрані
+    pixmap.fill(Qt::transparent);
+    QPainter painter(&pixmap);
+    painter.setRenderHint(QPainter::Antialiasing);
+    painter.setPen(Qt::NoPen);
+    painter.setBrush(color);
+    painter.drawEllipse(QRectF(3, 3, 10, 10));
+    painter.end();
+    pixmap.setDevicePixelRatio(2.0);
+    return QIcon(pixmap);
+}
+
+} // namespace
+
 TransactionTableModel::TransactionTableModel(QObject* parent)
     : QAbstractTableModel(parent)
 {
+    // tnum — «табличні цифри»: усі цифри однакової ширини, тож суми й час стоять рівним стовпчиком.
+    numberFont_.setFeature(QFont::Tag("tnum"), 1);
+    dangerDot_ = makeDot(danger_);
+}
+
+void TransactionTableModel::setColors(const QColor& suspiciousBackground, const QColor& danger, const QColor& accent)
+{
+    suspiciousBackground_ = suspiciousBackground;
+    danger_ = danger;
+    accent_ = accent;
+    dangerDot_ = makeDot(danger_);
+    // Дані ті самі, змінився лише вигляд: dataChanged по всій таблиці для «кольорових» ролей
+    // перемальовує рядки, не скидаючи вибраний рядок (на відміну від beginResetModel).
+    if (rowCount() > 0) {
+        emit dataChanged(index(0, 0), index(rowCount() - 1, ColumnCount - 1),
+            {Qt::BackgroundRole, Qt::ForegroundRole, Qt::DecorationRole});
+    }
 }
 
 void TransactionTableModel::setSource(
@@ -63,10 +100,27 @@ QVariant TransactionTableModel::data(const QModelIndex& index, int role) const
             return QVariant(Qt::AlignRight | Qt::AlignVCenter);
         return {};
     case Qt::BackgroundRole:
-        // Напівпрозорий червоний: добре видно і на світлій, і на темній темі.
         if (suspicious)
-            return QColor(255, 59, 48, 70);
+            return suspiciousBackground_;
         return {};
+    case Qt::DecorationRole:
+        // Крапка біля id — друга ознака підозрілого рядка, крім фону; а назви правил у колонці
+        // «Спрацювали правила» — третя, текстова: сенс не тримається на самому кольорі.
+        if (suspicious && index.column() == Id)
+            return dangerDot_;
+        return {};
+    case Qt::ForegroundRole:
+        if (suspicious && index.column() == Rules)
+            return danger_;
+        if (index.column() == Scenario)
+            return accent_;
+        return {};
+    case Qt::FontRole:
+        if (index.column() == Time || index.column() == Amount)
+            return numberFont_;
+        return {};
+    case SuspiciousRole:
+        return suspicious;
     case Qt::ToolTipRole:
         if (suspicious)
             return reasons(*transaction);
@@ -93,7 +147,12 @@ QVariant TransactionTableModel::displayText(const argus::Transaction& transactio
 
 QVariant TransactionTableModel::headerData(int section, Qt::Orientation orientation, int role) const
 {
-    if (orientation != Qt::Horizontal || role != Qt::DisplayRole)
+    if (orientation != Qt::Horizontal)
+        return {};
+    // Заголовок «Сума» праворуч — над числами, вирівняними праворуч.
+    if (role == Qt::TextAlignmentRole)
+        return QVariant((section == Amount ? Qt::AlignRight : Qt::AlignLeft) | Qt::AlignVCenter);
+    if (role != Qt::DisplayRole)
         return {};
     switch (section) {
     case Id: return "ID";

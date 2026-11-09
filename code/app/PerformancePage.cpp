@@ -5,10 +5,12 @@
 #include <QApplication>
 #include <QChart>
 #include <QChartView>
+#include <QFrame>
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QLineSeries>
 #include <QMessageBox>
+#include <QPen>
 #include <QPushButton>
 #include <QValueAxis>
 #include <QVBoxLayout>
@@ -44,27 +46,46 @@ PerformancePage::PerformancePage(QWidget* parent)
                              "щоразу переглядає всю історію рахунку — O(k). Замір покаже різницю на практиці.",
         this);
     intro->setWordWrap(true);
+    intro->setProperty("role", "muted");
 
     runButton_ = new QPushButton("Виміряти", this);
+    runButton_->setProperty("variant", "primary"); // головна кнопка сторінки — заливка кольором теми
+    runButton_->setCursor(Qt::PointingHandCursor);
     // Сигнал clicked кнопки → наш метод runBenchmark.
     connect(runButton_, &QPushButton::clicked, this, &PerformancePage::runBenchmark);
 
     result_ = new QLabel(this);
     result_->setWordWrap(true);
 
-    chartView_ = new QChartView(this);
+    chartCard_ = new QFrame(this);
+    chartCard_->setObjectName("card");
+    chartView_ = new QChartView(chartCard_);
     chartView_->setRenderHint(QPainter::Antialiasing);
-    chartView_->setVisible(false);
+    auto* cardLayout = new QVBoxLayout(chartCard_);
+    cardLayout->setContentsMargins(8, 8, 8, 8);
+    cardLayout->addWidget(chartView_);
+    chartCard_->setVisible(false);
 
     auto* top = new QHBoxLayout();
+    top->setSpacing(12);
     top->addWidget(runButton_);
     top->addWidget(result_, 1);
 
     auto* layout = new QVBoxLayout(this);
+    layout->setContentsMargins(16, 16, 16, 16);
+    layout->setSpacing(12);
     layout->addWidget(intro);
     layout->addLayout(top);
-    layout->addWidget(chartView_, 1);
+    layout->addWidget(chartCard_, 1);
     layout->addStretch(); // поки графіка немає, тексти тримаються вгорі
+}
+
+void PerformancePage::applyTheme(const Theme& theme)
+{
+    theme_ = theme;
+    runButton_->setIcon(theme.icon("zap", theme.colors().onPrimary));
+    if (!points_.empty())
+        showResults(points_);
 }
 
 void PerformancePage::runBenchmark()
@@ -75,7 +96,8 @@ void PerformancePage::runBenchmark()
         // на майбутнє.)
         const WaitCursor wait;
         const argus::FrequencyBenchmark benchmark(kLimits, kAccounts, 1);
-        showResults(benchmark.measure(kSizes));
+        points_ = benchmark.measure(kSizes);
+        showResults(points_);
     } catch (const std::exception& error) {
         QMessageBox::critical(this, "Замір не вдався", fromStd(error.what()));
     }
@@ -83,11 +105,16 @@ void PerformancePage::runBenchmark()
 
 void PerformancePage::showResults(const std::vector<argus::BenchmarkPoint>& points)
 {
+    const ThemeColors& c = theme_.colors();
+
     // QLineSeries — лінія з точок (x, y): x — кількість транзакцій, y — час у мс.
+    // Лінії відрізняються не лише кольором, а й видом: суцільна проти пунктирної, і на обох — точки.
     auto* sliding = new QLineSeries();
     sliding->setName("Ковзне вікно, O(1)");
+    sliding->setPen(QPen(c.primary, 3));
     auto* naive = new QLineSeries();
     naive->setName("Наївний перегляд, O(k)");
+    naive->setPen(QPen(c.accent, 3, Qt::DashLine));
 
     bool allSame = true;
     double maxTime = 0.0;
@@ -96,6 +123,10 @@ void PerformancePage::showResults(const std::vector<argus::BenchmarkPoint>& poin
         naive->append(static_cast<double>(point.transactions), point.naiveMs);
         allSame = allSame && point.sameResult;
         maxTime = std::max({maxTime, point.slidingWindowMs, point.naiveMs});
+    }
+    for (QLineSeries* series : {sliding, naive}) {
+        series->setPointsVisible(true);
+        series->setMarkerSize(8);
     }
 
     auto* chart = new QChart();
@@ -107,26 +138,29 @@ void PerformancePage::showResults(const std::vector<argus::BenchmarkPoint>& poin
     axisX->setTitleText("транзакцій");
     axisX->setLabelFormat("%d");
     axisX->setRange(0, static_cast<double>(points.back().transactions));
+    axisX->setTickCount(5);
     auto* axisY = new QValueAxis();
     axisY->setTitleText("мс");
     axisY->setLabelFormat("%d");
     axisY->setRange(0, maxTime * 1.1);
+    axisY->applyNiceNumbers(); // поділки «гарними» числами: 0, 200, 400…, а не 0, 198, 396…
     chart->addAxis(axisX, Qt::AlignBottom);
     chart->addAxis(axisY, Qt::AlignLeft);
     for (QLineSeries* series : {sliding, naive}) {
         series->attachAxis(axisX);
         series->attachAxis(axisY);
     }
-    applyChartStyle(chart, this);
+    applyChartStyle(chart, theme_);
 
     QChart* old = chartView_->chart();
     chartView_->setChart(chart);
     delete old;
-    chartView_->setVisible(true);
+    chartCard_->setVisible(true);
 
     const argus::BenchmarkPoint& last = points.back();
     const double ratio = last.slidingWindowMs > 0.0 ? last.naiveMs / last.slidingWindowMs : 0.0;
-    result_->setText(QString("На %1 транзакцій: ковзне вікно — %2 мс, наївний спосіб — %3 мс, у %4 раза повільніше. %5")
+    result_->setText(QString("На <b>%1</b> транзакцій: ковзне вікно — <b>%2 мс</b>, наївний спосіб — <b>%3 мс</b>, "
+                             "у <b>%4</b> раза повільніше. %5")
                          .arg(last.transactions)
                          .arg(last.slidingWindowMs, 0, 'f', 1)
                          .arg(last.naiveMs, 0, 'f', 1)

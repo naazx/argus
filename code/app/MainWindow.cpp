@@ -5,19 +5,28 @@
 #include <utility>
 
 #include <QAction>
+#include <QActionGroup>
+#include <QApplication>
 #include <QDir>
 #include <QFileDialog>
+#include <QFrame>
+#include <QGuiApplication>
+#include <QHBoxLayout>
 #include <QInputDialog>
 #include <QLabel>
 #include <QMenuBar>
 #include <QMessageBox>
+#include <QSettings>
 #include <QStatusBar>
 #include <QStringList>
+#include <QStyleHints>
 #include <QTabWidget>
 #include <QToolBar>
+#include <QToolButton>
 #include <QVBoxLayout>
 
 #include "DisplayText.h"
+#include "KpiCard.h"
 #include "LivePage.h"
 #include "PerformancePage.h"
 #include "QualityPage.h"
@@ -31,30 +40,48 @@
 #include "argus/rule_settings_file.h"
 #include "argus/version.h"
 
+namespace {
+
+const char* kThemeKey = "appearance/theme"; // ключ у QSettings
+
+} // namespace
+
 MainWindow::MainWindow(QWidget* parent)
     : QMainWindow(parent)
 {
     setWindowTitle("Argus " + fromStd(argus::version()));
-    resize(1100, 700);
+    resize(1280, 820);
+    setMinimumSize(1000, 640);
 
     createActions();
     setCentralWidget(createCentralArea());
     updateSummary();
+
+    // QSettings — сховище налаштувань програми (на macOS — файл у ~/Library/Preferences).
+    // Тема, вибрана минулого разу, відновлюється при запуску.
+    const QString saved = QSettings().value(kThemeKey, "system").toString();
+    setThemeChoice(saved == "light" ? ThemeChoice::Light : saved == "dark" ? ThemeChoice::Dark : ThemeChoice::System);
+
+    // «Як у системі»: коли користувач перемкне тему macOS, сигнал colorSchemeChanged прийде сюди.
+    connect(QGuiApplication::styleHints(), &QStyleHints::colorSchemeChanged, this, [this] {
+        if (themeChoice_ == ThemeChoice::System)
+            applyCurrentTheme();
+    });
 }
 
 void MainWindow::createActions()
 {
     // QAction — одна команда, яку можна покласти і в меню, і на панель інструментів:
     // назва, клавіша і реакція задаються один раз.
-    auto* openFolder = new QAction("Відкрити папку…", this);
+    auto* openFolder = openFolderAction_ = new QAction("Відкрити папку…", this);
     openFolder->setShortcut(QKeySequence::Open); // ⌘O на Mac, Ctrl+O на Windows
     // Сигнал triggered (дію вибрали) → слот chooseFolder цього вікна.
     connect(openFolder, &QAction::triggered, this, &MainWindow::chooseFolder);
 
-    auto* openSampleAction = new QAction("Відкрити приклад", this);
+    auto* openSampleAction = openSampleAction_ = new QAction("Приклад", this);
     connect(openSampleAction, &QAction::triggered, this, &MainWindow::openSample);
 
-    auto* generate = new QAction("Згенерувати дані…", this);
+    auto* generate = generateAction_ = new QAction("Згенерувати…", this);
     generate->setShortcut(QKeySequence::New); // ⌘N
     connect(generate, &QAction::triggered, this, &MainWindow::generateData);
 
@@ -62,7 +89,7 @@ void MainWindow::createActions()
     save->setShortcut(QKeySequence::Save); // ⌘S
     connect(save, &QAction::triggered, this, &MainWindow::saveData);
 
-    auto* saveReport = new QAction("Зберегти звіт…", this);
+    auto* saveReport = saveReportAction_ = new QAction("Звіт…", this);
     saveReport->setShortcut(QKeySequence("Ctrl+E")); // у Qt «Ctrl» на Mac означає ⌘, тож це ⌘E
     connect(saveReport, &QAction::triggered, this, &MainWindow::saveReport);
 
@@ -83,11 +110,78 @@ void MainWindow::createActions()
     fileMenu->addAction(openRules);
     fileMenu->addAction(saveRules);
 
+    // Тема: три дії в групі QActionGroup — вибрана може бути лише одна (як радіокнопки).
+    // Ті самі дії стоять і в меню «Вигляд», і на перемикачі в шапці.
+    auto* themeGroup = new QActionGroup(this);
+    lightAction_ = new QAction("Світла", themeGroup);
+    darkAction_ = new QAction("Темна", themeGroup);
+    systemAction_ = new QAction("Як у системі", themeGroup);
+    for (QAction* action : {lightAction_, darkAction_, systemAction_}) {
+        action->setCheckable(true);
+        action->setToolTip("Тема: " + action->text().toLower());
+    }
+    connect(lightAction_, &QAction::triggered, this, [this] { setThemeChoice(ThemeChoice::Light); });
+    connect(darkAction_, &QAction::triggered, this, [this] { setThemeChoice(ThemeChoice::Dark); });
+    connect(systemAction_, &QAction::triggered, this, [this] { setThemeChoice(ThemeChoice::System); });
+    QMenu* viewMenu = menuBar()->addMenu("Вигляд");
+    viewMenu->addActions(themeGroup->actions());
+
+    // Текст поруч з іконкою: іконка допомагає знайти кнопку, текст — зрозуміти, що вона робить.
     QToolBar* toolBar = addToolBar("Файл");
     toolBar->setMovable(false);
+    toolBar->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
+    toolBar->setIconSize(QSize(18, 18));
     toolBar->addAction(openFolder);
     toolBar->addAction(openSampleAction);
     toolBar->addAction(generate);
+    toolBar->addSeparator();
+    toolBar->addAction(saveReport);
+    openFolder->setToolTip("Відкрити папку з accounts.csv і transactions.csv (⌘O)");
+    openSampleAction->setToolTip("Відкрити вбудований приклад даних");
+    generate->setToolTip("Згенерувати дані зі сценаріями шахрайства (⌘N)");
+    saveReport->setToolTip("Зберегти звіт у CSV або JSON (⌘E)");
+}
+
+QWidget* MainWindow::createHeader()
+{
+    auto* header = new QWidget(this);
+
+    logo_ = new QLabel(header);
+    auto* title = new QLabel("Argus", header);
+    title->setObjectName("appTitle");
+    subtitle_ = new QLabel(header);
+    subtitle_->setObjectName("appSubtitle");
+
+    auto* titles = new QVBoxLayout();
+    titles->setSpacing(0);
+    titles->addWidget(title);
+    titles->addWidget(subtitle_);
+
+    // Перемикач теми — «сегментований контрол»: три кнопки в одній рамці. QToolButton з
+    // setDefaultAction сам бере текст, іконку і стан «вибрано» з дії, тож меню й кнопки
+    // завжди показують одне й те саме.
+    auto* themeSwitch = new QFrame(header);
+    themeSwitch->setObjectName("themeSwitch");
+    auto* switchLayout = new QHBoxLayout(themeSwitch);
+    switchLayout->setContentsMargins(3, 3, 3, 3);
+    switchLayout->setSpacing(2);
+    for (QAction* action : {lightAction_, darkAction_, systemAction_}) {
+        auto* button = new QToolButton(themeSwitch);
+        button->setDefaultAction(action);
+        button->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
+        button->setIconSize(QSize(16, 16));
+        button->setCursor(Qt::PointingHandCursor);
+        switchLayout->addWidget(button);
+    }
+
+    auto* layout = new QHBoxLayout(header);
+    layout->setContentsMargins(0, 0, 0, 0);
+    layout->setSpacing(12);
+    layout->addWidget(logo_);
+    layout->addLayout(titles);
+    layout->addStretch();
+    layout->addWidget(themeSwitch, 0, Qt::AlignVCenter);
+    return header;
 }
 
 QWidget* MainWindow::createCentralArea()
@@ -95,14 +189,26 @@ QWidget* MainWindow::createCentralArea()
     // Розкладка (layout) сама розставляє віджети і змінює їхній розмір разом з вікном,
     // тому координат у пікселях ніде немає.
     auto* area = new QWidget(this);
+    area->setObjectName("centralArea");
     auto* layout = new QVBoxLayout(area);
+    layout->setContentsMargins(20, 16, 20, 12);
+    layout->setSpacing(16);
+    layout->addWidget(createHeader());
 
-    summary_ = new QLabel(area);
-    summary_->setWordWrap(true);
-    layout->addWidget(summary_);
+    // Чотири картки-показники в ряд — головне видно одразу, без читання таблиць.
+    totalCard_ = new KpiCard("Транзакції", area);
+    suspiciousCard_ = new KpiCard("Підозрілі", area);
+    hitsCard_ = new KpiCard("Спрацювання правил", area);
+    qualityCard_ = new KpiCard("Якість (F1)", area);
+    auto* cards = new QHBoxLayout();
+    cards->setSpacing(12);
+    for (KpiCard* card : {totalCard_, suspiciousCard_, hitsCard_, qualityCard_})
+        cards->addWidget(card, 1);
+    layout->addLayout(cards);
 
     // QTabWidget — вкладки; кожна вкладка — окремий віджет зі своєю відповідальністю.
     tabs_ = new QTabWidget(area);
+    tabs_->setIconSize(QSize(16, 16));
     transactionsPage_ = new TransactionsPage(tabs_);
     tabs_->addTab(transactionsPage_, "Транзакції");
     livePage_ = new LivePage(tabs_);
@@ -115,7 +221,9 @@ QWidget* MainWindow::createCentralArea()
     connect(rulesPage_, &RulesPage::settingsApplied, this, &MainWindow::applySettings);
     performancePage_ = new PerformancePage(tabs_);
     tabs_->addTab(performancePage_, "Швидкодія");
-    layout->addWidget(tabs_);
+    layout->addWidget(tabs_, 1);
+
+    themeables_ = {transactionsPage_, livePage_, qualityPage_, performancePage_};
     return area;
 }
 
@@ -265,6 +373,7 @@ void MainWindow::showDataset(
     report_ = std::move(report);
     labels_ = std::move(labels);
 
+    sourceTitle_ = title;
     setWindowTitle("Argus — " + title);
     updateSummary();
 }
@@ -315,19 +424,90 @@ void MainWindow::showLoadProblems(const std::vector<argus::ParseError>& problems
 void MainWindow::updateSummary()
 {
     if (!data_ || !report_) {
-        summary_->setText("Відкрийте папку з accounts.csv і transactions.csv (⌘O), приклад або згенеруйте дані (⌘N).");
+        subtitle_->setText("Аналіз транзакцій і виявлення шахрайства");
+        const QString hint = "відкрийте дані";
+        for (KpiCard* card : {totalCard_, suspiciousCard_, hitsCard_, qualityCard_})
+            card->setValue("—", hint);
         return;
     }
+    subtitle_->setText(sourceTitle_);
 
-    QStringList counts;
-    for (const auto& rule : report_->ruleNames())
-        counts << QString("%1: %2").arg(fromStd(rule)).arg(report_->countFor(rule));
+    const std::size_t total = report_->analyzedCount();
+    const std::size_t suspicious = report_->suspiciousCount();
+    totalCard_->setValue(QLocale().toString(static_cast<qulonglong>(total)),
+        QString("рахунків: %1").arg(data_->accounts().size()));
 
-    QString text = QString("Транзакцій: %1 · підозрілих: %2 · спрацювання правил — %3")
-                       .arg(report_->analyzedCount())
-                       .arg(report_->suspiciousCount())
-                       .arg(counts.join(", "));
-    if (labels_)
-        text += QString(" · насправді шахрайських: %1").arg(labels_->count());
-    summary_->setText(text);
+    const double share = total == 0 ? 0.0 : 100.0 * static_cast<double>(suspicious) / static_cast<double>(total);
+    suspiciousCard_->setValue(QLocale().toString(static_cast<qulonglong>(suspicious)),
+        QString("%1 % від усіх транзакцій").arg(share, 0, 'f', 1), KpiCard::Tone::Danger);
+
+    // Яке правило спрацювало найчастіше — статистика спрацювань (додаткове завдання варіанту).
+    std::size_t hits = 0;
+    std::size_t topCount = 0;
+    QString topRule = "—";
+    for (const auto& rule : report_->ruleNames()) {
+        const std::size_t count = report_->countFor(rule);
+        hits += count;
+        if (count > topCount) {
+            topCount = count;
+            topRule = fromStd(rule);
+        }
+    }
+    hitsCard_->setValue(QLocale().toString(static_cast<qulonglong>(hits)),
+        topCount == 0 ? QString("жодне правило не спрацювало") : QString("найчастіше: %1 (%2)").arg(topRule).arg(topCount));
+
+    if (labels_) {
+        const argus::RuleQuality all = argus::Evaluator().evaluate(*report_, *labels_).back();
+        qualityCard_->setValue(QString::number(all.f1(), 'f', 2),
+            QString("точність %1 % · повнота %2 %").arg(qRound(all.precision() * 100)).arg(qRound(all.recall() * 100)),
+            KpiCard::Tone::Primary);
+    } else {
+        qualityCard_->setValue("—", "немає правильних відповідей (labels.csv)");
+    }
+}
+
+void MainWindow::setThemeChoice(ThemeChoice choice)
+{
+    themeChoice_ = choice;
+    const char* name = choice == ThemeChoice::Light ? "light" : choice == ThemeChoice::Dark ? "dark" : "system";
+    QSettings().setValue(kThemeKey, name);
+    (choice == ThemeChoice::Light ? lightAction_ : choice == ThemeChoice::Dark ? darkAction_ : systemAction_)
+        ->setChecked(true);
+    applyCurrentTheme();
+}
+
+Theme MainWindow::resolveTheme() const
+{
+    switch (themeChoice_) {
+    case ThemeChoice::Light: return Theme::light();
+    case ThemeChoice::Dark: return Theme::dark();
+    case ThemeChoice::System: break;
+    }
+    // Qt 6.5+ знає тему системи: Qt::ColorScheme::Dark, Light або Unknown.
+    return QGuiApplication::styleHints()->colorScheme() == Qt::ColorScheme::Dark ? Theme::dark() : Theme::light();
+}
+
+void MainWindow::applyCurrentTheme()
+{
+    const Theme theme = resolveTheme();
+
+    // Палітра і таблиця стилів — на весь застосунок: їх успадкують усі віджети й діалоги.
+    qApp->setPalette(theme.palette());
+    qApp->setStyleSheet(theme.styleSheet());
+
+    // Іконки малюються в кольорі тексту теми, тож при зміні теми їх треба намалювати заново.
+    openFolderAction_->setIcon(theme.icon("folder"));
+    openSampleAction_->setIcon(theme.icon("file"));
+    generateAction_->setIcon(theme.icon("sparkles"));
+    saveReportAction_->setIcon(theme.icon("report"));
+    lightAction_->setIcon(theme.icon("sun"));
+    darkAction_->setIcon(theme.icon("moon"));
+    systemAction_->setIcon(theme.icon("monitor"));
+    const char* tabIcons[] = {"table", "activity", "sliders", "chart", "zap"};
+    for (int i = 0; i < tabs_->count(); ++i)
+        tabs_->setTabIcon(i, theme.icon(tabIcons[i], theme.colors().textMuted));
+    logo_->setPixmap(theme.icon("shield", theme.colors().primary).pixmap(QSize(32, 32)));
+
+    for (Themeable* page : themeables_)
+        page->applyTheme(theme);
 }

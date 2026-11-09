@@ -5,25 +5,28 @@
 
 #include <QWidget>
 
+#include "Theme.h"
+#include "Themeable.h"
 #include "argus/analysis_observer.h"
 #include "argus/analyzer.h"
 #include "argus/rule_factory.h"
 #include "argus/transaction_set.h"
 
 class QLabel;
-class QListWidget;
 class QProgressBar;
 class QPushButton;
+class QScrollArea;
 class QSlider;
 class QTimer;
+class QVBoxLayout;
 
 // Вкладка «Живий режим»: транзакції приходять по одній, як у справжньому банку, а підозрілі
 // одразу з'являються у стрічці тривог.
 //
 // Сторінка — одночасно віджет Qt і спостерігач аналізатора: наслідує QWidget (клас) і
-// AnalysisObserver (інтерфейс). Множинне наслідування від одного класу і інтерфейсів —
-// звичайна практика в C++, так само як `extends` + `implements` у Java.
-class LivePage final : public QWidget, public argus::AnalysisObserver {
+// інтерфейси AnalysisObserver та Themeable. Множинне наслідування від одного класу й
+// інтерфейсів — звичайна практика в C++, так само як `extends` + `implements` у Java.
+class LivePage final : public QWidget, public argus::AnalysisObserver, public Themeable {
     Q_OBJECT
 
 public:
@@ -36,6 +39,9 @@ public:
     // AnalysisObserver: Analyzer викликає це після кожної транзакції.
     void onTransactionAnalyzed(const argus::Transaction& transaction, const std::vector<argus::Finding>& findings) override;
 
+    // Themeable: кольори тривог у стрічці й іконки кнопок.
+    void applyTheme(const Theme& theme) override;
+
 private:
     void toggleRunning();
     void restart();
@@ -43,7 +49,11 @@ private:
     void updateSpeed();
     void updateCounters();
     void stop();
+    void updateStartButton();
+    void addAlert(const argus::Transaction& transaction, const std::vector<argus::Finding>& findings);
+    void clearAlerts();
 
+    Theme theme_ = Theme::light();
     const argus::TransactionSet* data_ = nullptr;
     argus::RuleSettings settings_;
     std::unique_ptr<argus::Analyzer> analyzer_; // власний аналізатор живого режиму
@@ -57,5 +67,9 @@ private:
     QLabel* speedLabel_ = nullptr;
     QProgressBar* progress_ = nullptr;
     QLabel* counters_ = nullptr;
-    QListWidget* feed_ = nullptr;
+    // Стрічка тривог: прокручувана область, усередині — стовпчик карток AlertCard.
+    QScrollArea* feed_ = nullptr;
+    QVBoxLayout* feedLayout_ = nullptr;
+    QLabel* emptyState_ = nullptr;
+    int alertCards_ = 0;
 };
