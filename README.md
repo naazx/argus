@@ -13,11 +13,12 @@
 
 ## Стан
 
-Етап 2 з 7: три правила виявлення аномалій (поріг, частота двома способами, відхилення), аналізатор і звіт
-зі статистикою спрацювань; у вікні таблиця транзакцій, де підозрілі рядки підсвічені, а внизу видно причину.
-44 тести. Далі — генератор даних зі сценаріями шахрайства, оцінка якості правил і заміри швидкодії.
+Етап 3 з 7. Три правила виявлення аномалій (поріг, частота двома способами, відхилення) і звіт зі статистикою
+спрацювань. Генератор даних з трьома сценаріями шахрайства і відомою відповіддю, оцінка якості правил
+(точність, повнота, F1) і заміри швидкодії двох способів правила частоти — на вкладках з графіками.
+68 тестів. Далі — правило циклів переказів і комбінування правил.
 
-![Вікно Argus](docs/Пояснення/img/etap-2-window.png)
+![Вкладка «Якість правил»](docs/Пояснення/img/etap-3-quality.png)
 
 ## Стек
 
@@ -33,14 +34,22 @@
 cmake --preset debug && cmake --build --preset debug && ctest --preset debug
 ```
 
-Застосунок: `code/build/debug/app/argus`, далі «Відкрити приклад» або ⌘O і папка з `accounts.csv` і
-`transactions.csv`. Або відкрити `code/CMakeLists.txt` у Qt Creator.
+Застосунок: `code/build/debug/app/argus`, далі «Відкрити приклад», «Згенерувати дані…» (⌘N) або ⌘O і папка з
+`accounts.csv` і `transactions.csv` (та `labels.csv`, якщо відомі правильні відповіді).
+Або відкрити `code/CMakeLists.txt` у Qt Creator.
+
+Згенерувати набір даних у папку без вікна:
+
+```bash
+code/build/debug/tools/argus_fraudgen ~/Desktop/fraud-data 42
+```
 
 ## Формат даних
 
 ```
 accounts.csv:     id,owner,kind                        (kind: personal, business, merchant)
 transactions.csv: id,timestamp,from,to,amount,type     (type: payment, transfer, withdrawal, deposit)
+labels.csv:       transaction_id,scenario              (необов'язковий: які транзакції шахрайські)
 ```
 
 Подробиці й приклад: [`code/data/`](code/data/).
@@ -51,6 +60,7 @@ transactions.csv: id,timestamp,from,to,amount,type     (type: payment, transfer,
 |---|---|
 | `code/core/` | бібліотека з логікою: модель, правила, аналіз, файли. Не залежить від Qt |
 | `code/app/` | Qt-застосунок: вікна, таблиці, графіки |
+| `code/tools/` | консольна утиліта `argus_fraudgen` |
 | `code/tests/` | тести (doctest) |
 | `code/data/` | приклади CSV |
 | `docs/` | нотатки: опис, план, принципи коду, ідеї; `docs/Розробка/` — датовані нотатки про кожен етап |
