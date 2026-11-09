@@ -1,10 +1,13 @@
 add_library(argus_core
     src/account.cpp
+    src/account_takeover_scenario.cpp
     src/analyzer.cpp
+    src/card_testing_scenario.cpp
     src/csv_reader.cpp
     src/dataset_loader.cpp
     src/data_generator.cpp
     src/datetime.cpp
+    src/default_generator.cpp
     src/default_rules.cpp
     src/deviation_rule.cpp
     src/errors.cpp
@@ -13,6 +16,7 @@ add_library(argus_core
     src/generator_context.cpp
     src/labels.cpp
     src/money.cpp
+    src/money_mule_scenario.cpp
     src/naive_frequency_rule.cpp
     src/report.cpp
     src/rule.cpp
