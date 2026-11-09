@@ -5,6 +5,8 @@ qt_add_executable(argus
     main.cpp
     MainWindow.h
     MainWindow.cpp
+    TransactionTableModel.h
+    TransactionTableModel.cpp
 )
 
 target_link_libraries(argus PRIVATE
@@ -12,4 +14,6 @@ target_link_libraries(argus PRIVATE
     Qt6::Widgets
     Qt6::Charts
 )
+# Шлях до прикладу даних для «Відкрити приклад».
+target_compile_definitions(argus PRIVATE ARGUS_SAMPLE_DIR="${PROJECT_SOURCE_DIR}/data")
 target_compile_options(argus PRIVATE -Wall -Wextra -Wpedantic)

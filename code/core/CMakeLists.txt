@@ -1,10 +1,18 @@
 add_library(argus_core
     src/account.cpp
+    src/analyzer.cpp
     src/csv_reader.cpp
     src/dataset_loader.cpp
     src/datetime.cpp
+    src/default_rules.cpp
+    src/deviation_rule.cpp
     src/errors.cpp
+    src/frequency_rule.cpp
     src/money.cpp
+    src/naive_frequency_rule.cpp
+    src/report.cpp
+    src/rule.cpp
+    src/threshold_rule.cpp
     src/transaction.cpp
     src/transaction_set.cpp
     src/version.cpp

@@ -11,10 +11,12 @@ FetchContent_MakeAvailable(doctest)
 
 add_executable(argus_tests
     main.cpp
+    test_analyzer.cpp
     test_csv_reader.cpp
     test_dataset_loader.cpp
     test_datetime.cpp
     test_money.cpp
+    test_rules.cpp
     test_transaction.cpp
     test_transaction_set.cpp
 )

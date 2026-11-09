@@ -1,0 +1,115 @@
+#include <doctest/doctest.h>
+
+#include <memory>
+#include <optional>
+#include <string>
+#include <vector>
+
+#include "argus/dataset_loader.h"
+#include "argus/default_rules.h"
+#include "argus/errors.h"
+#include "argus/frequency_rule.h"
+#include "argus/threshold_rule.h"
+#include "rule_test_data.h"
+
+using namespace argus;
+
+namespace {
+
+// Правило-шпигун: запам'ятовує, скільки операцій було в історії на кожному виклику.
+class HistorySpyRule final : public Rule {
+public:
+    HistorySpyRule()
+        : Rule("Шпигун")
+    {
+    }
+
+    std::optional<Finding> inspect(const Transaction&, const TransactionHistory& history) override
+    {
+        seenCounts.push_back(history.transactionCount());
+        return std::nullopt;
+    }
+
+    std::vector<std::size_t> seenCounts;
+};
+
+} // namespace
+
+TEST_CASE("Analyzer: правило бачить лише минуле")
+{
+    RuleTestData data;
+    data.pay(1, 10).pay(2, 10).pay(3, 10);
+
+    auto spy = std::make_unique<HistorySpyRule>();
+    const HistorySpyRule* spyView = spy.get(); // дивимось, але володіє Analyzer
+    Analyzer analyzer;
+    analyzer.addRule(std::move(spy));
+    const Report report = analyzer.run(data.set());
+
+    CHECK(spyView->seenCounts == std::vector<std::size_t>{0, 1, 2});
+    CHECK(report.analyzedCount() == 3);
+}
+
+TEST_CASE("Analyzer: некоректні правила")
+{
+    Analyzer analyzer;
+    CHECK_THROWS_AS(analyzer.addRule(nullptr), ValidationError);
+
+    analyzer.addRule(std::make_unique<FrequencyRule>(FrequencyLimits{3, 60}));
+    CHECK_THROWS_AS(analyzer.addRule(std::make_unique<FrequencyRule>(FrequencyLimits{5, 10})), ValidationError);
+    CHECK(analyzer.ruleCount() == 1);
+}
+
+TEST_CASE("Analyzer: без правил і без даних")
+{
+    Analyzer analyzer;
+    const Report empty = analyzer.run(TransactionSet());
+    CHECK(empty.findings().empty());
+    CHECK(empty.analyzedCount() == 0);
+
+    RuleTestData data;
+    data.pay(1, 10);
+    CHECK(analyzer.run(data.set()).analyzedCount() == 1);
+}
+
+TEST_CASE("Report: статистика спрацювань і пошук за транзакцією")
+{
+    Report report({"Поріг", "Частота", "Відхилення"});
+    report.add({"T1", "Поріг", 0.7, "a"});
+    report.add({"T1", "Відхилення", 0.9, "b"});
+    report.add({"T2", "Поріг", 0.6, "c"});
+
+    CHECK(report.countFor("Поріг") == 2);
+    CHECK(report.countFor("Частота") == 0); // не спрацювало, але є в статистиці
+    CHECK(report.countFor("Невідоме") == 0);
+    CHECK(report.suspiciousCount() == 2);
+
+    const auto forT1 = report.findingsFor("T1");
+    REQUIRE(forT1.size() == 2);
+    CHECK(forT1[0]->ruleName == "Поріг");
+    CHECK(forT1[1]->ruleName == "Відхилення");
+    CHECK(report.findingsFor("T3").empty());
+    CHECK(report.isSuspicious("T2"));
+    CHECK_FALSE(report.isSuspicious("T3"));
+
+    CHECK_THROWS_AS(report.add({"T4", "Невідоме", 0.5, "d"}), ValidationError);
+}
+
+TEST_CASE("Стандартні правила на прикладі з data/ знаходять card testing")
+{
+    const std::string dir = ARGUS_DATA_DIR;
+    const LoadResult loaded = DatasetLoader().load(dir + "/accounts.csv", dir + "/transactions.csv");
+    Analyzer analyzer = makeDefaultAnalyzer();
+    const Report report = analyzer.run(loaded.data);
+
+    CHECK(report.analyzedCount() == 18);
+    CHECK(report.countFor("Поріг") == 1);
+    CHECK(report.countFor("Частота") == 2);
+    CHECK(report.countFor("Відхилення") == 1);
+
+    // Четверта й п'ята покупки по 1 грн за хвилину, а потім велика покупка на тому ж сайті.
+    CHECK(report.suspiciousCount() == 3);
+    CHECK(report.isSuspicious("T0015"));
+    CHECK(report.isSuspicious("T0016"));
+    CHECK(report.findingsFor("T0017").size() == 2); // і поріг, і відхилення
+}
