@@ -15,6 +15,7 @@ add_executable(argus_tests
     test_csv_reader.cpp
     test_dataset_loader.cpp
     test_datetime.cpp
+    test_labels.cpp
     test_money.cpp
     test_rules.cpp
     test_transaction.cpp

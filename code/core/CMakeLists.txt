@@ -8,6 +8,7 @@ add_library(argus_core
     src/deviation_rule.cpp
     src/errors.cpp
     src/frequency_rule.cpp
+    src/labels.cpp
     src/money.cpp
     src/naive_frequency_rule.cpp
     src/report.cpp

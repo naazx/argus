@@ -95,4 +95,12 @@ void DatasetLoader::loadTransactions(const std::filesystem::path& file, LoadResu
         [](const ParseError& a, const ParseError& b) { return a.line() < b.line(); });
 }
 
+Labels DatasetLoader::loadLabels(const std::filesystem::path& labelsFile, std::vector<ParseError>& problems) const
+{
+    CsvReader reader(labelsFile, {"transaction_id", "scenario"});
+    Labels labels;
+    forEachRow(reader, problems, [&](const CsvRow& row) { labels.add(row.fields[0], row.fields[1]); });
+    return labels;
+}
+
 } // namespace argus
