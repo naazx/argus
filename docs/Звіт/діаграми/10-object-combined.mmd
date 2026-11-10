@@ -1,0 +1,33 @@
+classDiagram
+  direction LR
+  class analyzer["analyzer : Analyzer"]
+  class t["поріг : ThresholdRule"] {
+    limits = 10 000 / 100 000 / 100 000 ₴
+  }
+  class f["частота : FrequencyRule"] {
+    maxCount = 3
+    window = 60 с
+  }
+  class dv["відхилення : DeviationRule"] {
+    maxZScore = 3
+    minHistory = 3
+  }
+  class c["цикл : CycleRule"] {
+    maxLength = 5
+    window = 6 год
+  }
+  class all["Незвична велика сума : AllOfRule"]
+  class d2["відхилення' : DeviationRule"] {
+    maxZScore = 3
+    minHistory = 3
+  }
+  class t2["поріг' : ThresholdRule"] {
+    limits = 2 000 ₴ для всіх типів
+  }
+  analyzer *-- t
+  analyzer *-- f
+  analyzer *-- dv
+  analyzer *-- c
+  analyzer *-- all
+  all *-- d2
+  all *-- t2

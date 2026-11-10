@@ -1,0 +1,59 @@
+classDiagram
+  class Analyzer {
+    -vector~unique_ptr~Rule~~ rules_
+    -vector~AnalysisObserver*~ observers_
+    -unique_ptr~TransactionSet~ seen_
+    -Report report_
+    +addRule(rule)
+    +subscribe(observer)
+    +run(data) Report
+    +start(data)
+    +feed(tx) vector~Finding~
+  }
+  class AnalysisObserver {
+    <<interface>>
+    +onTransactionAnalyzed(tx, findings)*
+  }
+  class Rule {
+    <<abstract>>
+  }
+  class TransactionSet
+  class Report {
+    -vector~Finding~ findings_
+    -unordered_map~string, size_t~ countByRule_
+    +add(finding)
+    +countFor(ruleName) size_t
+    +isSuspicious(id) bool
+  }
+  class RuleSettings {
+    <<struct>>
+  }
+  class RuleFactory {
+    +create(settings) Analyzer
+  }
+  class Labels {
+    -unordered_map~string, string~ scenarioById_
+    +isFraud(id) bool
+  }
+  class Evaluator {
+    +evaluate(report, labels) vector~RuleQuality~
+    +coverage(report, labels) vector~ScenarioCoverage~
+  }
+  class RuleQuality {
+    <<struct>>
+    +size_t truePositives
+    +size_t falsePositives
+    +size_t falseNegatives
+    +precision() double
+    +recall() double
+    +f1() double
+  }
+  Analyzer "1" *-- "0..*" Rule
+  Analyzer "1" o-- "0..*" AnalysisObserver : повідомляє
+  Analyzer *-- TransactionSet : seen
+  Analyzer *-- Report
+  RuleFactory ..> RuleSettings : читає
+  RuleFactory ..> Analyzer : створює
+  Evaluator ..> Report
+  Evaluator ..> Labels
+  Evaluator ..> RuleQuality : створює

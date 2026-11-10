@@ -1,0 +1,21 @@
+flowchart LR
+  subgraph APP["argus (code/app) — Qt 6 Widgets"]
+    direction TB
+    MW["MainWindow"] --> PAGES["Вкладки: Transactions, Live,<br/>Rules, Quality, Performance"]
+    PAGES --> UI["Моделі таблиці, теми, картки"]
+  end
+  subgraph CORE["argus_core (code/core) — лише стандартна бібліотека C++17"]
+    direction TB
+    ANALYSIS["Аналіз<br/>Analyzer, Report, RuleFactory"] --> RULES["Правила<br/>Rule та нащадки"]
+    EVAL["Оцінка якості<br/>Evaluator, Labels"] --> ANALYSIS
+    RULES --> MODEL["Модель даних<br/>Account, Transaction, TransactionSet"]
+    ANALYSIS --> MODEL
+    GEN["Генератор<br/>DataGenerator, FraudScenario"] --> MODEL
+    FILES["Файли<br/>CSV, JSON, ReportWriter"] --> MODEL
+    ERR["Винятки<br/>ArgusError"]
+  end
+  TOOL["argus_fraudgen<br/>(code/tools)"]
+  TESTS["argus_tests<br/>(code/tests, doctest)"]
+  APP -. використовує .-> CORE
+  TOOL -. використовує .-> CORE
+  TESTS -. перевіряє .-> CORE

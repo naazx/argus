@@ -1,0 +1,22 @@
+classDiagram
+  class runtime_error {
+    <<std>>
+  }
+  class ArgusError
+  class ValidationError
+  class FileError {
+    -string path_
+    +path() string
+  }
+  class ParseError {
+    -string file_
+    -size_t line_
+    -string reason_
+    +file() string
+    +line() size_t
+    +reason() string
+  }
+  runtime_error <|-- ArgusError
+  ArgusError <|-- ValidationError
+  ArgusError <|-- FileError
+  ArgusError <|-- ParseError

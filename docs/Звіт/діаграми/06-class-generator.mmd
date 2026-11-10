@@ -1,0 +1,48 @@
+classDiagram
+  class DataGenerator {
+    -GeneratorSettings settings_
+    -vector~ScenarioEntry~ scenarios_
+    +addScenario(scenario, occurrences)
+    +generate() GeneratedData
+  }
+  class GeneratorSettings {
+    <<struct>>
+    +unsigned seed
+    +int people
+    +int businesses
+    +int merchants
+    +int days
+  }
+  class GeneratorContext {
+    -mt19937 random_
+    -vector~DraftTransaction~ drafts_
+    +randomInt(min, max) int
+    +randomTime(from, to) Timestamp
+    +addScenarioAccount(prefix, owner, kind) AccountId
+    +addTransaction(draft)
+    +build() GeneratedData
+  }
+  class FraudScenario {
+    <<abstract>>
+    -string name_
+    +inject(context)*
+    #addFraud(context, time, from, to, amount, type)
+  }
+  class CardTestingScenario
+  class AccountTakeoverScenario
+  class MoneyMuleScenario
+  class CycleLaunderingScenario
+  class GeneratedData {
+    <<struct>>
+    +TransactionSet data
+    +Labels labels
+  }
+  FraudScenario <|-- CardTestingScenario
+  FraudScenario <|-- AccountTakeoverScenario
+  FraudScenario <|-- MoneyMuleScenario
+  FraudScenario <|-- CycleLaunderingScenario
+  DataGenerator *-- GeneratorSettings
+  DataGenerator "1" *-- "0..*" FraudScenario
+  DataGenerator ..> GeneratorContext : створює
+  FraudScenario ..> GeneratorContext : додає операції
+  GeneratorContext ..> GeneratedData : build
