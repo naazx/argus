@@ -1,0 +1,24 @@
+@startuml
+!include _style.iuml
+start
+:Переказ X → Y у момент t\npath = [Y], ціль = X;
+:lower_bound: перший вихідний переказ\nз path.back() не раніше notBefore;
+while (Є ще вихідний переказ e?) is (так)
+  :next = e.to;
+  if (next = X і 3 ≤ |path| + 1 ≤ maxLength?) then (так)
+    :Цикл знайдено: X → Y → … → X;
+    stop
+  elseif (Є місце для кроку і next ще не в path?) then (так)
+    :path.push(next);
+    :Рекурсивний пошук від next,\nnotBefore = e.time;
+    if (Знайдено?) then (так)
+      :Цикл знайдено;
+      stop
+    endif
+    :path.pop() — повернення назад;
+  else (ні)
+  endif
+endwhile (ні)
+:Повернути «не знайдено»;
+stop
+@enduml

@@ -1,0 +1,67 @@
+@startuml
+!include _style.iuml
+left to right direction
+
+class Labels {
+  - scenarioById_ : std::unordered_map<std::string, std::string>
+  + add(transactionId : std::string, scenario : std::string) : void
+  + isFraud(transactionId : const std::string&) : bool
+  + scenarioOf(transactionId : const std::string&) : const std::string&
+  + count() : std::size_t
+  + empty() : bool
+  + all() : const std::unordered_map<std::string, std::string>&
+}
+
+class Evaluator {
+  + {static} kAllRules : const std::string = "Усі правила разом"
+  + evaluate(report : const Report&, labels : const Labels&) : std::vector<RuleQuality>
+  + coverage(report : const Report&, labels : const Labels&) : std::vector<ScenarioCoverage>
+}
+
+class RuleQuality <<struct>> {
+  + ruleName : std::string
+  + truePositives : std::size_t
+  + falsePositives : std::size_t
+  + falseNegatives : std::size_t
+  + precision() : double
+  + recall() : double
+  + f1() : double
+}
+
+class ScenarioCoverage <<struct>> {
+  + scenario : std::string
+  + total : std::size_t
+  + caught : std::size_t
+}
+
+class FrequencyBenchmark {
+  - limits_ : FrequencyLimits
+  - accounts_ : std::size_t
+  - seed_ : unsigned
+  + FrequencyBenchmark(limits : FrequencyLimits, accounts : std::size_t, seed : unsigned)
+  + measure(transactions : std::size_t) : BenchmarkPoint
+  + measure(sizes : const std::vector<std::size_t>&) : std::vector<BenchmarkPoint>
+  + makeData(transactions : std::size_t) : TransactionSet
+}
+
+class BenchmarkPoint <<struct>> {
+  + transactions : std::size_t
+  + slidingWindowMs : double
+  + naiveMs : double
+  + sameResult : bool
+}
+
+class Report
+class Analyzer
+class FrequencyRule <<final>>
+class NaiveFrequencyRule <<final>>
+
+Evaluator ..> Report : читає
+Evaluator ..> Labels : читає
+Evaluator ..> RuleQuality : створює
+Evaluator ..> ScenarioCoverage : створює
+FrequencyBenchmark ..> BenchmarkPoint : створює
+FrequencyBenchmark ..> Analyzer : запускає
+FrequencyBenchmark ..> FrequencyRule
+FrequencyBenchmark ..> NaiveFrequencyRule
+@enduml

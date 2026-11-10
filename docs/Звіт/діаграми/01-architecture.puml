@@ -1,0 +1,37 @@
+@startuml
+!include _style.iuml
+
+package "code/app — програма argus (Qt 6 Widgets, Charts, Svg)" as APP {
+  [MainWindow] as MW
+  [Вкладки:\nTransactions, Live, Rules,\nQuality, Performance] as PAGES
+  [Моделі таблиці, теми,\nкартки, іконки] as UI
+}
+
+package "code/core — бібліотека argus_core (лише стандартна бібліотека C++17)" as CORE {
+  [Аналіз\nAnalyzer, Report,\nRuleFactory] as ANALYSIS
+  [Правила\nRule і нащадки] as RULES
+  [Модель даних\nAccount, Transaction,\nTransactionSet] as MODEL
+  [Оцінка якості\nEvaluator, Labels,\nFrequencyBenchmark] as EVAL
+  [Генератор\nDataGenerator,\nFraudScenario] as GEN
+  [Файли\nCSV, JSON,\nReportWriter] as FILES
+  [Винятки\nArgusError] as ERR
+}
+
+[code/tools — argus_fraudgen] as TOOL
+[code/tests — argus_tests (doctest)] as TESTS
+
+MW --> PAGES
+PAGES --> UI
+APP ..> CORE : використовує
+TOOL ..> GEN
+TOOL ..> FILES
+TESTS ..> CORE : перевіряє
+ANALYSIS --> RULES
+RULES --> MODEL
+ANALYSIS --> MODEL
+EVAL --> ANALYSIS
+GEN --> MODEL
+FILES --> MODEL
+MODEL ..> ERR
+FILES ..> ERR
+@enduml

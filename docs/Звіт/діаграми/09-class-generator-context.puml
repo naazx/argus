@@ -1,0 +1,47 @@
+@startuml
+!include _style.iuml
+class DataGenerator
+class GeneratorContext {
+  - random_ : std::mt19937
+  - start_ : Timestamp
+  - end_ : Timestamp
+  - accounts_ : std::vector<Account>
+  - pickable_ : std::map<AccountKind, std::vector<AccountId>>
+  - nextNumber_ : std::map<std::string, int>
+  - drafts_ : std::vector<DraftTransaction>
+  + GeneratorContext(seed : unsigned, start : Timestamp, end : Timestamp)
+  + start() : Timestamp
+  + end() : Timestamp
+  + randomInt(min : int, max : int) : int
+  + randomCents(min : Cents, max : Cents) : Cents
+  + randomReal(min : double, max : double) : double
+  + randomTime(from : Timestamp, to : Timestamp) : Timestamp
+  + chance(oneIn : int) : bool
+  + addAccount(prefix, owner, kind : AccountKind) : AccountId
+  + addScenarioAccount(prefix, owner, kind : AccountKind) : AccountId
+  + pick(kind : AccountKind, except : const AccountId& = "") : AccountId
+  + accountsOf(kind : AccountKind) : const std::vector<AccountId>&
+  + addTransaction(draft : DraftTransaction) : void
+  + transactionCount() : std::size_t
+  + build() : GeneratedData
+  - createAccount(prefix, owner, kind : AccountKind) : AccountId
+}
+class DraftTransaction <<struct>> {
+  + time : Timestamp
+  + from : AccountId
+  + to : AccountId
+  + amount : Cents
+  + type : TransactionType
+  + scenario : std::string
+}
+class GeneratedData <<struct>> {
+  + data : TransactionSet
+  + labels : Labels
+}
+abstract class FraudScenario <<abstract>>
+
+DataGenerator ..> GeneratorContext : створює в generate()
+FraudScenario ..> GeneratorContext : додає операції
+GeneratorContext "1" *-- "0..*" DraftTransaction : drafts_
+GeneratorContext ..> GeneratedData : build()
+@enduml

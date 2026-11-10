@@ -1,0 +1,32 @@
+@startuml
+!include _style.iuml
+autonumber
+actor "Аналітик" as U
+participant ":MainWindow" as W
+participant ":DatasetLoader" as L
+participant ":CsvReader" as C
+participant ":RuleFactory" as F
+participant ":Analyzer" as A
+participant "вкладки" as P
+U -> W : «Відкрити папку…»
+activate W
+W -> L : load(accounts.csv, transactions.csv)
+activate L
+L -> C ** : створити(path, header)
+loop кожен рядок файлу
+  L -> C : next(row)
+  C --> L : поля рядка / ParseError
+end
+L --> W : LoadResult (дані + проблеми)
+deactivate L
+W -> F : create(settings)
+F -> A ** : створити, addRule(...)
+F --> W : Analyzer
+W -> A : run(data)
+activate A
+A --> W : Report
+deactivate A
+W -> P : setSource(data, report, labels)
+W --> U : картки, таблиця, діалог з проблемами
+deactivate W
+@enduml

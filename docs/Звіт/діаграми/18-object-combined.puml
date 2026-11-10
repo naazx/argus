@@ -1,0 +1,32 @@
+@startuml
+!include _style.iuml
+left to right direction
+
+object "<u>analyzer : Analyzer</u>" as A
+object "<u>поріг : ThresholdRule</u>" as T {
+  limits = {10 000 ₴, 100 000 ₴, 100 000 ₴}
+}
+object "<u>частота : FrequencyRule</u>" as F {
+  limits = {maxCount = 3, window = 60 с}
+}
+object "<u>відхилення : DeviationRule</u>" as D {
+  limits = {maxZScore = 3, minHistory = 3}
+}
+object "<u>цикл : CycleRule</u>" as C {
+  limits = {maxLength = 5, window = 6 год}
+}
+object "<u>«Незвична велика сума» : AllOfRule</u>" as ALL
+object "<u>відхилення′ : DeviationRule</u>" as D2 {
+  limits = {maxZScore = 3, minHistory = 3}
+}
+object "<u>поріг′ : ThresholdRule</u>" as T2 {
+  limits = {2 000 ₴, 2 000 ₴, 2 000 ₴}
+}
+A *-- T
+A *-- F
+A *-- D
+A *-- C
+A *-- ALL
+ALL *-- D2
+ALL *-- T2
+@enduml

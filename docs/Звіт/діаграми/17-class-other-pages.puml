@@ -1,0 +1,74 @@
+@startuml
+!include _style.iuml
+left to right direction
+
+class QWidget <<Qt>>
+interface Themeable <<interface>> {
+  + {abstract} applyTheme(theme : const Theme&) : void
+}
+
+class RulesPage <<final>> {
+  - threshold_, frequency_, deviation_, cycle_, combined_ : QGroupBox*
+  - personalLimit_, businessLimit_, merchantLimit_ : QDoubleSpinBox*
+  - maxCount_, frequencyWindow_ : QSpinBox*
+  - maxZScore_ : QDoubleSpinBox*
+  - minHistory_ : QSpinBox*
+  - maxLength_, cycleWindowHours_ : QSpinBox*
+  - combinedMinAmount_ : QDoubleSpinBox*
+  + RulesPage(parent : QWidget* = nullptr)
+  + setSettings(settings : const RuleSettings&) : void
+  + settings() : RuleSettings
+  .. сигнали ..
+  + settingsApplied(settings : const RuleSettings&)
+  ..
+  - createThresholdGroup() : QGroupBox*
+  - createFrequencyGroup() : QGroupBox*
+  - createDeviationGroup() : QGroupBox*
+  - createCycleGroup() : QGroupBox*
+  - createCombinedGroup() : QGroupBox*
+}
+
+class QualityPage <<final>> {
+  - theme_ : Theme
+  - quality_ : std::vector<argus::RuleQuality>
+  - hint_ : QLabel*
+  - rules_, scenarios_ : QTableWidget*
+  - chartCard_ : QFrame*
+  - chartView_ : QChartView*
+  + QualityPage(parent : QWidget* = nullptr)
+  + showQuality(quality : const std::vector<RuleQuality>&, coverage : const std::vector<ScenarioCoverage>&) : void
+  + showNoLabels() : void
+  + applyTheme(theme : const Theme&) : void
+  - fillRulesTable(quality) : void
+  - fillScenariosTable(coverage) : void
+  - showChart(quality) : void
+}
+
+class PerformancePage <<final>> {
+  - theme_ : Theme
+  - points_ : std::vector<argus::BenchmarkPoint>
+  - runButton_ : QPushButton*
+  - result_ : QLabel*
+  - chartCard_ : QFrame*
+  - chartView_ : QChartView*
+  + PerformancePage(parent : QWidget* = nullptr)
+  + applyTheme(theme : const Theme&) : void
+  - runBenchmark() : void
+  - showResults(points : const std::vector<BenchmarkPoint>&) : void
+}
+
+class RuleSettings <<struct>>
+class RuleQuality <<struct>>
+class BenchmarkPoint <<struct>>
+class FrequencyBenchmark
+
+QWidget <|-- RulesPage
+QWidget <|-- QualityPage
+QWidget <|-- PerformancePage
+Themeable <|.. QualityPage
+Themeable <|.. PerformancePage
+RulesPage ..> RuleSettings
+QualityPage "1" *-- "0..*" RuleQuality : quality_
+PerformancePage "1" *-- "0..*" BenchmarkPoint : points_
+PerformancePage ..> FrequencyBenchmark : runBenchmark()
+@enduml

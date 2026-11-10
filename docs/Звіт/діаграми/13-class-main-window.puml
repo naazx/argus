@@ -1,0 +1,80 @@
+@startuml
+!include _style.iuml
+class QMainWindow <<Qt>>
+class QFrame <<Qt>>
+class MainWindow <<final>> {
+  - data_ : std::unique_ptr<argus::TransactionSet>
+  - report_ : std::unique_ptr<argus::Report>
+  - labels_ : std::unique_ptr<argus::Labels>
+  - settings_ : argus::RuleSettings
+  - sourceTitle_ : QString
+  - themeChoice_ : ThemeChoice = System
+  - logo_, subtitle_ : QLabel*
+  - totalCard_, suspiciousCard_, hitsCard_, qualityCard_ : KpiCard*
+  - tabs_ : QTabWidget*
+  - transactionsPage_ : TransactionsPage*
+  - livePage_ : LivePage*
+  - rulesPage_ : RulesPage*
+  - qualityPage_ : QualityPage*
+  - performancePage_ : PerformancePage*
+  - openFolderAction_, openSampleAction_, generateAction_, saveReportAction_ : QAction*
+  - lightAction_, darkAction_, systemAction_ : QAction*
+  - themeables_ : std::vector<Themeable*>
+  + MainWindow(parent : QWidget* = nullptr)
+  - createActions() : void
+  - createCentralArea() : QWidget*
+  - createHeader() : QWidget*
+  - chooseFolder() : void
+  - openSample() : void
+  - generateData() : void
+  - saveData() : void
+  - saveReport() : void
+  - openRuleSettings() : void
+  - saveRuleSettings() : void
+  - loadFolder(directory : const QString&) : void
+  - showDataset(data : std::unique_ptr<TransactionSet>, labels : std::unique_ptr<Labels>, title : const QString&) : void
+  - applySettings(settings : const RuleSettings&) : void
+  - showResults(data : const TransactionSet*, report : const Report*, labels : const Labels*) : void
+  - showLoadProblems(problems : const std::vector<ParseError>&) : void
+  - updateSummary() : void
+  - setThemeChoice(choice : ThemeChoice) : void
+  - applyCurrentTheme() : void
+  - resolveTheme() : Theme
+}
+enum "MainWindow::ThemeChoice" as ThemeChoice <<enumeration>> {
+  Light
+  Dark
+  System
+}
+interface Themeable <<interface>>
+class Theme
+class KpiCard <<final>> {
+  - caption_, value_, hint_ : QLabel*
+  + KpiCard(caption : const QString&, parent : QWidget* = nullptr)
+  + setValue(value : const QString&, hint : const QString&, tone : Tone = Neutral) : void
+}
+enum "KpiCard::Tone" as Tone <<enumeration>> {
+  Neutral
+  Primary
+  Danger
+  Accent
+}
+class TransactionsPage
+class LivePage
+class RulesPage
+class QualityPage
+class PerformancePage
+
+QMainWindow <|-- MainWindow
+QFrame <|-- KpiCard
+MainWindow --> "1" ThemeChoice
+MainWindow *-- "4" KpiCard
+MainWindow *-- TransactionsPage
+MainWindow *-- LivePage
+MainWindow *-- RulesPage
+MainWindow *-- QualityPage
+MainWindow *-- PerformancePage
+MainWindow o-- "0..*" Themeable : themeables_
+MainWindow ..> Theme : застосовує
+KpiCard --> Tone
+@enduml

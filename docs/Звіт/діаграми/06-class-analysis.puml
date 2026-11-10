@@ -1,0 +1,78 @@
+@startuml
+!include _style.iuml
+
+class Analyzer {
+  - rules_ : std::vector<std::unique_ptr<Rule>>
+  - observers_ : std::vector<AnalysisObserver*>
+  - seen_ : std::unique_ptr<TransactionSet>
+  - report_ : Report
+  + Analyzer()
+  + Analyzer(Analyzer&&)
+  + addRule(rule : std::unique_ptr<Rule>) : void
+  + ruleCount() : std::size_t
+  + subscribe(observer : AnalysisObserver*) : void
+  + unsubscribe(observer : AnalysisObserver*) : void
+  + run(data : const TransactionSet&) : Report
+  + start(data : const TransactionSet&) : void
+  + feed(transaction : const Transaction&) : std::vector<Finding>
+  + isStarted() : bool
+  + liveReport() : const Report&
+}
+
+interface AnalysisObserver <<interface>> {
+  + {abstract} onTransactionAnalyzed(transaction : const Transaction&, findings : const std::vector<Finding>&) : void
+}
+
+abstract class Rule <<abstract>>
+class TransactionSet <<final>>
+
+class Report {
+  - ruleNames_ : std::vector<std::string>
+  - findings_ : std::vector<Finding>
+  - countByRule_ : std::unordered_map<std::string, std::size_t>
+  - byTransaction_ : std::unordered_map<std::string, std::vector<std::size_t>>
+  - analyzedCount_ : std::size_t
+  + Report(ruleNames : std::vector<std::string> = {})
+  + add(finding : Finding) : void
+  + countAnalyzedTransaction() : void
+  + findings() : const std::vector<Finding>&
+  + ruleNames() : const std::vector<std::string>&
+  + analyzedCount() : std::size_t
+  + countFor(ruleName : const std::string&) : std::size_t
+  + findingsFor(transactionId : const std::string&) : std::vector<const Finding*>
+  + isSuspicious(transactionId : const std::string&) : bool
+  + suspiciousCount() : std::size_t
+}
+
+class Finding <<struct>> {
+  + transactionId : std::string
+  + ruleName : std::string
+  + score : double
+  + reason : std::string
+}
+
+class RuleSettings <<struct>> {
+  + thresholdEnabled : bool = true
+  + threshold : ThresholdLimits = {10 000 ₴, 100 000 ₴, 100 000 ₴}
+  + frequencyEnabled : bool = true
+  + frequency : FrequencyLimits = {3, 60 с}
+  + deviationEnabled : bool = true
+  + deviation : DeviationLimits = {3.0, 3}
+  + cycleEnabled : bool = true
+  + cycle : CycleLimits = {5, 6 год}
+  + combinedEnabled : bool = true
+  + combinedMinAmount : Cents = 2 000 ₴
+}
+
+class RuleFactory {
+  + create(settings : const RuleSettings&) : Analyzer
+}
+
+Analyzer "1" *-- "0..*" Rule : rules_
+Analyzer "1" o-- "0..*" AnalysisObserver : observers_
+Analyzer "1" *-- "0..1" TransactionSet : seen_
+Analyzer "1" *-- "1" Report : report_
+Report "1" *-- "0..*" Finding : findings_
+RuleFactory ..> RuleSettings : читає
+RuleFactory ..> Analyzer : створює
+@enduml
