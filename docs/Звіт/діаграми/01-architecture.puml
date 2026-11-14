@@ -1,37 +1,44 @@
 @startuml
+' Схема архітектури: частини проєкту (пакети) і залежності між ними, UML 2.5.1.
+' Пунктирна стрілка «use» — пакет використовує інший пакет.
 !include _style.iuml
+skinparam packageStyle folder
+skinparam ranksep 55
+skinparam nodesep 35
 
-package "code/app — програма argus (Qt 6 Widgets, Charts, Svg)" as APP {
-  [MainWindow] as MW
-  [Вкладки:\nTransactions, Live, Rules,\nQuality, Performance] as PAGES
-  [Моделі таблиці, теми,\nкартки, іконки] as UI
+package "code/app — програма argus (Qt 6)\nMainWindow, вкладки, моделі таблиці, теми" as APP {
+}
+package "code/tools — argus_fraudgen" as TOOL {
+}
+package "code/tests — argus_tests (doctest)" as TESTS {
 }
 
 package "code/core — бібліотека argus_core (лише стандартна бібліотека C++17)" as CORE {
-  [Аналіз\nAnalyzer, Report,\nRuleFactory] as ANALYSIS
-  [Правила\nRule і нащадки] as RULES
-  [Модель даних\nAccount, Transaction,\nTransactionSet] as MODEL
-  [Оцінка якості\nEvaluator, Labels,\nFrequencyBenchmark] as EVAL
-  [Генератор\nDataGenerator,\nFraudScenario] as GEN
-  [Файли\nCSV, JSON,\nReportWriter] as FILES
-  [Винятки\nArgusError] as ERR
+  package "Якість\nEvaluator, Labels,\nFrequencyBenchmark" as EVAL {
+  }
+  package "Аналіз\nAnalyzer, Report,\nRuleFactory" as ANALYSIS {
+  }
+  package "Генератор\nDataGenerator,\nFraudScenario" as GEN {
+  }
+  package "Правила\nRule і нащадки" as RULES {
+  }
+  package "Файли\nCSV, JSON,\nReportWriter" as FILES {
+  }
+  package "Модель даних\nAccount, Transaction,\nTransactionSet" as MODEL {
+  }
+  package "Винятки\nArgusError і нащадки" as ERR {
+  }
 }
 
-[code/tools — argus_fraudgen] as TOOL
-[code/tests — argus_tests (doctest)] as TESTS
-
-MW --> PAGES
-PAGES --> UI
-APP ..> CORE : використовує
-TOOL ..> GEN
-TOOL ..> FILES
-TESTS ..> CORE : перевіряє
-ANALYSIS --> RULES
-RULES --> MODEL
-ANALYSIS --> MODEL
-EVAL --> ANALYSIS
-GEN --> MODEL
-FILES --> MODEL
-MODEL ..> ERR
-FILES ..> ERR
+APP ..> CORE : <<use>>
+TESTS ..> CORE : <<use>>
+TOOL ..> GEN : <<use>>
+TOOL ..> FILES : <<use>>
+EVAL ..> ANALYSIS : <<use>>
+ANALYSIS ..> RULES : <<use>>
+ANALYSIS ..> MODEL : <<use>>
+RULES ..> MODEL : <<use>>
+GEN ..> MODEL : <<use>>
+FILES ..> MODEL : <<use>>
+MODEL ..> ERR : <<use>>
 @enduml

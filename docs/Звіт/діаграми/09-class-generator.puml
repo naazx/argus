@@ -1,5 +1,7 @@
 @startuml
+' Діаграма класів: генератор даних і сценарії шахрайства (рівень реалізації), UML 2.5.1.
 !include _style.iuml
+
 class GeneratorSettings <<struct>> {
   + seed : unsigned = 42
   + people : int = 40
@@ -10,7 +12,7 @@ class GeneratorSettings <<struct>> {
 class DataGenerator {
   - settings_ : GeneratorSettings
   - scenarios_ : std::vector<ScenarioEntry>
-  + DataGenerator(settings : GeneratorSettings)
+  «constructor» + DataGenerator(settings : GeneratorSettings)
   + addScenario(scenario : std::unique_ptr<FraudScenario>, occurrences : int) : void
   + generate() : GeneratedData
   + settings() : const GeneratorSettings&
@@ -26,30 +28,29 @@ class "default_generator.h" as DefaultGen <<utility>> {
   + makeDefaultGenerator(seed : unsigned) : DataGenerator
 }
 class GeneratorContext
-class GeneratedData <<struct>>
 abstract class FraudScenario <<abstract>> {
   - name_ : std::string
-  + FraudScenario(name : std::string)
-  + ~FraudScenario() <<virtual>>
+  «constructor» + FraudScenario(name : std::string)
+  + ~FraudScenario() {virtual}
   + FraudScenario(const FraudScenario&) = delete
   + name() : const std::string&
   + {abstract} inject(context : GeneratorContext&) : void
   # addFraud(context : GeneratorContext&, time : Timestamp, from, to, amount : Cents, type : TransactionType) : void
 }
 class CardTestingScenario <<final>> {
-  + CardTestingScenario()
+  «constructor» + CardTestingScenario()
   + inject(context : GeneratorContext&) : void
 }
 class AccountTakeoverScenario <<final>> {
-  + AccountTakeoverScenario()
+  «constructor» + AccountTakeoverScenario()
   + inject(context : GeneratorContext&) : void
 }
 class MoneyMuleScenario <<final>> {
-  + MoneyMuleScenario()
+  «constructor» + MoneyMuleScenario()
   + inject(context : GeneratorContext&) : void
 }
 class CycleLaunderingScenario <<final>> {
-  + CycleLaunderingScenario()
+  «constructor» + CycleLaunderingScenario()
   + inject(context : GeneratorContext&) : void
 }
 
@@ -57,12 +58,14 @@ FraudScenario <|-- CardTestingScenario
 FraudScenario <|-- AccountTakeoverScenario
 FraudScenario <|-- MoneyMuleScenario
 FraudScenario <|-- CycleLaunderingScenario
-DataGenerator *-- "1" GeneratorSettings : settings_
+DataGenerator "1" *-- "1" GeneratorSettings : settings_
 DataGenerator "1" *-- "0..*" ScenarioEntry : scenarios_
 ScenarioEntry "1" *-- "1" FraudScenario : scenario
-DataGenerator ..> GeneratorContext : створює в generate()
-FraudScenario ..> GeneratorContext : додає операції
-GeneratorContext ..> GeneratedData : build()
-DefaultGen ..> DataGenerator : створює
-DefaultGen ..> FraudScenario : створює 4 сценарії
+DataGenerator ..> GeneratorContext : <<create>>
+FraudScenario ..> GeneratorContext : <<use>>
+DefaultGen ..> DataGenerator : <<create>>
+DefaultGen ..> CardTestingScenario : <<create>>
+DefaultGen ..> AccountTakeoverScenario : <<create>>
+DefaultGen ..> MoneyMuleScenario : <<create>>
+DefaultGen ..> CycleLaunderingScenario : <<create>>
 @enduml

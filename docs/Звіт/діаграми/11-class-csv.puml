@@ -1,37 +1,34 @@
 @startuml
+' Діаграма класів: файли CSV і запис звіту (рівень реалізації), UML 2.5.1.
 !include _style.iuml
 
 class CsvRow <<struct>> {
   + line : std::size_t
   + fields : std::vector<std::string>
 }
-
 class CsvReader {
   - input_ : std::ifstream
   - fileName_ : std::string
   - header_ : std::vector<std::string>
   - lineNumber_ : std::size_t
   - empty_ : bool
-  + CsvReader(path : const std::filesystem::path&, expectedHeader : std::vector<std::string>)
+  «constructor» + CsvReader(path : const std::filesystem::path&, expectedHeader : std::vector<std::string>)
   + next(row : CsvRow&) : bool
   + empty() : bool
   + fileName() : const std::string&
   - splitLine(line : const std::string&) : std::vector<std::string>
   - readLine(line : std::string&) : bool
 }
-
 class LoadResult <<struct>> {
   + data : TransactionSet
   + problems : std::vector<ParseError>
 }
-
 class DatasetLoader {
   + load(accountsFile : const path&, transactionsFile : const path&) : LoadResult
   + loadLabels(labelsFile : const path&, problems : std::vector<ParseError>&) : Labels
   - loadAccounts(file : const path&, result : LoadResult&) : void
   - loadTransactions(file : const path&, result : LoadResult&) : void
 }
-
 class DatasetWriter {
   + write(directory : const path&, data : const TransactionSet&, labels : const Labels&) : void
   + {static} quote(field : const std::string&) : std::string
@@ -39,9 +36,8 @@ class DatasetWriter {
   - writeTransactions(file : const path&, data : const TransactionSet&) : void
   - writeLabels(file : const path&, labels : const Labels&) : void
 }
-
 abstract class ReportWriter <<abstract>> {
-  + ~ReportWriter() <<virtual>>
+  + ~ReportWriter() {virtual}
   + write(file : const path&, report : const Report&, data : const TransactionSet&) : void
   + {static} forFile(file : const path&) : std::unique_ptr<ReportWriter>
   # {abstract} writeTo(out : std::ostream&, report : const Report&, data : const TransactionSet&) : void
@@ -52,18 +48,25 @@ class CsvReportWriter <<final>> {
 class JsonReportWriter <<final>> {
   # writeTo(out, report, data) : void
 }
-
+class TransactionSet <<final>>
 class ParseError
+class Labels
 class JsonValue
 
-DatasetLoader ..> CsvReader : читає рядки
-CsvReader ..> CsvRow : заповнює
-DatasetLoader ..> LoadResult : створює
+DatasetLoader ..> CsvReader : <<create>>
+CsvReader ..> CsvRow : <<use>>
+DatasetLoader ..> LoadResult : <<create>>
+DatasetLoader ..> Labels : <<create>>
+LoadResult "1" *-- "1" TransactionSet : data
 LoadResult "1" *-- "0..*" ParseError : problems
+DatasetWriter ..> TransactionSet : <<use>>
 ReportWriter <|-- CsvReportWriter
 ReportWriter <|-- JsonReportWriter
-ReportWriter ..> CsvReportWriter : forFile(".csv")
-ReportWriter ..> JsonReportWriter : forFile(".json")
-CsvReportWriter ..> DatasetWriter : quote()
-JsonReportWriter ..> JsonValue
+ReportWriter ..> CsvReportWriter : <<create>>
+ReportWriter ..> JsonReportWriter : <<create>>
+CsvReportWriter ..> DatasetWriter : <<use>>
+JsonReportWriter ..> JsonValue : <<create>>
+
+note "Патерн «Фабричний метод»: forFile() за\nрозширенням файлу створює потрібний нащадок.\nПатерн «Шаблонний метод»: write() відкриває\nфайл і викликає writeTo() нащадка" as P1
+P1 .. ReportWriter
 @enduml

@@ -1,32 +1,65 @@
 @startuml
+' Діаграма послідовності, UML 2.5.1 (за методичкою до лаб. роботи №6).
+' Деталізує прецедент «Відкрити дані з CSV-файлів» разом із включеним «Проаналізувати транзакції».
+' Суцільна лінія з зафарбованою стрілкою — синхронне повідомлення (виклик методу);
+' пунктир — повідомлення-відповідь (повернення результату); «create» — створення об'єкта.
 !include _style.iuml
+mainframe sd Відкрити дані з CSV-файлів
 autonumber
+
 actor "Аналітик" as U
-participant ":MainWindow" as W
-participant ":DatasetLoader" as L
-participant ":CsvReader" as C
-participant ":RuleFactory" as F
-participant ":Analyzer" as A
-participant "вкладки" as P
-U -> W : «Відкрити папку…»
+participant "<u>:MainWindow</u>" as W
+participant "<u>:DatasetLoader</u>" as L
+participant "<u>:CsvReader</u>" as C
+participant "<u>:RuleFactory</u>" as F
+participant "<u>:Analyzer</u>" as A
+participant "<u>:TransactionsPage</u>" as P
+
+U -> W : вибрати папку з даними
 activate W
+W -> L ** : <<create>>
 W -> L : load(accounts.csv, transactions.csv)
 activate L
-L -> C ** : створити(path, header)
-loop кожен рядок файлу
-  L -> C : next(row)
-  C --> L : поля рядка / ParseError
+L -> C ** : <<create>> (шлях, очікуваний заголовок)
+alt файлу немає або заголовок не той
+  C --> L : FileError / ParseError
+  L --> W : виняток FileError / ParseError
+  W --> U : повідомлення про помилку,\nпопередні дані лишаються
+else файл відкрито
+  loop для кожного рядка файлу
+    L -> C : next(row)
+    activate C
+    C --> L : true, поля рядка
+    deactivate C
+    alt рядок коректний
+      L -> L : data.add(транзакція)
+    else рядок пошкоджений
+      L -> L : problems.push_back(ParseError)
+    end
+  end
+  L --> W : LoadResult (дані + список проблем)
+  deactivate L
+  W -> F ** : <<create>>
+  W -> F : create(settings_)
+  activate F
+  F -> A ** : <<create>>, addRule(...) для кожного правила
+  F --> W : Analyzer
+  deactivate F
+  W -> A : run(data)
+  activate A
+  loop для кожної транзакції
+    A -> A : feed(транзакція): inspect() кожного правила
+  end
+  A --> W : Report
+  deactivate A
+  W -> P : setSource(data, report, labels)
+  activate P
+  P --> W
+  deactivate P
+  opt є пошкоджені рядки
+    W --> U : діалог «Частину даних пропущено»
+  end
+  W --> U : картки підсумків і таблиця транзакцій
 end
-L --> W : LoadResult (дані + проблеми)
-deactivate L
-W -> F : create(settings)
-F -> A ** : створити, addRule(...)
-F --> W : Analyzer
-W -> A : run(data)
-activate A
-A --> W : Report
-deactivate A
-W -> P : setSource(data, report, labels)
-W --> U : картки, таблиця, діалог з проблемами
 deactivate W
 @enduml

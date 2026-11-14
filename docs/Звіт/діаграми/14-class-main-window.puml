@@ -1,7 +1,11 @@
 @startuml
+' Діаграма класів: головне вікно (рівень реалізації), UML 2.5.1.
+' «Qt» — клас бібліотеки Qt. Віджети, створені з батьком (new X(parent)), знищує батьківський
+' віджет Qt разом із собою, тому зв'язок з ними — композиція.
 !include _style.iuml
+left to right direction
+
 class QMainWindow <<Qt>>
-class QFrame <<Qt>>
 class MainWindow <<final>> {
   - data_ : std::unique_ptr<argus::TransactionSet>
   - report_ : std::unique_ptr<argus::Report>
@@ -20,7 +24,7 @@ class MainWindow <<final>> {
   - openFolderAction_, openSampleAction_, generateAction_, saveReportAction_ : QAction*
   - lightAction_, darkAction_, systemAction_ : QAction*
   - themeables_ : std::vector<Themeable*>
-  + MainWindow(parent : QWidget* = nullptr)
+  «constructor» + MainWindow(parent : QWidget* = nullptr)
   - createActions() : void
   - createCentralArea() : QWidget*
   - createHeader() : QWidget*
@@ -46,11 +50,10 @@ enum "MainWindow::ThemeChoice" as ThemeChoice <<enumeration>> {
   Dark
   System
 }
-interface Themeable <<interface>>
-class Theme
+class QFrame <<Qt>>
 class KpiCard <<final>> {
   - caption_, value_, hint_ : QLabel*
-  + KpiCard(caption : const QString&, parent : QWidget* = nullptr)
+  «constructor» + KpiCard(caption : const QString&, parent : QWidget* = nullptr)
   + setValue(value : const QString&, hint : const QString&, tone : Tone = Neutral) : void
 }
 enum "KpiCard::Tone" as Tone <<enumeration>> {
@@ -59,22 +62,36 @@ enum "KpiCard::Tone" as Tone <<enumeration>> {
   Danger
   Accent
 }
-class TransactionsPage
-class LivePage
-class RulesPage
-class QualityPage
-class PerformancePage
+interface Themeable <<interface>>
+class TransactionsPage <<final>>
+class LivePage <<final>>
+class RulesPage <<final>>
+class QualityPage <<final>>
+class PerformancePage <<final>>
+class "argus::TransactionSet" as TS <<final>>
+class "argus::Report" as RP
+class "argus::Labels" as LB
+class "argus::RuleSettings" as RS <<struct>>
+class "argus::RuleFactory" as RF
+class "argus::DatasetLoader" as DL
+class "argus::Evaluator" as EV
 
 QMainWindow <|-- MainWindow
 QFrame <|-- KpiCard
-MainWindow --> "1" ThemeChoice
-MainWindow *-- "4" KpiCard
-MainWindow *-- TransactionsPage
-MainWindow *-- LivePage
-MainWindow *-- RulesPage
-MainWindow *-- QualityPage
-MainWindow *-- PerformancePage
-MainWindow o-- "0..*" Themeable : themeables_
-MainWindow ..> Theme : застосовує
-KpiCard --> Tone
+MainWindow --> "1" ThemeChoice : themeChoice_
+KpiCard ..> Tone : <<use>>
+MainWindow "1" *-- "4" KpiCard : totalCard_ …
+MainWindow "1" *-- "1" TransactionsPage : transactionsPage_
+MainWindow "1" *-- "1" LivePage : livePage_
+MainWindow "1" *-- "1" RulesPage : rulesPage_
+MainWindow "1" *-- "1" QualityPage : qualityPage_
+MainWindow "1" *-- "1" PerformancePage : performancePage_
+MainWindow "1" --> "0..*" Themeable : themeables_
+MainWindow "1" *-- "0..1" TS : data_
+MainWindow "1" *-- "0..1" RP : report_
+MainWindow "1" *-- "0..1" LB : labels_
+MainWindow "1" *-- "1" RS : settings_
+MainWindow ..> RF : <<create>>
+MainWindow ..> DL : <<create>>
+MainWindow ..> EV : <<create>>
 @enduml

@@ -1,24 +1,25 @@
 @startuml
+' Діаграма класів: ієрархія винятків і функції, що їх кидають (рівень реалізації), UML 2.5.1.
 !include _style.iuml
 left to right direction
 
 class "std::runtime_error" as RE <<std>>
 class ArgusError {
-  + ArgusError(message)
+  «constructor» + ArgusError(message : const std::string&)
 }
 class ValidationError {
-  + ValidationError(message)
+  «constructor» + ValidationError(message : const std::string&)
 }
 class FileError {
   - path_ : std::string
-  + FileError(path : std::string, reason : const std::string&)
+  «constructor» + FileError(path : std::string, reason : const std::string&)
   + path() : const std::string&
 }
 class ParseError {
   - file_ : std::string
   - line_ : std::size_t
   - reason_ : std::string
-  + ParseError(file : std::string, line : std::size_t, reason : std::string)
+  «constructor» + ParseError(file : std::string, line : std::size_t, reason : std::string)
   + file() : const std::string&
   + line() : std::size_t
   + reason() : const std::string&
@@ -42,7 +43,7 @@ class "account.h, transaction.h" as EnumText <<utility>> {
   + formatTransactionType(type : TransactionType) : std::string
   + parseTransactionType(text : const std::string&) : TransactionType
 }
-Money ..> ValidationError : кидає
-DateTime ..> ValidationError : кидає
-EnumText ..> ValidationError : кидає
+Money ..> ValidationError : <<create>>
+DateTime ..> ValidationError : <<create>>
+EnumText ..> ValidationError : <<create>>
 @enduml

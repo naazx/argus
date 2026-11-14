@@ -1,4 +1,5 @@
 @startuml
+' Діаграма класів: вкладки «Правила», «Якість правил», «Швидкодія» (рівень реалізації), UML 2.5.1.
 !include _style.iuml
 left to right direction
 
@@ -6,7 +7,6 @@ class QWidget <<Qt>>
 interface Themeable <<interface>> {
   + {abstract} applyTheme(theme : const Theme&) : void
 }
-
 class RulesPage <<final>> {
   - threshold_, frequency_, deviation_, cycle_, combined_ : QGroupBox*
   - personalLimit_, businessLimit_, merchantLimit_ : QDoubleSpinBox*
@@ -15,10 +15,10 @@ class RulesPage <<final>> {
   - minHistory_ : QSpinBox*
   - maxLength_, cycleWindowHours_ : QSpinBox*
   - combinedMinAmount_ : QDoubleSpinBox*
-  + RulesPage(parent : QWidget* = nullptr)
+  «constructor» + RulesPage(parent : QWidget* = nullptr)
   + setSettings(settings : const RuleSettings&) : void
   + settings() : RuleSettings
-  .. сигнали ..
+  .. сигнал Qt ..
   + settingsApplied(settings : const RuleSettings&)
   ..
   - createThresholdGroup() : QGroupBox*
@@ -27,7 +27,6 @@ class RulesPage <<final>> {
   - createCycleGroup() : QGroupBox*
   - createCombinedGroup() : QGroupBox*
 }
-
 class QualityPage <<final>> {
   - theme_ : Theme
   - quality_ : std::vector<argus::RuleQuality>
@@ -35,7 +34,7 @@ class QualityPage <<final>> {
   - rules_, scenarios_ : QTableWidget*
   - chartCard_ : QFrame*
   - chartView_ : QChartView*
-  + QualityPage(parent : QWidget* = nullptr)
+  «constructor» + QualityPage(parent : QWidget* = nullptr)
   + showQuality(quality : const std::vector<RuleQuality>&, coverage : const std::vector<ScenarioCoverage>&) : void
   + showNoLabels() : void
   + applyTheme(theme : const Theme&) : void
@@ -43,7 +42,6 @@ class QualityPage <<final>> {
   - fillScenariosTable(coverage) : void
   - showChart(quality) : void
 }
-
 class PerformancePage <<final>> {
   - theme_ : Theme
   - points_ : std::vector<argus::BenchmarkPoint>
@@ -51,24 +49,23 @@ class PerformancePage <<final>> {
   - result_ : QLabel*
   - chartCard_ : QFrame*
   - chartView_ : QChartView*
-  + PerformancePage(parent : QWidget* = nullptr)
+  «constructor» + PerformancePage(parent : QWidget* = nullptr)
   + applyTheme(theme : const Theme&) : void
   - runBenchmark() : void
   - showResults(points : const std::vector<BenchmarkPoint>&) : void
 }
-
-class RuleSettings <<struct>>
-class RuleQuality <<struct>>
-class BenchmarkPoint <<struct>>
-class FrequencyBenchmark
+class "argus::RuleSettings" as RS <<struct>>
+class "argus::RuleQuality" as RQ <<struct>>
+class "argus::BenchmarkPoint" as BP <<struct>>
+class "argus::FrequencyBenchmark" as FB
 
 QWidget <|-- RulesPage
 QWidget <|-- QualityPage
 QWidget <|-- PerformancePage
 Themeable <|.. QualityPage
 Themeable <|.. PerformancePage
-RulesPage ..> RuleSettings
-QualityPage "1" *-- "0..*" RuleQuality : quality_
-PerformancePage "1" *-- "0..*" BenchmarkPoint : points_
-PerformancePage ..> FrequencyBenchmark : runBenchmark()
+RulesPage ..> RS : <<create>>
+QualityPage "1" *-- "0..*" RQ : quality_
+PerformancePage "1" *-- "0..*" BP : points_
+PerformancePage ..> FB : <<create>>
 @enduml

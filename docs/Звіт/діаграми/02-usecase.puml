@@ -1,35 +1,60 @@
 @startuml
+' Діаграма прецедентів, UML 2.5.1 (за методичкою до лаб. роботи №5).
+' Включений і розширювальний прецеденти — курсивом (абстрактні, самі по собі не запускаються).
+' include: стрілка від базового прецедента до включеного.
+' extend:  стрілка від розширювального прецедента до базового (розширюваного).
 !include _style.iuml
 left to right direction
+skinparam packageStyle rectangle
+
 actor "Аналітик" as U
+
 rectangle "Argus — система аналізу транзакцій" {
-  usecase "Відкрити дані\nз CSV-файлів" as UC1
-  usecase "Згенерувати дані\nзі сценаріями шахрайства" as UC2
-  usecase "Проаналізувати транзакції\nнабором правил" as UC3
-  usecase "Переглянути та відфільтрувати\nтранзакції" as UC4
-  usecase "Переглянути причини\nспрацювання правил" as UC5
-  usecase "Налаштувати правила" as UC6
-  usecase "Зберегти / відкрити\nналаштування (JSON)" as UC7
-  usecase "Запустити живий режим" as UC8
-  usecase "Оцінити якість правил" as UC9
-  usecase "Порівняти швидкодію\nдвох алгоритмів" as UC10
-  usecase "Зберегти звіт\n(CSV / JSON)" as UC11
-  usecase "Зберегти дані (CSV)" as UC13
-  usecase "Змінити тему\nоформлення" as UC12
+  usecase "Відкрити дані\nз CSV-файлів" as Open
+  usecase "Згенерувати тестові\nдані" as Gen
+  usecase "Налаштувати\nправила" as Rules
+  usecase "Переглянути\nтранзакції" as View
+  usecase "Запустити\nживий режим" as Live
+  usecase "Оцінити якість\nправил" as Quality
+  usecase "Порівняти швидкодію\nалгоритмів" as Perf
+  usecase "Зберегти звіт" as Save
+  usecase "Зберегти звіт\nу CSV" as SaveCsv
+  usecase "Зберегти звіт\nу JSON" as SaveJson
+  usecase "Змінити тему\nоформлення" as Theme
+
+  usecase "<i>Проаналізувати</i>\n<i>транзакції</i>" as Analyze
+  usecase "<i>Показати помилки</i>\n<i>у даних</i>" as Problems
+  usecase "<i>Переглянути причини</i>\n<i>спрацювання</i>" as Reasons
+  usecase "<i>Зберегти налаштування</i>\n<i>у JSON</i>" as SaveRules
 }
-U --> UC1
-U --> UC2
-U --> UC4
-U --> UC6
-U --> UC8
-U --> UC9
-U --> UC10
-U --> UC11
-U --> UC13
-U --> UC12
-UC1 ..> UC3 : <<include>>
-UC2 ..> UC3 : <<include>>
-UC6 ..> UC3 : <<include>>
-UC5 ..> UC4 : <<extend>>
-UC7 ..> UC6 : <<extend>>
+
+U -- Open
+U -- Gen
+U -- Rules
+U -- View
+U -- Live
+U -- Quality
+U -- Perf
+U -- Save
+U -- Theme
+
+Open ..> Analyze : <<include>>
+Gen ..> Analyze : <<include>>
+Rules ..> Analyze : <<include>>
+
+Problems .up.> Open : <<extend>>
+Reasons .up.> View : <<extend>>
+SaveRules .up.> Rules : <<extend>>
+
+Save <|-- SaveCsv
+Save <|-- SaveJson
+
+note right of Problems
+  умова: у файлі
+  є пошкоджені рядки
+end note
+note right of Reasons
+  умова: вибрано
+  підозрілу транзакцію
+end note
 @enduml

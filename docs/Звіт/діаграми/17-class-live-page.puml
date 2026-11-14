@@ -1,11 +1,13 @@
 @startuml
+' Діаграма класів: вкладка «Живий режим» (рівень реалізації), UML 2.5.1.
 !include _style.iuml
+
 class QWidget <<Qt>>
 class QFrame <<Qt>>
 interface Themeable <<interface>> {
   + {abstract} applyTheme(theme : const Theme&) : void
 }
-interface AnalysisObserver <<interface>> {
+interface "argus::AnalysisObserver" as AnalysisObserver <<interface>> {
   + {abstract} onTransactionAnalyzed(transaction, findings) : void
 }
 class LivePage <<final>> {
@@ -23,7 +25,7 @@ class LivePage <<final>> {
   - feed_ : QScrollArea*
   - feedLayout_ : QVBoxLayout*
   - alertCards_ : int
-  + LivePage(parent : QWidget* = nullptr)
+  «constructor» + LivePage(parent : QWidget* = nullptr)
   + setSource(data : const TransactionSet*, settings : const RuleSettings&) : void
   + onTransactionAnalyzed(transaction, findings) : void
   + applyTheme(theme : const Theme&) : void
@@ -38,14 +40,21 @@ class LivePage <<final>> {
   - clearAlerts() : void
 }
 class AlertCard <<final>> {
-  + AlertCard(transaction : const Transaction&, findings : const std::vector<Finding>&, parent : QWidget* = nullptr)
+  «constructor» + AlertCard(transaction : const Transaction&, findings : const std::vector<Finding>&, parent : QWidget* = nullptr)
 }
-class Analyzer
+class "argus::Analyzer" as Analyzer
+class "argus::TransactionSet" as TS <<final>>
+class "argus::RuleSettings" as RS <<struct>>
+class "argus::RuleFactory" as RF
 
 QWidget <|-- LivePage
 QFrame <|-- AlertCard
 Themeable <|.. LivePage
 AnalysisObserver <|.. LivePage
-LivePage *-- "0..1" Analyzer : analyzer_
-LivePage *-- "0..*" AlertCard
+LivePage "1" *-- "0..1" Analyzer : analyzer_
+LivePage "1" *-- "0..*" AlertCard : картки у feed_
+LivePage "1" --> "0..1" TS : data_
+LivePage "1" *-- "1" RS : settings_
+LivePage ..> RF : <<create>>
+Analyzer "1" --> "0..*" AnalysisObserver : observers_
 @enduml

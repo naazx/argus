@@ -1,5 +1,8 @@
 @startuml
+' Діаграма класів: вкладка «Транзакції» (рівень реалізації), UML 2.5.1.
+' Модель–представлення Qt: модель дає дані, QTableView їх показує, проксі-модель фільтрує.
 !include _style.iuml
+
 class QWidget <<Qt>>
 class QAbstractTableModel <<Qt>>
 class QSortFilterProxyModel <<Qt>>
@@ -17,7 +20,7 @@ class TransactionsPage <<final>> {
   - shown_ : QLabel*
   - table_ : QTableView*
   - details_ : QTextEdit*
-  + TransactionsPage(parent : QWidget* = nullptr)
+  «constructor» + TransactionsPage(parent : QWidget* = nullptr)
   + setSource(data : const TransactionSet*, report : const Report*, labels : const Labels*) : void
   + applyTheme(theme : const Theme&) : void
   - showDetails(current : const QModelIndex&) : void
@@ -31,7 +34,7 @@ class TransactionTableModel <<final>> {
   - suspiciousBackground_, danger_, accent_ : QColor
   - dangerDot_ : QIcon
   - numberFont_ : QFont
-  + TransactionTableModel(parent : QObject* = nullptr)
+  «constructor» + TransactionTableModel(parent : QObject* = nullptr)
   + setSource(data, report, labels) : void
   + setColors(suspiciousBackground, danger, accent : const QColor&) : void
   + transactionAt(row : int) : const Transaction*
@@ -50,18 +53,26 @@ enum "TransactionTableModel::Column" as Column <<enumeration>> {
 class TransactionFilterModel <<final>> {
   - search_ : QString
   - onlySuspicious_ : bool
-  + TransactionFilterModel(parent : QObject* = nullptr)
+  «constructor» + TransactionFilterModel(parent : QObject* = nullptr)
   + setSearchText(text : const QString&) : void
   + setOnlySuspicious(only : bool) : void
   # filterAcceptsRow(sourceRow : int, sourceParent : const QModelIndex&) : bool
 }
+class "argus::TransactionSet" as TS <<final>>
+class "argus::Report" as RP
+class "argus::Labels" as LB
 
 QWidget <|-- TransactionsPage
 QAbstractTableModel <|-- TransactionTableModel
 QSortFilterProxyModel <|-- TransactionFilterModel
 Themeable <|.. TransactionsPage
-TransactionsPage *-- TransactionTableModel : model_
-TransactionsPage *-- TransactionFilterModel : filter_
-TransactionFilterModel --> TransactionTableModel : джерело
-TransactionTableModel ..> Column
+TransactionsPage "1" *-- "1" TransactionTableModel : model_
+TransactionsPage "1" *-- "1" TransactionFilterModel : filter_
+TransactionsPage "1" --> "0..1" RP : report_
+TransactionsPage "1" --> "0..1" LB : labels_
+TransactionTableModel "1" --> "0..1" TS : data_
+TransactionTableModel "1" --> "0..1" RP : report_
+TransactionTableModel "1" --> "0..1" LB : labels_
+TransactionTableModel ..> Column : <<use>>
+TransactionFilterModel --> "1" TransactionTableModel : sourceModel
 @enduml

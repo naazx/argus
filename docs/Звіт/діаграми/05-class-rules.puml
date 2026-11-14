@@ -1,25 +1,24 @@
 @startuml
+' Діаграма класів: правило і прості правила (рівень реалізації), UML 2.5.1.
 !include _style.iuml
 left to right direction
 
 abstract class Rule <<abstract>> {
   - name_ : std::string
-  + Rule(name : std::string)
-  + ~Rule() <<virtual>>
+  «constructor» + Rule(name : std::string)
+  + ~Rule() {virtual}
   + Rule(const Rule&) = delete
   + name() : const std::string&
   + {abstract} inspect(transaction : const Transaction&, history : const TransactionHistory&) : std::optional<Finding>
-  + reset() : void <<virtual>>
+  + reset() : void {virtual}
   # makeFinding(transaction : const Transaction&, score : double, reason : std::string) : Finding
 }
-
 class Finding <<struct>> {
   + transactionId : std::string
   + ruleName : std::string
   + score : double
   + reason : std::string
 }
-
 interface TransactionHistory <<interface>>
 
 class ThresholdLimits <<struct>> {
@@ -29,11 +28,10 @@ class ThresholdLimits <<struct>> {
 }
 class ThresholdRule <<final>> {
   - limits_ : ThresholdLimits
-  + ThresholdRule(limits : ThresholdLimits)
+  «constructor» + ThresholdRule(limits : ThresholdLimits)
   + inspect(transaction, history) : std::optional<Finding>
   - limitFor(kind : AccountKind) : Cents
 }
-
 class FrequencyLimits <<struct>> {
   + maxCount : std::size_t
   + window : Timestamp
@@ -41,13 +39,13 @@ class FrequencyLimits <<struct>> {
 class FrequencyRule <<final>> {
   - limits_ : FrequencyLimits
   - windows_ : std::unordered_map<AccountId, std::deque<Timestamp>>
-  + FrequencyRule(limits : FrequencyLimits)
+  «constructor» + FrequencyRule(limits : FrequencyLimits)
   + inspect(transaction, history) : std::optional<Finding>
   + reset() : void
 }
 class NaiveFrequencyRule <<final>> {
   - limits_ : FrequencyLimits
-  + NaiveFrequencyRule(limits : FrequencyLimits)
+  «constructor» + NaiveFrequencyRule(limits : FrequencyLimits)
   + inspect(transaction, history) : std::optional<Finding>
 }
 class "frequency_rule.h" as FrequencyHelpers <<utility>> {
@@ -55,7 +53,6 @@ class "frequency_rule.h" as FrequencyHelpers <<utility>> {
   + describeFrequency(count, limits) : std::string
   + frequencyScore(count, limits) : double
 }
-
 class DeviationLimits <<struct>> {
   + maxZScore : double
   + minHistory : std::size_t
@@ -63,7 +60,7 @@ class DeviationLimits <<struct>> {
 class DeviationRule <<final>> {
   - limits_ : DeviationLimits
   - stats_ : std::unordered_map<AccountId, RunningStats>
-  + DeviationRule(limits : DeviationLimits)
+  «constructor» + DeviationRule(limits : DeviationLimits)
   + inspect(transaction, history) : std::optional<Finding>
   + reset() : void
 }
@@ -76,14 +73,13 @@ class "DeviationRule::RunningStats" as RunningStats {
   + mean() : double
   + standardDeviation() : double
 }
-
 class CycleLimits <<struct>> {
   + maxLength : std::size_t
   + window : Timestamp
 }
 class CycleRule <<final>> {
   - limits_ : CycleLimits
-  + CycleRule(limits : CycleLimits)
+  «constructor» + CycleRule(limits : CycleLimits)
   + inspect(transaction, history) : std::optional<Finding>
   - search(history, path : std::vector<AccountId>&, target, notBefore : Timestamp, firstTime : Timestamp&) : bool
 }
@@ -93,16 +89,16 @@ Rule <|-- FrequencyRule
 Rule <|-- NaiveFrequencyRule
 Rule <|-- DeviationRule
 Rule <|-- CycleRule
-
-ThresholdRule *-- ThresholdLimits
-FrequencyRule *-- FrequencyLimits
-NaiveFrequencyRule *-- FrequencyLimits
-DeviationRule *-- DeviationLimits
+ThresholdRule "1" *-- "1" ThresholdLimits : limits_
+FrequencyRule "1" *-- "1" FrequencyLimits : limits_
+NaiveFrequencyRule "1" *-- "1" FrequencyLimits : limits_
+DeviationRule "1" *-- "1" DeviationLimits : limits_
 DeviationRule "1" *-- "0..*" RunningStats : stats_
-CycleRule *-- CycleLimits
-FrequencyRule ..> FrequencyHelpers
-NaiveFrequencyRule ..> FrequencyHelpers
-
-Rule ..> Finding : створює
-Rule ..> TransactionHistory : читає
+CycleRule "1" *-- "1" CycleLimits : limits_
+FrequencyRule ..> FrequencyHelpers : <<use>>
+NaiveFrequencyRule ..> FrequencyHelpers : <<use>>
+Rule ..> Finding : <<create>>
+Rule ..> TransactionHistory : <<use>>
+note "Патерн «Стратегія»: Analyzer працює\nз абстрактним Rule, а конкретне правило\n(поріг, частота, відхилення, цикл)\nпідставляється без зміни Analyzer" as P1
+P1 .. Rule
 @enduml

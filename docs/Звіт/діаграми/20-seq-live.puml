@@ -1,26 +1,55 @@
 @startuml
+' Діаграма послідовності, UML 2.5.1 (за методичкою до лаб. роботи №6).
+' Деталізує прецедент «Запустити живий режим»: один крок аналізу і патерн «Спостерігач».
+' Знайдене повідомлення (з зафарбованим кругом) — сигнал таймера Qt, що приходить ззовні.
 !include _style.iuml
+mainframe sd Запустити живий режим
 autonumber
-participant ":QTimer" as T
-participant ":LivePage" as LP
-participant ":Analyzer" as A
-participant "seen : TransactionSet" as S
-participant "rule : Rule" as R
-participant ":Report" as REP
-T -> LP : timeout()
-activate LP
-LP -> A : feed(tx)
-activate A
-A -> S : checkCanAdd(tx)
-loop кожне правило з rules_
-  A -> R : inspect(tx, seen)
-  R --> A : Finding / nullopt
+
+actor "Аналітик" as U
+participant "<u>:LivePage</u>" as P
+participant "<u>:RuleFactory</u>" as F
+participant "<u>:Analyzer</u>" as A
+participant "<u>rule:Rule</u>" as R
+participant "<u>:AlertCard</u>" as C
+
+U -> P : натиснути «Почати»
+activate P
+P -> F ** : <<create>>
+P -> F : create(settings_)
+activate F
+F --> P : Analyzer
+deactivate F
+P -> A : subscribe(this)
+P -> A : start(data)
+P --> U : таймер запущено
+deactivate P
+
+loop поки є неперевірені транзакції і не натиснуто «Пауза»
+  [o-> P : timeout() (сигнал QTimer)
+  activate P
+  P -> A : feed(transactions[next_])
+  activate A
+  loop для кожного правила
+    A -> R : inspect(transaction, history)
+    activate R
+    R --> A : std::optional<Finding>
+    deactivate R
+  end
+  A -> A : report_.add(findings)
+  A -> P : onTransactionAnalyzed(transaction, findings)
+  activate P
+  alt findings не порожній (транзакція підозріла)
+    P -> C ** : <<create>> (transaction, findings)
+    P -> P : addAlert(): картка зверху стрічки
+  else транзакція звичайна
+    P -> P : лише оновити лічильники
+  end
+  P --> A
+  deactivate P
+  A --> P : findings
+  deactivate A
+  P -> P : ++next_, оновити прогрес
+  deactivate P
 end
-A -> REP : add(finding)
-A -> S : add(tx)
-A -> LP : onTransactionAnalyzed(tx, findings)
-note right of LP : LivePage — спостерігач:\nоновлює лічильники,\nдодає AlertCard
-A --> LP : findings
-deactivate A
-deactivate LP
 @enduml

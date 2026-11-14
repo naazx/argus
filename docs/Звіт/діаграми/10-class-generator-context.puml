@@ -1,6 +1,9 @@
 @startuml
+' Діаграма класів: контекст генерації (рівень реалізації), UML 2.5.1.
 !include _style.iuml
+
 class DataGenerator
+abstract class FraudScenario <<abstract>>
 class GeneratorContext {
   - random_ : std::mt19937
   - start_ : Timestamp
@@ -9,7 +12,7 @@ class GeneratorContext {
   - pickable_ : std::map<AccountKind, std::vector<AccountId>>
   - nextNumber_ : std::map<std::string, int>
   - drafts_ : std::vector<DraftTransaction>
-  + GeneratorContext(seed : unsigned, start : Timestamp, end : Timestamp)
+  «constructor» + GeneratorContext(seed : unsigned, start : Timestamp, end : Timestamp)
   + start() : Timestamp
   + end() : Timestamp
   + randomInt(min : int, max : int) : int
@@ -38,10 +41,15 @@ class GeneratedData <<struct>> {
   + data : TransactionSet
   + labels : Labels
 }
-abstract class FraudScenario <<abstract>>
+class Account
+class TransactionSet <<final>>
+class Labels
 
-DataGenerator ..> GeneratorContext : створює в generate()
-FraudScenario ..> GeneratorContext : додає операції
+DataGenerator ..> GeneratorContext : <<create>>
+FraudScenario ..> GeneratorContext : <<use>>
 GeneratorContext "1" *-- "0..*" DraftTransaction : drafts_
-GeneratorContext ..> GeneratedData : build()
+GeneratorContext "1" *-- "0..*" Account : accounts_
+GeneratorContext ..> GeneratedData : <<create>>
+GeneratedData "1" *-- "1" TransactionSet : data
+GeneratedData "1" *-- "1" Labels : labels
 @enduml

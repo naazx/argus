@@ -1,0 +1,46 @@
+@startuml
+' Загальна діаграма класів ядра (рівень специфікації), UML 2.5.1.
+' Показано основні класи варіанта 7 (Transaction, Account, TransactionSet, Rule, Analyzer, Report)
+' і зв'язки між ними; поля й методи — на детальних діаграмах далі.
+!include _style.iuml
+hide members
+skinparam ranksep 50
+skinparam nodesep 40
+
+class RuleFactory
+class Analyzer
+interface AnalysisObserver <<interface>>
+class Report
+class Finding <<struct>>
+abstract class Rule <<abstract>>
+class ThresholdRule <<final>>
+class FrequencyRule <<final>>
+class DeviationRule <<final>>
+class CycleRule <<final>>
+abstract class CompositeRule <<abstract>>
+interface TransactionHistory <<interface>>
+class TransactionSet <<final>>
+class Account
+class Transaction
+
+RuleFactory .right.> Analyzer : <<create>>
+RuleFactory ..> Rule : <<create>>
+Analyzer "1" --> "0..*" AnalysisObserver : observers_
+Analyzer "1" *-- "0..*" Rule : rules_
+Analyzer "1" *-- "1" Report : report_
+Analyzer "1" *-- "0..1" TransactionSet : seen_
+Report "1" *-- "0..*" Finding : findings_
+Rule ..> Finding : <<create>>
+
+Rule <|-- ThresholdRule
+Rule <|-- FrequencyRule
+Rule <|-- DeviationRule
+Rule <|-- CycleRule
+Rule <|-- CompositeRule
+CompositeRule "1" *-- "1..*" Rule : children_
+
+Rule ..> TransactionHistory : <<use>>
+TransactionHistory <|.. TransactionSet
+TransactionSet "1" *-- "0..*" Account : accounts_
+TransactionSet "1" *-- "0..*" Transaction : transactions_
+@enduml

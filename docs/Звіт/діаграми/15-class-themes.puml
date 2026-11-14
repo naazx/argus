@@ -1,5 +1,7 @@
 @startuml
+' Діаграма класів: теми оформлення і допоміжні функції інтерфейсу (рівень реалізації), UML 2.5.1.
 !include _style.iuml
+
 class MainWindow <<final>>
 interface Themeable <<interface>> {
   + {abstract} applyTheme(theme : const Theme&) : void
@@ -7,7 +9,7 @@ interface Themeable <<interface>> {
 class Theme {
   - kind_ : Kind
   - colors_ : ThemeColors
-  - Theme(kind : Kind, colors : ThemeColors)
+  «constructor» - Theme(kind : Kind, colors : ThemeColors)
   + {static} light() : Theme
   + {static} dark() : Theme
   + kind() : Kind
@@ -17,6 +19,10 @@ class Theme {
   + palette() : QPalette
   + icon(name : const QString&) : QIcon
   + icon(name : const QString&, color : const QColor&) : QIcon
+}
+enum "Theme::Kind" as Kind <<enumeration>> {
+  Light
+  Dark
 }
 class ThemeColors <<struct>> {
   + background, surface, surfaceAlt, border : QColor
@@ -34,8 +40,11 @@ class "ChartStyle.h, DisplayText.h" as AppUtils <<utility>> {
   + fromStd(text : const std::string&) : QString
 }
 
-MainWindow o-- "0..*" Themeable : themeables_
-MainWindow ..> Theme : застосовує
-Theme *-- ThemeColors
-Theme ..> Icons : icon()
+MainWindow "1" --> "0..*" Themeable : themeables_
+MainWindow ..> Theme : <<create>>
+Themeable ..> Theme : <<use>>
+Theme "1" *-- "1" ThemeColors : colors_
+Theme --> "1" Kind : kind_
+Theme ..> Icons : <<use>>
+AppUtils ..> Theme : <<use>>
 @enduml

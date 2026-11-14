@@ -1,4 +1,5 @@
 @startuml
+' Діаграма класів: модель даних (рівень реалізації), UML 2.5.1.
 !include _style.iuml
 
 class "AccountId" as AccountId <<typedef>> {
@@ -10,7 +11,6 @@ class "Timestamp" as Timestamp <<typedef>> {
 class "Cents" as Cents <<typedef>> {
   = std::int64_t (копійки)
 }
-
 enum AccountKind <<enumeration>> {
   Personal
   Business
@@ -22,17 +22,15 @@ enum TransactionType <<enumeration>> {
   Withdrawal
   Deposit
 }
-
 class Account {
   - id_ : AccountId
   - owner_ : std::string
   - kind_ : AccountKind
-  + Account(id : AccountId, owner : std::string, kind : AccountKind)
+  «constructor» + Account(id : AccountId, owner : std::string, kind : AccountKind)
   + id() : const AccountId&
   + owner() : const std::string&
   + kind() : AccountKind
 }
-
 class Transaction {
   - id_ : std::string
   - timestamp_ : Timestamp
@@ -40,7 +38,7 @@ class Transaction {
   - to_ : AccountId
   - amount_ : Cents
   - type_ : TransactionType
-  + Transaction(id, timestamp, from, to, amount, type)
+  «constructor» + Transaction(id, timestamp, from, to, amount, type)
   + id() : const std::string&
   + timestamp() : Timestamp
   + from() : const AccountId&
@@ -49,7 +47,6 @@ class Transaction {
   + type() : TransactionType
   - validate() : void
 }
-
 interface TransactionHistory <<interface>> {
   + {abstract} findAccount(id : const AccountId&) : const Account*
   + {abstract} outgoing(id : const AccountId&) : const TransactionList&
@@ -58,23 +55,21 @@ interface TransactionHistory <<interface>> {
   ..
   TransactionList = std::vector<const Transaction*>
 }
-
 class TransactionSet <<final>> {
   - transactions_ : std::deque<Transaction>
   - accounts_ : std::unordered_map<AccountId, Account>
   - outgoing_ : std::unordered_map<AccountId, TransactionList>
   - incoming_ : std::unordered_map<AccountId, TransactionList>
   - byId_ : std::unordered_map<std::string, const Transaction*>
-  + TransactionSet()
+  «constructor» + TransactionSet()
   + TransactionSet(const TransactionSet&) = delete
-  + TransactionSet(TransactionSet&&)
   + addAccount(account : Account) : void
   + add(transaction : Transaction) : void
   + checkCanAdd(transaction : const Transaction&) : void
   + findTransaction(id : const std::string&) : const Transaction*
-  + findAccount(id) : const Account*
-  + outgoing(id) : const TransactionList&
-  + incoming(id) : const TransactionList&
+  + findAccount(id : const AccountId&) : const Account*
+  + outgoing(id : const AccountId&) : const TransactionList&
+  + incoming(id : const AccountId&) : const TransactionList&
   + transactionCount() : std::size_t
   + transactions() : const std::deque<Transaction>&
   + accounts() : const std::unordered_map<AccountId, Account>&
@@ -85,8 +80,8 @@ class TransactionSet <<final>> {
 TransactionHistory <|.. TransactionSet
 TransactionSet "1" *-- "0..*" Transaction : transactions_
 TransactionSet "1" *-- "0..*" Account : accounts_
-Account --> "1" AccountKind
-Transaction --> "1" TransactionType
+Account --> "1" AccountKind : kind_
+Transaction --> "1" TransactionType : type_
 AccountId -[hidden]- Timestamp
 Timestamp -[hidden]- Cents
 @enduml
