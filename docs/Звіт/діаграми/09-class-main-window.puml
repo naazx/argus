@@ -1,17 +1,18 @@
 @startuml
-' Діаграма класів: застосунок Qt — головне вікно і живий режим (рівень реалізації), UML 2.5.1.
+' Діаграма класів: головне вікно застосунку Qt (рівень реалізації), UML 2.5.1.
 ' «Qt» — клас бібліотеки Qt. Віджети, створені з батьком (new X(parent)), знищує батьківський
 ' віджет Qt разом із собою, тому зв'язок з ними — композиція. Класи ядра показано лише назвами.
 !include _style.iuml
 
 class QMainWindow <<Qt>>
-class QWidget <<Qt>>
 class MainWindow <<final>> {
   - data_ : std::unique_ptr<argus::TransactionSet>
   - report_ : std::unique_ptr<argus::Report>
   - labels_ : std::unique_ptr<argus::Labels>
   - settings_ : argus::RuleSettings
+  - sourceTitle_ : QString
   - themeChoice_ : ThemeChoice = System
+  - logo_, subtitle_ : QLabel*
   - totalCard_, suspiciousCard_, hitsCard_, qualityCard_ : KpiCard*
   - tabs_ : QTabWidget*
   - transactionsPage_ : TransactionsPage*
@@ -19,9 +20,13 @@ class MainWindow <<final>> {
   - rulesPage_ : RulesPage*
   - qualityPage_ : QualityPage*
   - performancePage_ : PerformancePage*
+  - openFolderAction_, openSampleAction_, generateAction_, saveReportAction_ : QAction*
+  - lightAction_, darkAction_, systemAction_ : QAction*
   - themeables_ : std::vector<Themeable*>
-  - … інші віджети й дії меню : QLabel*, QAction*
   «constructor» + MainWindow(parent : QWidget* = nullptr)
+  - createActions() : void
+  - createCentralArea() : QWidget*
+  - createHeader() : QWidget*
   - chooseFolder() : void
   - openSample() : void
   - generateData() : void
@@ -37,49 +42,24 @@ class MainWindow <<final>> {
   - updateSummary() : void
   - setThemeChoice(choice : ThemeChoice) : void
   - applyCurrentTheme() : void
+  - resolveTheme() : Theme
 }
 interface Themeable <<interface>> {
   + {abstract} applyTheme(theme : const Theme&) : void
 }
-interface "argus::AnalysisObserver" as AnalysisObserver <<interface>> {
-  + {abstract} onTransactionAnalyzed(transaction, findings) : void
-}
-class LivePage <<final>> {
-  - data_ : const argus::TransactionSet*
-  - settings_ : argus::RuleSettings
-  - analyzer_ : std::unique_ptr<argus::Analyzer>
-  - next_ : std::size_t
-  - alerts_ : std::size_t
-  - timer_ : QTimer*
-  - … кнопки, повзунок, смуга прогресу, стрічка тривог
-  «constructor» + LivePage(parent : QWidget* = nullptr)
-  + setSource(data : const TransactionSet*, settings : const RuleSettings&) : void
-  + onTransactionAnalyzed(transaction, findings) : void
-  + applyTheme(theme : const Theme&) : void
-  - toggleRunning() : void
-  - restart() : void
-  - step() : void
-  - stop() : void
-  - addAlert(transaction, findings) : void
-}
-class AlertCard <<final>> {
-  «constructor» + AlertCard(transaction : const Transaction&, findings : const std::vector<Finding>&, parent : QWidget* = nullptr)
-}
 class KpiCard <<final>>
 class TransactionsPage <<final>>
+class LivePage <<final>>
 class RulesPage <<final>>
 class QualityPage <<final>>
 class PerformancePage <<final>>
 class "argus::TransactionSet" as TS <<final>>
 class "argus::Report" as RP
-class "argus::Analyzer" as AN
+class "argus::Labels" as LB
 class "argus::RuleFactory" as RF
 class "argus::DatasetLoader" as DL
 
 QMainWindow <|-- MainWindow
-QWidget <|-- LivePage
-Themeable <|.. LivePage
-AnalysisObserver <|.. LivePage
 MainWindow "1" *-- "4" KpiCard : totalCard_ …
 MainWindow "1" *-- "1" TransactionsPage : transactionsPage_
 MainWindow "1" *-- "1" LivePage : livePage_
@@ -89,11 +69,7 @@ MainWindow "1" *-- "1" PerformancePage : performancePage_
 MainWindow "1" --> "0..*" Themeable : themeables_
 MainWindow "1" *-- "0..1" TS : data_
 MainWindow "1" *-- "0..1" RP : report_
+MainWindow "1" *-- "0..1" LB : labels_
 MainWindow ..> RF : <<create>>
 MainWindow ..> DL : <<create>>
-LivePage "1" *-- "0..1" AN : analyzer_
-LivePage "1" --> "0..1" TS : data_
-LivePage "1" *-- "0..*" AlertCard : картки тривог
-LivePage ..> RF : <<create>>
-AN "1" --> "0..*" AnalysisObserver : observers_
 @enduml

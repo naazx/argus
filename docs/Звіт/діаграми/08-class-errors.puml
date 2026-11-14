@@ -5,10 +5,10 @@ left to right direction
 
 class "std::runtime_error" as RE <<std>>
 class ArgusError {
-  «constructor» + ArgusError(message : const std::string&)
+  «constructor» + ArgusError(message : const std::string&) {успадкований від runtime_error}
 }
 class ValidationError {
-  «constructor» + ValidationError(message : const std::string&)
+  «constructor» + ValidationError(message : const std::string&) {успадкований від ArgusError}
 }
 class FileError {
   - path_ : std::string

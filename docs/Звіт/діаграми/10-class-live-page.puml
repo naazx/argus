@@ -1,0 +1,61 @@
+@startuml
+' Діаграма класів: вкладка «Живий режим» (рівень реалізації), UML 2.5.1.
+' LivePage реалізує інтерфейс ядра AnalysisObserver — патерн «Спостерігач».
+!include _style.iuml
+
+class QWidget <<Qt>>
+class QFrame <<Qt>>
+interface Themeable <<interface>> {
+  + {abstract} applyTheme(theme : const Theme&) : void
+}
+interface "argus::AnalysisObserver" as AnalysisObserver <<interface>> {
+  + {abstract} onTransactionAnalyzed(transaction, findings) : void
+}
+class LivePage <<final>> {
+  - theme_ : Theme
+  - data_ : const argus::TransactionSet*
+  - settings_ : argus::RuleSettings
+  - analyzer_ : std::unique_ptr<argus::Analyzer>
+  - next_ : std::size_t
+  - alerts_ : std::size_t
+  - timer_ : QTimer*
+  - startButton_, restartButton_ : QPushButton*
+  - speed_ : QSlider*
+  - speedLabel_, counters_, emptyState_ : QLabel*
+  - progress_ : QProgressBar*
+  - feed_ : QScrollArea*
+  - feedLayout_ : QVBoxLayout*
+  - alertCards_ : int
+  «constructor» + LivePage(parent : QWidget* = nullptr)
+  + setSource(data : const TransactionSet*, settings : const RuleSettings&) : void
+  + onTransactionAnalyzed(transaction, findings) : void
+  + applyTheme(theme : const Theme&) : void
+  - toggleRunning() : void
+  - restart() : void
+  - step() : void
+  - updateSpeed() : void
+  - updateCounters() : void
+  - stop() : void
+  - updateStartButton() : void
+  - addAlert(transaction, findings) : void
+  - clearAlerts() : void
+}
+class AlertCard <<final>> {
+  «constructor» + AlertCard(transaction : const Transaction&, findings : const std::vector<Finding>&, parent : QWidget* = nullptr)
+}
+class "argus::Analyzer" as AN
+class "argus::TransactionSet" as TS <<final>>
+class "argus::RuleSettings" as RS <<struct>>
+class "argus::RuleFactory" as RF
+
+QWidget <|-- LivePage
+QFrame <|-- AlertCard
+Themeable <|.. LivePage
+AnalysisObserver <|.. LivePage
+LivePage "1" *-- "0..1" AN : analyzer_
+LivePage "1" --> "0..1" TS : data_
+LivePage "1" *-- "1" RS : settings_
+LivePage "1" *-- "0..*" AlertCard : картки тривог
+LivePage ..> RF : <<create>>
+AN "1" --> "0..*" AnalysisObserver : observers_
+@enduml
