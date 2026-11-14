@@ -128,7 +128,7 @@ classDiagram
     MainWindow *-- QualityPage
     MainWindow *-- PerformancePage
     MainWindow *-- "4" KpiCard
-    MainWindow o-- "4" Themeable : перефарбовує
+    MainWindow --> "4" Themeable : перефарбовує
     MainWindow ..> Theme : застосовує
     TransactionsPage *-- TransactionTableModel
     TransactionsPage *-- TransactionFilterModel
