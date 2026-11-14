@@ -10,6 +10,7 @@
 #include "argus/money.h"
 
 namespace {
+
 QIcon makeDot(const QColor& color)
 {
     QPixmap pixmap(16, 16);
@@ -23,7 +24,8 @@ QIcon makeDot(const QColor& color)
     pixmap.setDevicePixelRatio(2.0);
     return QIcon(pixmap);
 }
-}
+
+} // namespace
 
 TransactionTableModel::TransactionTableModel(QObject* parent)
     : QAbstractTableModel(parent)

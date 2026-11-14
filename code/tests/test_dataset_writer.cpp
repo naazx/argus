@@ -13,6 +13,7 @@
 using namespace argus;
 
 namespace {
+
 class TempDirectory {
 public:
     TempDirectory()
@@ -30,7 +31,8 @@ private:
     static inline int counter_ = 0;
     std::filesystem::path path_;
 };
-}
+
+} // namespace
 
 TEST_CASE("DatasetWriter::quote")
 {

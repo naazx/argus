@@ -18,6 +18,7 @@
 #include "DisplayText.h"
 
 namespace {
+
 QString percent(double value)
 {
     return QString::number(value * 100.0, 'f', 0) + " %";
@@ -51,7 +52,8 @@ QTableWidget* makeTable(const QStringList& headers, QWidget* parent)
     table->horizontalHeader()->setDefaultAlignment(Qt::AlignLeft | Qt::AlignVCenter);
     return table;
 }
-}
+
+} // namespace
 
 QualityPage::QualityPage(QWidget* parent)
     : QWidget(parent)

@@ -9,6 +9,7 @@
 using namespace argus;
 
 namespace {
+
 GeneratorSettings smallSettings(unsigned seed = 7)
 {
     GeneratorSettings settings;
@@ -34,7 +35,8 @@ public:
             TransactionType::Transfer);
     }
 };
-}
+
+} // namespace
 
 TEST_CASE("GeneratorContext: рахунки і вибір")
 {

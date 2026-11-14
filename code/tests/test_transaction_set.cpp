@@ -9,6 +9,7 @@
 using namespace argus;
 
 namespace {
+
 TransactionSet makeSetWithAccounts()
 {
     TransactionSet set;
@@ -22,7 +23,8 @@ Transaction payment(const std::string& id, Timestamp time, const AccountId& from
 {
     return Transaction(id, time, from, "SHOP", 100, TransactionType::Payment);
 }
-}
+
+} // namespace
 
 TEST_CASE("TransactionSet: індекси вихідних і вхідних операцій")
 {

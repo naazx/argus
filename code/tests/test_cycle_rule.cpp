@@ -11,6 +11,7 @@
 using namespace argus;
 
 namespace {
+
 class TransferData {
 public:
     TransferData()
@@ -54,7 +55,8 @@ private:
 };
 
 const CycleLimits kLimits{5, 60 * 60};
-}
+
+} // namespace
 
 TEST_CASE("CycleRule: коло з трьох рахунків")
 {

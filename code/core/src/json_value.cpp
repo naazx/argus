@@ -10,6 +10,7 @@
 namespace argus {
 
 namespace {
+
 const char* typeName(JsonValue::Type type)
 {
     switch (type) {
@@ -55,7 +56,8 @@ void appendNumber(std::string& out, double value)
         std::snprintf(buffer, sizeof buffer, "%.17g", value);
     out += buffer;
 }
-}
+
+} // namespace
 
 JsonValue::JsonValue(bool value)
     : type_(Type::Bool)

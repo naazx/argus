@@ -9,6 +9,7 @@
 namespace argus {
 
 namespace {
+
 constexpr Timestamp kPeriodStart = 1'772'323'200;
 constexpr Timestamp kDay = 86'400;
 constexpr Timestamp kHour = 3'600;
@@ -17,7 +18,8 @@ constexpr Cents hryvnias(Cents amount)
 {
     return amount * 100;
 }
-}
+
+} // namespace
 
 DataGenerator::DataGenerator(GeneratorSettings settings)
     : settings_(settings)

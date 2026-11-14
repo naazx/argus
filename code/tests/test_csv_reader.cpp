@@ -11,6 +11,7 @@ using namespace argus;
 using Fields = std::vector<std::string>;
 
 namespace {
+
 const Fields kHeader = {"id", "owner", "kind"};
 
 std::vector<CsvRow> readAll(CsvReader& reader)
@@ -21,7 +22,8 @@ std::vector<CsvRow> readAll(CsvReader& reader)
         rows.push_back(row);
     return rows;
 }
-}
+
+} // namespace
 
 TEST_CASE("CsvReader: звичайний файл")
 {

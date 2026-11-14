@@ -12,6 +12,7 @@
 namespace argus {
 
 namespace {
+
 const JsonValue* field(const JsonValue& object, const std::string& section, const std::string& key)
 {
     if (object.type() != JsonValue::Type::Object)
@@ -66,7 +67,8 @@ const JsonValue& section(const JsonValue& root, const std::string& name)
     const JsonValue* value = root.find(name);
     return value != nullptr ? *value : kEmpty;
 }
-}
+
+} // namespace
 
 JsonValue RuleSettingsFile::toJson(const RuleSettings& s)
 {

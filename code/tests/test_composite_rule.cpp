@@ -14,6 +14,7 @@
 using namespace argus;
 
 namespace {
+
 class FixedRule final : public Rule {
 public:
     FixedRule(std::string name, std::vector<std::string> ids, double score, int* seen = nullptr)
@@ -55,7 +56,8 @@ std::vector<std::string> flagged(const Report& report)
         ids.push_back(finding.transactionId);
     return ids;
 }
-}
+
+} // namespace
 
 TEST_CASE("AllOfRule: лише коли згодні всі")
 {

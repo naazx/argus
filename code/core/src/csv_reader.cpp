@@ -7,6 +7,7 @@
 namespace argus {
 
 namespace {
+
 const std::string kUtf8Bom = "\xEF\xBB\xBF";
 
 std::string trim(const std::string& text)
@@ -25,7 +26,8 @@ std::string joinHeader(const std::vector<std::string>& header)
         result += (result.empty() ? "" : ",") + column;
     return result;
 }
-}
+
+} // namespace
 
 CsvReader::CsvReader(const std::filesystem::path& path, std::vector<std::string> expectedHeader)
     : input_(path)

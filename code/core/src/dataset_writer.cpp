@@ -12,6 +12,7 @@
 namespace argus {
 
 namespace {
+
 std::ofstream openForWriting(const std::filesystem::path& file)
 {
     std::ofstream output(file, std::ios::binary);
@@ -26,7 +27,8 @@ void requireWritten(std::ofstream& output, const std::filesystem::path& file)
     if (!output.good())
         throw FileError(file.string(), "помилка запису");
 }
-}
+
+} // namespace
 
 std::string DatasetWriter::quote(const std::string& field)
 {

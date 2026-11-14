@@ -6,6 +6,7 @@
 namespace argus {
 
 namespace {
+
 double ratio(std::size_t part, std::size_t whole)
 {
     return whole == 0 ? 0.0 : static_cast<double>(part) / static_cast<double>(whole);
@@ -24,7 +25,8 @@ RuleQuality measure(const std::string& ruleName, const std::unordered_set<std::s
     quality.falseNegatives = labels.count() - quality.truePositives;
     return quality;
 }
-}
+
+} // namespace
 
 double RuleQuality::precision() const
 {

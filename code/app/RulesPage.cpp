@@ -13,6 +13,7 @@
 #include <QVBoxLayout>
 
 namespace {
+
 constexpr int kSecondsPerHour = 3'600;
 
 QDoubleSpinBox* makeMoneyBox(QWidget* parent)
@@ -61,7 +62,8 @@ double toHryvnias(argus::Cents cents)
 {
     return static_cast<double>(cents) / 100.0;
 }
-}
+
+} // namespace
 
 RulesPage::RulesPage(QWidget* parent)
     : QWidget(parent)

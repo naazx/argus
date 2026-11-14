@@ -14,6 +14,7 @@
 using namespace argus;
 
 namespace {
+
 std::vector<const Transaction*> inject(const FraudScenario& scenario, GeneratedData& out)
 {
     GeneratorContext context(3, 0, 10 * 86'400);
@@ -31,7 +32,8 @@ std::vector<const Transaction*> inject(const FraudScenario& scenario, GeneratedD
     }
     return result;
 }
-}
+
+} // namespace
 
 TEST_CASE("CardTestingScenario: дрібні покупки, потім велика, в одному магазині")
 {

@@ -41,8 +41,10 @@
 #include "argus/version.h"
 
 namespace {
+
 const char* kThemeKey = "appearance/theme";
-}
+
+} // namespace
 
 MainWindow::MainWindow(QWidget* parent)
     : QMainWindow(parent)

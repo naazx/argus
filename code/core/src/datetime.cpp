@@ -8,6 +8,7 @@
 namespace argus {
 
 namespace {
+
 constexpr Timestamp kSecondsPerDay = 86'400;
 
 struct CivilDate {
@@ -62,7 +63,8 @@ unsigned readDigits(const std::string& text, std::size_t pos, std::size_t count)
     }
     return value;
 }
-}
+
+} // namespace
 
 Timestamp parseTimestamp(const std::string& text)
 {

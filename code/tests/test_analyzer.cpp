@@ -15,6 +15,7 @@
 using namespace argus;
 
 namespace {
+
 class HistorySpyRule final : public Rule {
 public:
     HistorySpyRule()
@@ -42,7 +43,8 @@ public:
     std::vector<std::string> ids;
     std::size_t hits = 0;
 };
-}
+
+} // namespace
 
 TEST_CASE("Analyzer: правило бачить лише минуле")
 {

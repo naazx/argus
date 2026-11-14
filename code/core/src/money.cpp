@@ -7,13 +7,15 @@
 namespace argus {
 
 namespace {
+
 constexpr std::size_t kMaxIntegerDigits = 15;
 
 bool isDigit(char c)
 {
     return std::isdigit(static_cast<unsigned char>(c)) != 0;
 }
-}
+
+} // namespace
 
 Cents parseMoney(const std::string& text)
 {

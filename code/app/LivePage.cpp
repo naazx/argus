@@ -19,8 +19,10 @@
 #include "argus/money.h"
 
 namespace {
+
 constexpr int kMaxFeedItems = 200;
-}
+
+} // namespace
 
 LivePage::LivePage(QWidget* parent)
     : QWidget(parent)

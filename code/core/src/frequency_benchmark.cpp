@@ -12,6 +12,7 @@
 namespace argus {
 
 namespace {
+
 double timeRun(Analyzer& analyzer, const TransactionSet& data, Report& out)
 {
     const auto start = std::chrono::steady_clock::now();
@@ -30,7 +31,8 @@ bool sameTransactions(const Report& a, const Report& b)
     }
     return true;
 }
-}
+
+} // namespace
 
 FrequencyBenchmark::FrequencyBenchmark(FrequencyLimits limits, std::size_t accounts, unsigned seed)
     : limits_(limits)

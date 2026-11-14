@@ -15,6 +15,7 @@
 using namespace argus;
 
 namespace {
+
 std::unique_ptr<ThresholdRule> threshold()
 {
     return std::make_unique<ThresholdRule>(ThresholdLimits{1'000 * 100, 50'000 * 100, 50'000 * 100});
@@ -27,7 +28,8 @@ std::vector<std::string> flaggedIds(const Report& report)
         ids.push_back(finding.transactionId);
     return ids;
 }
-}
+
+} // namespace
 
 TEST_CASE("ThresholdRule: ліміт залежить від типу рахунку")
 {

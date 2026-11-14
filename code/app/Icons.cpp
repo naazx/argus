@@ -6,6 +6,7 @@
 #include <QSvgRenderer>
 
 namespace {
+
 const QHash<QString, QString>& shapes()
 {
     static const QHash<QString, QString> kShapes = {
@@ -43,7 +44,8 @@ QPixmap render(const QByteArray& svg, int size)
     pixmap.setDevicePixelRatio(kScale);
     return pixmap;
 }
-}
+
+} // namespace
 
 QIcon Icons::make(const QString& name, const QColor& color)
 {

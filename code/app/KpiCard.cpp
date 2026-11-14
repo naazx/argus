@@ -6,6 +6,7 @@
 #include <QVBoxLayout>
 
 namespace {
+
 const char* toneName(KpiCard::Tone tone)
 {
     switch (tone) {
@@ -16,7 +17,8 @@ const char* toneName(KpiCard::Tone tone)
     }
     return "neutral";
 }
-}
+
+} // namespace
 
 KpiCard::KpiCard(const QString& caption, QWidget* parent)
     : QFrame(parent)

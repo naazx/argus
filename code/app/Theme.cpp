@@ -5,6 +5,7 @@
 #include "Icons.h"
 
 namespace {
+
 const char* kStyleTemplate = R"(
 QWidget { color: @text@; font-size: 13px; }
 QMainWindow, #centralArea, QTabWidget > QWidget, QStackedWidget > QWidget { background: @background@; }
@@ -118,7 +119,8 @@ QMenu::item { padding: 6px 16px; border-radius: 6px; }
 QMenu::item:selected { background: @primarySoft@; }
 QChartView { background: transparent; border: none; }
 )";
-}
+
+} // namespace
 
 Theme::Theme(Kind kind, ThemeColors colors)
     : kind_(kind)

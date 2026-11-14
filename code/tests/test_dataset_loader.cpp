@@ -6,13 +6,15 @@
 using namespace argus;
 
 namespace {
+
 const char* kAccounts = "id,owner,kind\n"
                         "ACC1,Олена Іваненко,personal\n"
                         "ACC2,Петро Коваль,personal\n"
                         "SHOP,Кав'ярня «Зерно»,merchant\n";
 
 const char* kTransactionsHeader = "id,timestamp,from,to,amount,type\n";
-}
+
+} // namespace
 
 TEST_CASE("DatasetLoader: коректні дані")
 {

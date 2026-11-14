@@ -9,13 +9,15 @@
 namespace argus {
 
 namespace {
+
 std::string formatDecimal(double value)
 {
     char buffer[32];
     std::snprintf(buffer, sizeof buffer, "%.1f", value);
     return buffer;
 }
-}
+
+} // namespace
 
 // алгоритм Велфорда: середнє і дисперсія за один прохід
 void DeviationRule::RunningStats::add(double value)

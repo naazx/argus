@@ -9,11 +9,13 @@
 namespace argus {
 
 namespace {
+
 bool isDigit(char c)
 {
     return c >= '0' && c <= '9';
 }
-}
+
+} // namespace
 
 JsonParser::JsonParser(const std::string& text, std::string source)
     : text_(text)

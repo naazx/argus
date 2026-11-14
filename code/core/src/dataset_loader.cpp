@@ -10,6 +10,7 @@
 namespace argus {
 
 namespace {
+
 struct ParsedTransaction {
     std::size_t line;
     Transaction transaction;
@@ -38,7 +39,8 @@ void forEachRow(CsvReader& reader, std::vector<ParseError>& problems, Handler ha
     else if (rowCount == 0)
         problems.emplace_back(reader.fileName(), 0, "файл не містить жодного запису");
 }
-}
+
+} // namespace
 
 LoadResult DatasetLoader::load(const std::filesystem::path& accountsFile,
     const std::filesystem::path& transactionsFile) const

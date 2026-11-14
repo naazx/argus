@@ -8,6 +8,7 @@
 using namespace argus;
 
 namespace {
+
 std::string parseError(const std::string& text)
 {
     try {
@@ -17,7 +18,8 @@ std::string parseError(const std::string& text)
     }
     return "";
 }
-}
+
+} // namespace
 
 TEST_CASE("JSON: прості значення")
 {

@@ -19,6 +19,7 @@
 #include "DisplayText.h"
 
 namespace {
+
 const argus::FrequencyLimits kLimits{3, 60};
 constexpr std::size_t kAccounts = 4;
 const std::vector<std::size_t> kSizes{2'000, 4'000, 8'000, 16'000, 32'000};
@@ -30,7 +31,8 @@ public:
     WaitCursor(const WaitCursor&) = delete;
     WaitCursor& operator=(const WaitCursor&) = delete;
 };
-}
+
+} // namespace
 
 PerformancePage::PerformancePage(QWidget* parent)
     : QWidget(parent)

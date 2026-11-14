@@ -16,12 +16,14 @@
 using namespace argus;
 
 namespace {
+
 std::string readAll(const std::filesystem::path& file)
 {
     std::ifstream input(file, std::ios::binary);
     return std::string((std::istreambuf_iterator<char>(input)), std::istreambuf_iterator<char>());
 }
-}
+
+} // namespace
 
 TEST_CASE("RuleSettingsFile: збережене читається назад")
 {

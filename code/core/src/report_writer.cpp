@@ -13,6 +13,7 @@
 namespace argus {
 
 namespace {
+
 const Transaction& transactionOf(const Finding& finding, const TransactionSet& data)
 {
     const Transaction* transaction = data.findTransaction(finding.transactionId);
@@ -29,7 +30,8 @@ std::string lowercase(std::string text)
     }
     return text;
 }
-}
+
+} // namespace
 
 void ReportWriter::write(const std::filesystem::path& file, const Report& report, const TransactionSet& data) const
 {
