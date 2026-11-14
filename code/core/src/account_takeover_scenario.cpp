@@ -10,7 +10,6 @@ AccountTakeoverScenario::AccountTakeoverScenario()
 void AccountTakeoverScenario::inject(GeneratorContext& context) const
 {
     const AccountId victim = context.pick(AccountKind::Personal);
-    // Рахунок шахрая створює сам сценарій, і звичайних операцій у нього не буде.
     const AccountId thief = context.addScenarioAccount("X", "Невідомий одержувач", AccountKind::Personal);
 
     const Timestamp middle = context.start() + (context.end() - context.start()) / 2;

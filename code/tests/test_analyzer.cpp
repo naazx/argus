@@ -15,8 +15,6 @@
 using namespace argus;
 
 namespace {
-
-// Правило-шпигун: запам'ятовує, скільки операцій було в історії на кожному виклику.
 class HistorySpyRule final : public Rule {
 public:
     HistorySpyRule()
@@ -33,7 +31,6 @@ public:
     std::vector<std::size_t> seenCounts;
 };
 
-// Спостерігач для тестів: записує, про які транзакції і скільки спрацювань йому повідомили.
 class RecordingObserver final : public AnalysisObserver {
 public:
     void onTransactionAnalyzed(const Transaction& transaction, const std::vector<Finding>& findings) override
@@ -45,8 +42,7 @@ public:
     std::vector<std::string> ids;
     std::size_t hits = 0;
 };
-
-} // namespace
+}
 
 TEST_CASE("Analyzer: правило бачить лише минуле")
 {
@@ -54,7 +50,7 @@ TEST_CASE("Analyzer: правило бачить лише минуле")
     data.pay(1, 10).pay(2, 10).pay(3, 10);
 
     auto spy = std::make_unique<HistorySpyRule>();
-    const HistorySpyRule* spyView = spy.get(); // дивимось, але володіє Analyzer
+    const HistorySpyRule* spyView = spy.get();
     Analyzer analyzer;
     analyzer.addRule(std::move(spy));
     const Report report = analyzer.run(data.set());
@@ -93,7 +89,7 @@ TEST_CASE("Report: статистика спрацювань і пошук за 
     report.add({"T2", "Поріг", 0.6, "c"});
 
     CHECK(report.countFor("Поріг") == 2);
-    CHECK(report.countFor("Частота") == 0); // не спрацювало, але є в статистиці
+    CHECK(report.countFor("Частота") == 0);
     CHECK(report.countFor("Невідоме") == 0);
     CHECK(report.suspiciousCount() == 2);
 
@@ -122,11 +118,10 @@ TEST_CASE("Стандартні правила на прикладі з data/ з
     CHECK(report.countFor("Цикл") == 0);
     CHECK(report.countFor("Незвична велика сума") == 1);
 
-    // Четверта й п'ята покупки по 1 грн за хвилину, а потім велика покупка на тому ж сайті.
     CHECK(report.suspiciousCount() == 3);
     CHECK(report.isSuspicious("T0015"));
     CHECK(report.isSuspicious("T0016"));
-    CHECK(report.findingsFor("T0017").size() == 3); // поріг, відхилення і їхня комбінація
+    CHECK(report.findingsFor("T0017").size() == 3);
 }
 
 TEST_CASE("Analyzer: живий режим дає те саме, що пакетний")
@@ -150,7 +145,7 @@ TEST_CASE("Analyzer: живий режим дає те саме, що пакет
     CHECK(hits == expected.findings().size());
     CHECK(live.liveReport().findings().size() == expected.findings().size());
     CHECK(live.liveReport().analyzedCount() == 6);
-    CHECK(observer.ids.size() == 6); // про кожну транзакцію, і про чесні теж
+    CHECK(observer.ids.size() == 6);
     CHECK(observer.hits == hits);
 }
 
@@ -162,7 +157,7 @@ TEST_CASE("Analyzer: спостерігачі в пакетному режимі
     RecordingObserver first;
     RecordingObserver second;
     analyzer.subscribe(&first);
-    analyzer.subscribe(&first); // повторна підписка не дублює
+    analyzer.subscribe(&first);
     analyzer.subscribe(&second);
     analyzer.run(data.set());
     CHECK(first.ids.size() == 2);
@@ -183,14 +178,13 @@ TEST_CASE("Analyzer: некоректна транзакція в живому �
 
     Analyzer analyzer;
     analyzer.addRule(std::make_unique<FrequencyRule>(FrequencyLimits{2, 60}));
-    CHECK_THROWS_AS(analyzer.feed(t[0]), ValidationError); // ще не почали
+    CHECK_THROWS_AS(analyzer.feed(t[0]), ValidationError);
     CHECK_THROWS_AS(analyzer.liveReport(), ValidationError);
 
     analyzer.start(data.set());
     analyzer.feed(t[1]);
-    CHECK_THROWS_AS(analyzer.feed(t[0]), ValidationError); // час назад
-    CHECK_THROWS_AS(analyzer.feed(t[1]), ValidationError); // повторний id
-    // Якби відхилені транзакції потрапили у вікно правила, тут було б 4 операції і спрацювання.
+    CHECK_THROWS_AS(analyzer.feed(t[0]), ValidationError);
+    CHECK_THROWS_AS(analyzer.feed(t[1]), ValidationError);
     CHECK(analyzer.feed(t[2]).empty());
     CHECK(analyzer.liveReport().analyzedCount() == 2);
 }

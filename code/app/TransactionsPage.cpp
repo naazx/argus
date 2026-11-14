@@ -21,20 +21,18 @@
 TransactionsPage::TransactionsPage(QWidget* parent)
     : QWidget(parent)
 {
-    model_ = new TransactionTableModel(this);
-    // Ланцюжок: модель → фільтр → таблиця. Таблиця бачить лише рядки, які пропустив фільтр.
+    model_ = new TransactionTableModel(this); // батько this — Qt видалить сам
     filter_ = new TransactionFilterModel(this);
     filter_->setSourceModel(model_);
 
     search_ = new QLineEdit(this);
     search_->setPlaceholderText("Пошук за ID або рахунком");
-    search_->setClearButtonEnabled(true); // хрестик, що очищує поле
+    search_->setClearButtonEnabled(true);
     search_->setMaximumWidth(320);
     onlySuspicious_ = new QCheckBox("Лише підозрілі", this);
     shown_ = new QLabel(this);
     shown_->setProperty("role", "muted");
 
-    // textChanged приходить на кожну літеру — фільтр оновлюється одразу, поки користувач друкує.
     connect(search_, &QLineEdit::textChanged, this, [this](const QString& text) {
         filter_->setSearchText(text);
         updateShownCount();
@@ -51,7 +49,7 @@ TransactionsPage::TransactionsPage(QWidget* parent)
     table_->setShowGrid(false);
     table_->setWordWrap(false);
     table_->verticalHeader()->hide();
-    table_->verticalHeader()->setDefaultSectionSize(34); // висота рядка: щільно, але читабельно
+    table_->verticalHeader()->setDefaultSectionSize(34);
     table_->horizontalHeader()->setStretchLastSection(true);
     table_->horizontalHeader()->setDefaultAlignment(Qt::AlignLeft | Qt::AlignVCenter);
     table_->horizontalHeader()->setHighlightSections(false);
@@ -60,11 +58,10 @@ TransactionsPage::TransactionsPage(QWidget* parent)
     details_->setReadOnly(true);
     details_->setPlaceholderText("Виберіть транзакцію, щоб побачити, чому вона підозріла.");
 
-    // QSplitter — дві частини з роздільником, який користувач може тягнути мишкою.
     auto* splitter = new QSplitter(Qt::Vertical, this);
     splitter->addWidget(table_);
     splitter->addWidget(details_);
-    splitter->setStretchFactor(0, 3); // таблиці втричі більше місця, ніж подробицям
+    splitter->setStretchFactor(0, 3);
     splitter->setStretchFactor(1, 1);
     splitter->setHandleWidth(12);
 
@@ -81,8 +78,6 @@ TransactionsPage::TransactionsPage(QWidget* parent)
     layout->addLayout(toolbar);
     layout->addWidget(splitter, 1);
 
-    // Модель виділення існує лише після setModel. Її сигнал currentRowChanged приходить
-    // щоразу, коли користувач вибирає інший рядок (мишкою або стрілками).
     connect(table_->selectionModel(), &QItemSelectionModel::currentRowChanged, this, &TransactionsPage::showDetails);
 }
 
@@ -92,11 +87,9 @@ void TransactionsPage::setSource(
     report_ = report;
     labels_ = labels;
     model_->setSource(data, report, labels);
-    // Ширина за вмістом плюс «повітря» між колонками: щільно, але не злипається.
     table_->resizeColumnsToContents();
     for (int column = 0; column < model_->columnCount(); ++column)
         table_->setColumnWidth(column, table_->columnWidth(column) + 28);
-    // Назви кількох правил бувають довгими; повний перелік — у підказці й картці подробиць.
     table_->setColumnWidth(TransactionTableModel::Rules, qMin(table_->columnWidth(TransactionTableModel::Rules), 300));
     details_->clear();
     updateShownCount();
@@ -107,7 +100,6 @@ void TransactionsPage::applyTheme(const Theme& theme)
     theme_ = theme;
     const ThemeColors& c = theme.colors();
     model_->setColors(c.dangerSoft, c.danger, c.accent);
-    // Іконка лупи всередині поля пошуку — дія, що лише показує картинку зліва.
     const QList<QAction*> actions = search_->actions();
     for (QAction* action : actions) {
         if (action->objectName() == "searchIcon")
@@ -125,14 +117,12 @@ void TransactionsPage::updateShownCount()
 
 void TransactionsPage::showDetails(const QModelIndex& current)
 {
-    // current — індекс у фільтрі; mapToSource перекладає його на рядок справжньої моделі.
     const argus::Transaction* transaction = model_->transactionAt(filter_->mapToSource(current).row());
     if (transaction == nullptr || report_ == nullptr) {
         details_->clear();
         return;
     }
 
-    // Подробиці — невеликий HTML: QTextEdit уміє показувати жирний текст, кольори і списки.
     const ThemeColors& c = theme_.colors();
     const QString muted = c.textMuted.name();
     QString html = QString("<div style='font-size:15px; font-weight:600'>%1 · %2 ₴</div>")

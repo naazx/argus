@@ -18,15 +18,11 @@
 #include "DisplayText.h"
 
 namespace {
-
 QString percent(double value)
 {
     return QString::number(value * 100.0, 'f', 0) + " %";
 }
 
-// QTableWidget, на відміну від QTableView з моделлю, сам зберігає свої клітинки: кожна —
-// об'єкт QTableWidgetItem. Для маленьких таблиць, які лише показують кілька чисел, це простіше,
-// ніж писати модель. Таблиця стає власником item і видалить його сама.
 void setCell(QTableWidget* table, int row, int column, const QString& text, bool alignRight = false)
 {
     auto* item = new QTableWidgetItem(text);
@@ -35,7 +31,6 @@ void setCell(QTableWidget* table, int row, int column, const QString& text, bool
     table->setItem(row, column, item);
 }
 
-// Висота рівно під усі рядки, щоб таблицю не треба було прокручувати.
 void fitHeightToRows(QTableWidget* table)
 {
     const int rows = table->rowCount() * table->verticalHeader()->defaultSectionSize();
@@ -49,15 +44,14 @@ QTableWidget* makeTable(const QStringList& headers, QWidget* parent)
     table->verticalHeader()->hide();
     table->verticalHeader()->setDefaultSectionSize(32);
     table->setShowGrid(false);
-    table->setEditTriggers(QAbstractItemView::NoEditTriggers); // лише для читання
+    table->setEditTriggers(QAbstractItemView::NoEditTriggers);
     table->setSelectionMode(QAbstractItemView::NoSelection);
     table->setFocusPolicy(Qt::NoFocus);
     table->horizontalHeader()->setStretchLastSection(true);
     table->horizontalHeader()->setDefaultAlignment(Qt::AlignLeft | Qt::AlignVCenter);
     return table;
 }
-
-} // namespace
+}
 
 QualityPage::QualityPage(QWidget* parent)
     : QWidget(parent)
@@ -66,7 +60,6 @@ QualityPage::QualityPage(QWidget* parent)
     hint_->setWordWrap(true);
     hint_->setProperty("role", "muted");
 
-    // Короткі заголовки TP / FP / FN — таблиця вужча; розшифровка — у підказці при наведенні.
     rules_ = makeTable({"Правило", "TP", "FP", "FN", "Точність", "Повнота", "F1"}, this);
     const QStringList tips{"", "Влучило: спрацювало на шахрайстві", "Хибні тривоги: спрацювало на чесній операції",
         "Пропущено: шахрайство, якого правило не помітило", "", "", "Поєднання точності й повноти"};
@@ -74,10 +67,8 @@ QualityPage::QualityPage(QWidget* parent)
         rules_->horizontalHeaderItem(column)->setToolTip(tips[column]);
     scenarios_ = makeTable({"Сценарій", "Знайдено"}, this);
 
-    // Графік лежить на картці (#card): рамка з заокругленням, а сам QChart — прозорий.
     chartCard_ = new QFrame(this);
     chartCard_->setObjectName("card");
-    // QChartView — віджет, що показує графік (QChart). Згладжування робить лінії рівними.
     chartView_ = new QChartView(chartCard_);
     chartView_->setRenderHint(QPainter::Antialiasing);
     chartView_->setMinimumHeight(320);
@@ -85,7 +76,6 @@ QualityPage::QualityPage(QWidget* parent)
     cardLayout->setContentsMargins(8, 8, 8, 8);
     cardLayout->addWidget(chartView_);
 
-    // Таблиці стовпчиком зліва, графік справа на всю висоту сторінки.
     auto* tables = new QVBoxLayout();
     tables->setSpacing(12);
     tables->addWidget(rules_);
@@ -151,7 +141,6 @@ void QualityPage::fillRulesTable(const std::vector<argus::RuleQuality>& quality)
         setCell(rules_, row, 5, percent(q.recall()), true);
         setCell(rules_, row, 6, QString::number(q.f1(), 'f', 2), true);
     }
-    // Останній рядок — «Усі правила разом»: виділяємо жирним як підсумок.
     if (!quality.empty()) {
         for (int column = 0; column < rules_->columnCount(); ++column) {
             QFont font = rules_->item(rules_->rowCount() - 1, column)->font();
@@ -177,20 +166,14 @@ void QualityPage::fillScenariosTable(const std::vector<argus::ScenarioCoverage>&
 
 void QualityPage::showChart(const std::vector<argus::RuleQuality>& quality)
 {
-    // Горизонтальна стовпчикова діаграма з групами: для кожного правила дві смуги — точність і повнота.
-    // Горизонтальна, бо назви правил довгі: зліва вони вміщаються повністю, а під вертикальними
-    // стовпчиками обрізалися б. QBarSet — один «колір» смуг (усі значення точності), серія — усі набори.
     auto* precision = new QBarSet("Точність");
     auto* recall = new QBarSet("Повнота");
     QStringList categories;
-    // Категорії малюються знизу вгору, тож ідемо з кінця, щоб перше правило було згори, як у таблиці.
     for (auto it = quality.rbegin(); it != quality.rend(); ++it) {
         *precision << qRound(it->precision() * 100.0);
         *recall << qRound(it->recall() * 100.0);
         categories << fromStd(it->ruleName);
     }
-    // Кольори з теми; крім кольору, кожен стовпчик підписано числом — сенс не тримається
-    // лише на кольорі (вимога доступності для людей, що погано розрізняють кольори).
     const ThemeColors& c = theme_.colors();
     for (QBarSet* set : {precision, recall}) {
         set->setBorderColor(Qt::transparent);
@@ -200,7 +183,7 @@ void QualityPage::showChart(const std::vector<argus::RuleQuality>& quality)
     recall->setColor(c.accent);
 
     auto* series = new QHorizontalBarSeries();
-    series->append(precision); // series стає власником наборів
+    series->append(precision);
     series->append(recall);
     series->setBarWidth(0.7);
     series->setLabelsVisible(true);
@@ -208,16 +191,15 @@ void QualityPage::showChart(const std::vector<argus::RuleQuality>& quality)
     series->setLabelsFormat("@value");
 
     auto* chart = new QChart();
-    chart->addSeries(series); // а chart — власником series
+    chart->addSeries(series);
     chart->setTitle("Точність і повнота, %");
 
-    // Осі: зліва — назви правил, знизу — відсотки від 0 до 100.
     auto* rulesAxis = new QBarCategoryAxis();
     rulesAxis->append(categories);
     chart->addAxis(rulesAxis, Qt::AlignLeft);
     series->attachAxis(rulesAxis);
     auto* percentAxis = new QValueAxis();
-    percentAxis->setRange(0, 110); // запас праворуч для підпису «100»
+    percentAxis->setRange(0, 110);
     percentAxis->setTickCount(12);
     percentAxis->setLabelFormat("%d");
     chart->addAxis(percentAxis, Qt::AlignBottom);
@@ -226,7 +208,6 @@ void QualityPage::showChart(const std::vector<argus::RuleQuality>& quality)
     applyChartStyle(chart, theme_);
     rulesAxis->setGridLineVisible(false);
 
-    // setChart передає новий графік у власність view, але старий не видаляє — це робимо самі.
     QChart* old = chartView_->chart();
     chartView_->setChart(chart);
     delete old;

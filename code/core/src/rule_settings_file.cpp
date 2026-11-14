@@ -12,9 +12,6 @@
 namespace argus {
 
 namespace {
-
-// Допоміжні функції читання одного поля об'єкта. Якщо поля немає — лишаємо значення як є
-// (стандартне), якщо є, але не того типу чи поза межами — ValidationError з назвою поля.
 const JsonValue* field(const JsonValue& object, const std::string& section, const std::string& key)
 {
     if (object.type() != JsonValue::Type::Object)
@@ -40,7 +37,6 @@ void readDouble(const JsonValue& object, const std::string& section, const std::
     }
 }
 
-// Ціле невід'ємне: число JSON — double, тож перевіряємо, що дробової частини немає.
 template <typename Integer>
 void readInteger(const JsonValue& object, const std::string& section, const std::string& key, Integer& target)
 {
@@ -64,15 +60,13 @@ void readMoney(const JsonValue& object, const std::string& section, const std::s
     }
 }
 
-// Розділ правила: якщо його немає у файлі, повертаємо порожній об'єкт — усі поля стандартні.
 const JsonValue& section(const JsonValue& root, const std::string& name)
 {
     static const JsonValue kEmpty = JsonValue::object();
     const JsonValue* value = root.find(name);
     return value != nullptr ? *value : kEmpty;
 }
-
-} // namespace
+}
 
 JsonValue RuleSettingsFile::toJson(const RuleSettings& s)
 {
@@ -115,7 +109,7 @@ RuleSettings RuleSettingsFile::fromJson(const JsonValue& root)
     if (root.type() != JsonValue::Type::Object)
         throw ValidationError("файл налаштувань має містити об'єкт { … }");
 
-    RuleSettings s; // стандартні значення; далі перезаписуємо те, що є у файлі
+    RuleSettings s;
 
     const JsonValue& threshold = section(root, "threshold");
     readBool(threshold, "threshold", "enabled", s.thresholdEnabled);
@@ -142,8 +136,6 @@ RuleSettings RuleSettingsFile::fromJson(const JsonValue& root)
     readBool(combined, "unusualLargeAmount", "enabled", s.combinedEnabled);
     readMoney(combined, "unusualLargeAmount", "minAmount", s.combinedMinAmount);
 
-    // Зміст значень (ліміт > 0, коло ≥ 3 тощо) перевіряють конструктори правил: збираємо
-    // аналізатор просто для перевірки, щоб некоректний файл не дійшов до вікна.
     RuleFactory().create(s);
     return s;
 }
@@ -164,7 +156,6 @@ RuleSettings RuleSettingsFile::load(const std::filesystem::path& file) const
     std::ifstream input(file, std::ios::binary);
     if (!input.is_open())
         throw FileError(file.string(), std::filesystem::exists(file) ? "немає доступу" : "файл не знайдено");
-    // Увесь файл у рядок: istreambuf_iterator читає потік до кінця.
     const std::string text((std::istreambuf_iterator<char>(input)), std::istreambuf_iterator<char>());
     return fromJson(JsonValue::parse(text, file.filename().string()));
 }

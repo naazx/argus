@@ -41,12 +41,12 @@ target_link_libraries(argus PRIVATE
     Qt6::Svg
 )
 
-# Ресурси, вбудовані в програму: доступні в коді як «:/icons/check.svg» тощо (картинки для таблиці стилів).
+# іконки, вбудовані в програму
 qt_add_resources(argus "icons"
     PREFIX "/icons"
     BASE resources
     FILES resources/check.svg resources/chevron-up.svg resources/chevron-down.svg
 )
-# Шлях до прикладу даних для «Відкрити приклад».
+# папка з прикладом даних
 target_compile_definitions(argus PRIVATE ARGUS_SAMPLE_DIR="${PROJECT_SOURCE_DIR}/data")
 target_compile_options(argus PRIVATE -Wall -Wextra -Wpedantic)

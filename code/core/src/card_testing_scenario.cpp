@@ -12,7 +12,6 @@ void CardTestingScenario::inject(GeneratorContext& context) const
     const AccountId victim = context.pick(AccountKind::Personal);
     const AccountId shop = context.pick(AccountKind::Merchant);
 
-    // Друга половина періоду: у жертви вже є історія звичайних покупок.
     const Timestamp middle = context.start() + (context.end() - context.start()) / 2;
     Timestamp time = context.randomTime(middle, context.end() - 3'600);
 

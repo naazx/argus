@@ -9,13 +9,11 @@
 namespace argus {
 
 namespace {
-
 bool isDigit(char c)
 {
     return c >= '0' && c <= '9';
 }
-
-} // namespace
+}
 
 JsonParser::JsonParser(const std::string& text, std::string source)
     : text_(text)
@@ -33,10 +31,9 @@ JsonValue JsonParser::parse()
     return value;
 }
 
-// Вибір правила граматики за першим символом: { — об'єкт, [ — масив, " — рядок і так далі.
 JsonValue JsonParser::parseValue(int depth)
 {
-    if (depth > kMaxDepth)
+    if (depth > kMaxDepth) // щоб глибокий JSON не переповнив стек
         fail("занадто глибоке вкладення");
 
     switch (peek()) {
@@ -53,7 +50,6 @@ JsonValue JsonParser::parseValue(int depth)
     }
 }
 
-// object = '{' [ string ':' value { ',' string ':' value } ] '}'
 JsonValue JsonParser::parseObject(int depth)
 {
     expect('{');
@@ -73,18 +69,17 @@ JsonValue JsonParser::parseObject(int depth)
         skipWhitespace();
         expect(':');
         skipWhitespace();
-        object.set(key, parseValue(depth)); // рекурсія: значення поля може бути будь-яким
+        object.set(key, parseValue(depth));
         skipWhitespace();
         if (peek() == ',') {
             ++pos_;
             continue;
         }
-        expect('}'); // кома після останнього поля в JSON заборонена — expect це і зловить
+        expect('}');
         return object;
     }
 }
 
-// array = '[' [ value { ',' value } ] ']'
 JsonValue JsonParser::parseArray(int depth)
 {
     expect('[');
@@ -136,8 +131,6 @@ std::string JsonParser::parseString()
         case 't': result += '\t'; break;
         case 'u': {
             unsigned code = parseHex4();
-            // Символи поза основною площиною Unicode (наприклад, емодзі) пишуться двома
-            // \u-послідовностями — сурогатною парою, яку треба склеїти в один код.
             if (code >= 0xD800 && code <= 0xDBFF) {
                 if (text_.compare(pos_, 2, "\\u") != 0)
                     fail("після старшого сурогату має йти молодший \\uDC00–\\uDFFF");
@@ -179,7 +172,6 @@ unsigned JsonParser::parseHex4()
     return value;
 }
 
-// Код символу Unicode → 1–4 байти UTF-8.
 void JsonParser::appendUtf8(std::string& out, unsigned codePoint)
 {
     if (codePoint < 0x80) {
@@ -199,9 +191,6 @@ void JsonParser::appendUtf8(std::string& out, unsigned codePoint)
     }
 }
 
-// number = [ '-' ] ( '0' | 1-9 {цифри} ) [ '.' цифри ] [ ('e'|'E') ['+'|'-'] цифри ]
-// Спершу перевіряємо форму за граматикою JSON (strtod приймає більше: «+1», «.5», «0x10»),
-// а саме перетворення на double віддаємо strtod.
 JsonValue JsonParser::parseNumber()
 {
     const std::size_t start = pos_;
@@ -265,7 +254,6 @@ void JsonParser::expect(char c)
     ++pos_;
 }
 
-// Рядок і стовпчик рахуємо лише тоді, коли сталася помилка: під час звичайного розбору це зайве.
 void JsonParser::fail(const std::string& reason) const
 {
     std::size_t line = 1;
@@ -275,7 +263,7 @@ void JsonParser::fail(const std::string& reason) const
             ++line;
             column = 1;
         } else if ((static_cast<unsigned char>(text_[i]) & 0xC0) != 0x80) {
-            ++column; // байти-продовження UTF-8 не рахуємо: «ф» — один стовпчик, а не два
+            ++column;
         }
     }
     throw ParseError(source_, line, "стовпчик " + std::to_string(column) + ": " + reason);

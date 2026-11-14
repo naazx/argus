@@ -6,8 +6,6 @@
 #include <QSvgRenderer>
 
 namespace {
-
-// Лише «нутрощі» SVG: контури й фігури. Обгортку з кольором і товщиною лінії додає make.
 const QHash<QString, QString>& shapes()
 {
     static const QHash<QString, QString> kShapes = {
@@ -35,19 +33,17 @@ const QHash<QString, QString>& shapes()
 
 QPixmap render(const QByteArray& svg, int size)
 {
-    // Малюємо у 2× більшу картинку: на Retina-екрані (devicePixelRatio = 2) іконка буде чіткою.
     constexpr qreal kScale = 2.0;
     QPixmap pixmap(static_cast<int>(size * kScale), static_cast<int>(size * kScale));
     pixmap.fill(Qt::transparent);
     QSvgRenderer renderer(svg);
-    QPainter painter(&pixmap); // RAII: малювання завершиться в деструкторі painter
+    QPainter painter(&pixmap);
     painter.setRenderHint(QPainter::Antialiasing);
     renderer.render(&painter);
     pixmap.setDevicePixelRatio(kScale);
     return pixmap;
 }
-
-} // namespace
+}
 
 QIcon Icons::make(const QString& name, const QColor& color)
 {

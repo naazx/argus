@@ -9,7 +9,7 @@
 namespace argus {
 
 GeneratorContext::GeneratorContext(unsigned seed, Timestamp start, Timestamp end)
-    : random_(seed)
+    : random_(seed) // те саме зерно — ті самі дані
     , start_(start)
     , end_(end)
 {
@@ -17,7 +17,6 @@ GeneratorContext::GeneratorContext(unsigned seed, Timestamp start, Timestamp end
         throw ValidationError("кінець періоду генерації має бути пізніше за початок");
 }
 
-// uniform_*_distribution перетворює «сирі» числа генератора на рівномірні в потрібних межах.
 int GeneratorContext::randomInt(int min, int max)
 {
     return std::uniform_int_distribution<int>(min, max)(random_);

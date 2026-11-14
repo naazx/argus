@@ -13,8 +13,6 @@
 namespace argus {
 
 namespace {
-
-// Транзакція, на якій спрацювало правило. Report зберігає лише id, тож шукаємо в наборі.
 const Transaction& transactionOf(const Finding& finding, const TransactionSet& data)
 {
     const Transaction* transaction = data.findTransaction(finding.transactionId);
@@ -31,15 +29,14 @@ std::string lowercase(std::string text)
     }
     return text;
 }
-
-} // namespace
+}
 
 void ReportWriter::write(const std::filesystem::path& file, const Report& report, const TransactionSet& data) const
 {
     std::ofstream output(file, std::ios::binary);
     if (!output.is_open())
         throw FileError(file.string(), "не вдалося створити файл для запису");
-    writeTo(output, report, data); // крок, який робить нащадок
+    writeTo(output, report, data);
     output.flush();
     if (!output.good())
         throw FileError(file.string(), "помилка запису");
@@ -62,7 +59,6 @@ void CsvReportWriter::writeTo(std::ostream& out, const Report& report, const Tra
         const Transaction& t = transactionOf(finding, data);
         char score[16];
         std::snprintf(score, sizeof score, "%.2f", finding.score);
-        // quote з DatasetWriter: причина може містити коми й лапки.
         out << DatasetWriter::quote(t.id()) << ',' << formatTimestamp(t.timestamp()) << ','
             << DatasetWriter::quote(t.from()) << ',' << DatasetWriter::quote(t.to()) << ',' << formatMoney(t.amount())
             << ',' << DatasetWriter::quote(finding.ruleName) << ',' << score << ','
@@ -88,7 +84,7 @@ void JsonReportWriter::writeTo(std::ostream& out, const Report& report, const Tr
         item.set("timestamp", formatTimestamp(t.timestamp()));
         item.set("from", t.from());
         item.set("to", t.to());
-        item.set("amount", formatMoney(t.amount())); // рядком, як і в налаштуваннях: гроші точні
+        item.set("amount", formatMoney(t.amount()));
         item.set("rule", finding.ruleName);
         item.set("score", finding.score);
         item.set("reason", finding.reason);

@@ -8,8 +8,6 @@
 
 namespace argus {
 
-// ---------- CompositeRule ----------
-
 CompositeRule::CompositeRule(std::string name)
     : Rule(std::move(name))
 {
@@ -29,11 +27,9 @@ std::optional<Finding> CompositeRule::inspect(const Transaction& transaction, co
     if (children_.empty())
         return std::nullopt;
 
-    // Питаємо ВСІХ дітей, навіть коли відповідь уже зрозуміла (для І вистачило б першого «ні»).
-    // Правила з пам'яттю (частота, відхилення) мають побачити кожну транзакцію, інакше їхні
-    // вікна й статистика розійдуться з реальністю.
     std::vector<ChildResult> results;
     results.reserve(children_.size());
+    // питаємо всіх дітей, навіть якщо відповідь уже ясна: їм треба оновити пам'ять
     for (const Child& child : children_)
         results.push_back({child.weight, child.rule->inspect(transaction, history)});
     return combine(transaction, results);
@@ -58,8 +54,6 @@ std::string CompositeRule::joinReasons(const std::vector<ChildResult>& results)
     return text;
 }
 
-// ---------- AllOfRule ----------
-
 AllOfRule::AllOfRule(std::string name)
     : CompositeRule(std::move(name))
 {
@@ -75,8 +69,6 @@ std::optional<Finding> AllOfRule::combine(const Transaction& transaction, const 
     }
     return makeFinding(transaction, score, joinReasons(results));
 }
-
-// ---------- AnyOfRule ----------
 
 AnyOfRule::AnyOfRule(std::string name)
     : CompositeRule(std::move(name))
@@ -94,8 +86,6 @@ std::optional<Finding> AnyOfRule::combine(const Transaction& transaction, const 
         return std::nullopt;
     return makeFinding(transaction, *score, joinReasons(results));
 }
-
-// ---------- WeightedRule ----------
 
 WeightedRule::WeightedRule(std::string name, double threshold)
     : CompositeRule(std::move(name))

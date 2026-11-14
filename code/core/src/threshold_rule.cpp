@@ -18,8 +18,6 @@ std::optional<Finding> ThresholdRule::inspect(const Transaction& transaction, co
     if (transaction.from().empty())
         return std::nullopt;
 
-    // TransactionSet не приймає операцій з невідомих рахунків, тож nullptr тут означає
-    // помилку в самій програмі; правило в такому разі просто мовчить.
     const Account* sender = history.findAccount(transaction.from());
     if (sender == nullptr)
         return std::nullopt;
@@ -28,7 +26,6 @@ std::optional<Finding> ThresholdRule::inspect(const Transaction& transaction, co
     if (transaction.amount() <= limit)
         return std::nullopt;
 
-    // Рівно на ліміті — 0.5, удвічі більше за ліміт і вище — 1.
     const double score = static_cast<double>(transaction.amount()) / (2.0 * static_cast<double>(limit));
     return makeFinding(transaction, score,
         "сума " + formatMoney(transaction.amount()) + " перевищує ліміт " + formatMoney(limit) + " для рахунку "

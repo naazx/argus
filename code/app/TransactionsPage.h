@@ -17,16 +17,12 @@ class QTextEdit;
 class TransactionFilterModel;
 class TransactionTableModel;
 
-// Вкладка «Транзакції»: пошук і фільтр, таблиця з підсвіткою підозрілих рядків і картка з
-// подробицями вибраної транзакції. Окремий віджет, а не частина MainWindow: у кожної вкладки
-// своя відповідальність (S з SOLID), і головне вікно лише складає їх разом.
 class TransactionsPage final : public QWidget, public Themeable {
     Q_OBJECT
 
 public:
     explicit TransactionsPage(QWidget* parent = nullptr);
 
-    // Показати дані. Об'єкти мають жити, доки сторінка їх показує; labels може бути nullptr.
     void setSource(const argus::TransactionSet* data, const argus::Report* report, const argus::Labels* labels);
 
     void applyTheme(const Theme& theme) override;

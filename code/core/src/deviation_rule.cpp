@@ -9,21 +9,17 @@
 namespace argus {
 
 namespace {
-
 std::string formatDecimal(double value)
 {
     char buffer[32];
     std::snprintf(buffer, sizeof buffer, "%.1f", value);
     return buffer;
 }
+}
 
-} // namespace
-
+// алгоритм Велфорда: середнє і дисперсія за один прохід
 void DeviationRule::RunningStats::add(double value)
 {
-    // Велфорд: середнє зсувається на частку відхилення, а m2 накопичує добуток відхилень
-    // від старого й нового середнього. Так немає віднімання великих близьких чисел, як у
-    // «шкільній» формулі Σx² − n·mean², і похибка не росте.
     ++count_;
     const double delta = value - mean_;
     mean_ += delta / static_cast<double>(count_);
@@ -51,10 +47,9 @@ std::optional<Finding> DeviationRule::inspect(const Transaction& transaction, co
     RunningStats& stats = stats_[transaction.from()];
     const auto amount = static_cast<double>(transaction.amount());
 
-    // Спершу оцінюємо за минулими сумами, потім додаємо поточну: правило не бачить
-    // операцію у власній статистиці, коли її перевіряє.
     std::optional<Finding> finding;
     const double deviation = stats.standardDeviation();
+    // σ = 0 (усі суми однакові) — z не визначена, не спрацьовуємо
     if (stats.count() >= limits_.minHistory && deviation > 0.0) {
         const double z = (amount - stats.mean()) / deviation;
         if (z > limits_.maxZScore) {

@@ -8,8 +8,6 @@
 using namespace argus;
 
 namespace {
-
-// Повідомлення про помилку розбору (з рядком і стовпчиком) або порожній рядок, якщо помилки немає.
 std::string parseError(const std::string& text)
 {
     try {
@@ -19,8 +17,7 @@ std::string parseError(const std::string& text)
     }
     return "";
 }
-
-} // namespace
+}
 
 TEST_CASE("JSON: прості значення")
 {
@@ -48,14 +45,14 @@ TEST_CASE("JSON: вкладені об'єкти й масиви")
     CHECK(root.find("empty")->keys().empty());
     CHECK(root.find("list")->items().empty());
     CHECK(root.find("missing") == nullptr);
-    CHECK(root.keys() == std::vector<std::string>{"name", "rules", "empty", "list"}); // порядок збережено
+    CHECK(root.keys() == std::vector<std::string>{"name", "rules", "empty", "list"});
 }
 
 TEST_CASE("JSON: екранування і Unicode")
 {
     CHECK(JsonValue::parse(R"("a\"b\\c\/d\n")").asString() == "a\"b\\c/d\n");
     CHECK(JsonValue::parse(R"("\u0444")").asString() == "ф");
-    CHECK(JsonValue::parse(R"("\ud83d\ude00")").asString() == "\xF0\x9F\x98\x80"); // 😀 — сурогатна пара
+    CHECK(JsonValue::parse(R"("\ud83d\ude00")").asString() == "\xF0\x9F\x98\x80");
 }
 
 TEST_CASE("JSON: помилки з місцем")
@@ -64,17 +61,17 @@ TEST_CASE("JSON: помилки з місцем")
     CHECK(parseError("[1, 2\n, 3") == "test.json:2: стовпчик 4: несподіваний кінець тексту, очікувалось «]»");
     CHECK(parseError("{\"ключ\": tru}") == "test.json:1: стовпчик 10: очікувалось «true»");
     CHECK(parseError("\"не закрито") != "");
-    CHECK(parseError("01") != "");        // нуль на початку числа JSON забороняє
+    CHECK(parseError("01") != "");
     CHECK(parseError("+1") != "");
     CHECK(parseError(".5") != "");
     CHECK(parseError("1.") != "");
-    CHECK(parseError("{} []") != "");     // зайве після кінця
-    CHECK(parseError("{\"a\":1,\"a\":2}") != ""); // поле повторюється
-    CHECK(parseError("\"\\x\"") != "");   // невідоме екранування
-    CHECK(parseError("\"\\udc00\"") != ""); // молодший сурогат без старшого
+    CHECK(parseError("{} []") != "");
+    CHECK(parseError("{\"a\":1,\"a\":2}") != "");
+    CHECK(parseError("\"\\x\"") != "");
+    CHECK(parseError("\"\\udc00\"") != "");
     CHECK(parseError("") != "");
-    CHECK(parseError(std::string(100, '[') + std::string(100, ']')) != ""); // занадто глибоко
-    CHECK(parseError(std::string(50, '[') + std::string(50, ']')) == "");  // а так можна
+    CHECK(parseError(std::string(100, '[') + std::string(100, ']')) != "");
+    CHECK(parseError(std::string(50, '[') + std::string(50, ']')) == "");
 }
 
 TEST_CASE("JSON: тип не той")
@@ -98,15 +95,15 @@ TEST_CASE("JSON: запис і читання назад")
     list.push(1);
     list.push("два");
     root.set("list", list);
-    root.set("integer", 11); // set замінює наявне поле
+    root.set("integer", 11);
 
     const std::string text = root.dump();
-    CHECK(text.find("\"integer\": 11,") != std::string::npos); // ціле без «.0»
+    CHECK(text.find("\"integer\": 11,") != std::string::npos);
 
     const JsonValue back = JsonValue::parse(text);
     CHECK(back.find("text")->asString() == "лапки \" і\nновий рядок");
     CHECK(back.find("integer")->asNumber() == 11);
-    CHECK(back.find("fraction")->asNumber() == 0.1); // %.17g — те саме double
+    CHECK(back.find("fraction")->asNumber() == 0.1);
     CHECK(back.find("big")->asNumber() == 1234567890123.0);
     CHECK(back.find("nothing")->isNull());
     CHECK(back.find("list")->items()[1].asString() == "два");

@@ -16,14 +16,12 @@
 using namespace argus;
 
 namespace {
-
 std::string readAll(const std::filesystem::path& file)
 {
     std::ifstream input(file, std::ios::binary);
     return std::string((std::istreambuf_iterator<char>(input)), std::istreambuf_iterator<char>());
 }
-
-} // namespace
+}
 
 TEST_CASE("RuleSettingsFile: збережене читається назад")
 {
@@ -37,7 +35,7 @@ TEST_CASE("RuleSettingsFile: збережене читається назад")
 
     const TempFile file("", "rules.json");
     RuleSettingsFile().save(file.path(), settings);
-    CHECK(readAll(file.path()).find("\"personal\": \"12345.67\"") != std::string::npos); // гроші рядком
+    CHECK(readAll(file.path()).find("\"personal\": \"12345.67\"") != std::string::npos);
 
     const RuleSettings back = RuleSettingsFile().load(file.path());
     CHECK_FALSE(back.thresholdEnabled);
@@ -62,13 +60,13 @@ TEST_CASE("RuleSettingsFile: некоректний вміст")
 {
     const auto load = [](const char* json) { return RuleSettingsFile::fromJson(JsonValue::parse(json)); };
     CHECK_THROWS_AS(load("[]"), ValidationError);
-    CHECK_THROWS_AS(load(R"({"frequency": 3})"), ValidationError);                  // розділ не об'єкт
-    CHECK_THROWS_AS(load(R"({"frequency": {"maxCount": "3"}})"), ValidationError);  // рядок замість числа
-    CHECK_THROWS_AS(load(R"({"frequency": {"maxCount": 2.5}})"), ValidationError);  // не ціле
+    CHECK_THROWS_AS(load(R"({"frequency": 3})"), ValidationError);
+    CHECK_THROWS_AS(load(R"({"frequency": {"maxCount": "3"}})"), ValidationError);
+    CHECK_THROWS_AS(load(R"({"frequency": {"maxCount": 2.5}})"), ValidationError);
     CHECK_THROWS_AS(load(R"({"frequency": {"maxCount": -1}})"), ValidationError);
-    CHECK_THROWS_AS(load(R"({"threshold": {"personal": 100}})"), ValidationError);  // сума числом, а не рядком
+    CHECK_THROWS_AS(load(R"({"threshold": {"personal": 100}})"), ValidationError);
     CHECK_THROWS_AS(load(R"({"threshold": {"personal": "abc"}})"), ValidationError);
-    CHECK_THROWS_AS(load(R"({"cycle": {"maxLength": 2}})"), ValidationError);       // перевіряє CycleRule
+    CHECK_THROWS_AS(load(R"({"cycle": {"maxLength": 2}})"), ValidationError);
     CHECK_THROWS_AS(load(R"({"cycle": {"enabled": 1}})"), ValidationError);
 
     CHECK_THROWS_AS(RuleSettingsFile().load("/no/such/rules.json"), FileError);
@@ -94,7 +92,7 @@ TEST_CASE("ReportWriter: CSV і JSON")
     }
     SUBCASE("JSON")
     {
-        const TempFile file("", "report.JSON"); // розширення без урахування регістру
+        const TempFile file("", "report.JSON");
         ReportWriter::forFile(file.path())->write(file.path(), report, data.set());
         const JsonValue json = JsonValue::parse(readAll(file.path()));
         CHECK(json.find("analyzedTransactions")->asNumber() == 4);

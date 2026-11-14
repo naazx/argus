@@ -5,10 +5,10 @@ project(Argus VERSION 0.1.0 LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
-# compile_commands.json потрібен редактору для автодоповнення
+# для автодоповнення в редакторі
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
-# Без Qt можна зібрати логіку й тести, наприклад на CI
+# без Qt збираються лише логіка й тести (CI)
 option(ARGUS_BUILD_APP "Збирати Qt-застосунок" ON)
 option(ARGUS_BUILD_TESTS "Збирати тести" ON)
 

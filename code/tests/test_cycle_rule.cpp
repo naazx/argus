@@ -11,8 +11,6 @@
 using namespace argus;
 
 namespace {
-
-// Набір з рахунками A…F і переказами між ними; час у хвилинах для читабельності.
 class TransferData {
 public:
     TransferData()
@@ -34,11 +32,8 @@ public:
         return *this;
     }
 
-    // id транзакцій, на яких спрацювало правило.
     std::vector<std::string> run(CycleLimits limits) const
     {
-        // Спершу зберегти звіт у змінну: у for (… : analyzer.run(set_).findings()) тимчасовий
-        // Report знищився б до початку циклу, і findings() посилався б на знищений об'єкт.
         const Report result = report(limits);
         std::vector<std::string> ids;
         for (const Finding& finding : result.findings())
@@ -58,9 +53,8 @@ private:
     int next_ = 1;
 };
 
-const CycleLimits kLimits{5, 60 * 60}; // до 5 рахунків, за годину
-
-} // namespace
+const CycleLimits kLimits{5, 60 * 60};
+}
 
 TEST_CASE("CycleRule: коло з трьох рахунків")
 {
@@ -69,7 +63,7 @@ TEST_CASE("CycleRule: коло з трьох рахунків")
 
     const Report report = data.report(kLimits);
     REQUIRE(report.findings().size() == 1);
-    CHECK(report.findings()[0].transactionId == "T3"); // замикає коло
+    CHECK(report.findings()[0].transactionId == "T3");
     CHECK(report.findings()[0].reason == "гроші пройшли по колу C → A → B → C за 20 хв");
 }
 
@@ -85,7 +79,6 @@ TEST_CASE("CycleRule: що не є циклом")
     {
         TransferData data;
         data.transfer(0, "B", "C").transfer(10, "A", "B").transfer(20, "C", "A");
-        // B → C (0 хв) було ДО того, як A → B (10 хв), тож A → B → C → A — не ланцюжок.
         CHECK(data.run(kLimits).empty());
     }
     SUBCASE("коло довше за вікно")
@@ -105,17 +98,15 @@ TEST_CASE("CycleRule: що не є циклом")
 TEST_CASE("CycleRule: обмеження довжини")
 {
     TransferData data;
-    // Коло з п'яти рахунків: A → B → C → D → E → A.
     data.transfer(0, "A", "B").transfer(1, "B", "C").transfer(2, "C", "D").transfer(3, "D", "E").transfer(4, "E", "A");
 
     CHECK(data.run(CycleLimits{5, 3'600}) == std::vector<std::string>{"T5"});
-    CHECK(data.run(CycleLimits{4, 3'600}).empty()); // п'ять рахунків — задовге коло
+    CHECK(data.run(CycleLimits{4, 3'600}).empty());
 }
 
 TEST_CASE("CycleRule: пошук обходить тупики (backtracking)")
 {
     TransferData data;
-    // З B два шляхи: у тупик D → E і справжній через C.
     data.transfer(0, "A", "B")
         .transfer(1, "B", "D")
         .transfer(2, "D", "E")
@@ -127,8 +118,8 @@ TEST_CASE("CycleRule: пошук обходить тупики (backtracking)")
 TEST_CASE("CycleRule: друге коло ловиться на кожному переказі")
 {
     TransferData data;
-    data.transfer(0, "A", "B").transfer(10, "B", "C").transfer(20, "C", "A") // перше коло
-        .transfer(30, "A", "B").transfer(40, "B", "C").transfer(50, "C", "A"); // друге
+    data.transfer(0, "A", "B").transfer(10, "B", "C").transfer(20, "C", "A")
+        .transfer(30, "A", "B").transfer(40, "B", "C").transfer(50, "C", "A");
     CHECK(data.run(kLimits) == std::vector<std::string>{"T3", "T4", "T5", "T6"});
 }
 

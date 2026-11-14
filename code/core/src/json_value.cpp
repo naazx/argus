@@ -10,7 +10,6 @@
 namespace argus {
 
 namespace {
-
 const char* typeName(JsonValue::Type type)
 {
     switch (type) {
@@ -24,7 +23,6 @@ const char* typeName(JsonValue::Type type)
     return "?";
 }
 
-// Рядок у лапках з екрануванням: лапки, зворотна скісна і керівні символи (код < 32).
 void appendQuoted(std::string& out, const std::string& text)
 {
     out += '"';
@@ -41,7 +39,7 @@ void appendQuoted(std::string& out, const std::string& text)
                 std::snprintf(escaped, sizeof escaped, "\\u%04x", static_cast<unsigned>(c));
                 out += escaped;
             } else {
-                out += c; // UTF-8 (українські літери) пишемо як є — JSON це дозволяє
+                out += c;
             }
         }
     }
@@ -51,15 +49,13 @@ void appendQuoted(std::string& out, const std::string& text)
 void appendNumber(std::string& out, double value)
 {
     char buffer[32];
-    // Цілі числа — без «.0»; решта — з точністю, достатньою, щоб прочитати те саме число назад.
     if (std::floor(value) == value && std::fabs(value) < 1e15)
         std::snprintf(buffer, sizeof buffer, "%.0f", value);
     else
         std::snprintf(buffer, sizeof buffer, "%.17g", value);
     out += buffer;
 }
-
-} // namespace
+}
 
 JsonValue::JsonValue(bool value)
     : type_(Type::Bool)
@@ -167,7 +163,6 @@ void JsonValue::set(const std::string& key, JsonValue value)
 const JsonValue* JsonValue::find(const std::string& key) const
 {
     requireType(Type::Object, "об'єкт");
-    // Лінійний пошук: в об'єктах налаштувань і звітів кілька полів, хеш-таблиця тут зайва.
     for (std::size_t i = 0; i < keys_.size(); ++i) {
         if (keys_[i] == key)
             return &items_[i];
@@ -209,7 +204,7 @@ void JsonValue::dumpTo(std::string& out, int indent, int level) const
         out += '[';
         for (std::size_t i = 0; i < items_.size(); ++i) {
             newline(level + 1);
-            items_[i].dumpTo(out, indent, level + 1); // рекурсія: елемент сам себе записує
+            items_[i].dumpTo(out, indent, level + 1);
             if (i + 1 < items_.size())
                 out += ',';
         }

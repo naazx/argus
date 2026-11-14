@@ -11,7 +11,6 @@ using namespace argus;
 
 TEST_CASE("Evaluator: точність, повнота і F1 на відомих числах")
 {
-    // Шахрайство: T1, T2, T3, T4. Правило A влучило в T1, T2 і помилилось на T9.
     Labels labels;
     for (const char* id : {"T1", "T2", "T3", "T4"})
         labels.add(id, "fraud");
@@ -20,7 +19,7 @@ TEST_CASE("Evaluator: точність, повнота і F1 на відомих
     report.add({"T1", "A", 1.0, ""});
     report.add({"T2", "A", 1.0, ""});
     report.add({"T9", "A", 1.0, ""});
-    report.add({"T2", "B", 1.0, ""}); // B влучило туди ж, куди й A
+    report.add({"T2", "B", 1.0, ""});
     report.add({"T3", "B", 1.0, ""});
 
     const std::vector<RuleQuality> result = Evaluator().evaluate(report, labels);
@@ -37,7 +36,7 @@ TEST_CASE("Evaluator: точність, повнота і F1 на відомих
 
     const RuleQuality& all = result[2];
     CHECK(all.ruleName == Evaluator::kAllRules);
-    CHECK(all.truePositives == 3); // T1, T2, T3 — T2 рахується один раз
+    CHECK(all.truePositives == 3);
     CHECK(all.falsePositives == 1);
     CHECK(all.falseNegatives == 1);
 }
@@ -68,7 +67,7 @@ TEST_CASE("Evaluator: покриття сценаріїв")
 
     const auto coverage = Evaluator().coverage(report, labels);
     REQUIRE(coverage.size() == 2);
-    CHECK(coverage[0].scenario == "account_takeover"); // за алфавітом
+    CHECK(coverage[0].scenario == "account_takeover");
     CHECK(coverage[0].caught == 0);
     CHECK(coverage[1].total == 2);
     CHECK(coverage[1].caught == 1);
@@ -82,15 +81,12 @@ TEST_CASE("Стандартні правила на згенерованих д�
     const Evaluator evaluator;
     const auto quality = evaluator.evaluate(report, generated.labels);
 
-    // Поріг, частота і цикл не помиляються на звичайних клієнтах, а разом правила знаходять
-    // більшість шахрайства.
-    REQUIRE(quality.size() == 6); // 5 правил і «усі разом»
+    REQUIRE(quality.size() == 6);
     CHECK(quality[0].precision() == 1.0);
     CHECK(quality[1].precision() == 1.0);
     CHECK(quality[3].precision() == 1.0);
     CHECK(quality.back().recall() >= 0.5);
 
-    // Складене правило знаходить те саме, що й відхилення, але майже без хибних тривог.
     const RuleQuality& deviation = quality[2];
     const RuleQuality& combined = quality[4];
     CHECK(combined.truePositives == deviation.truePositives);
@@ -99,7 +95,7 @@ TEST_CASE("Стандартні правила на згенерованих д�
 
     for (const ScenarioCoverage& scenario : evaluator.coverage(report, generated.labels)) {
         CAPTURE(scenario.scenario);
-        CHECK(scenario.caught > 0); // кожен сценарій хоч раз помічено
+        CHECK(scenario.caught > 0);
         if (scenario.scenario == "account_takeover")
             CHECK(scenario.caught == scenario.total);
     }

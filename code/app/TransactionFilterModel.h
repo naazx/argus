@@ -2,11 +2,6 @@
 
 #include <QSortFilterProxyModel>
 
-// Фільтр для таблиці транзакцій: пошук за id і рахунками та «лише підозрілі».
-//
-// Проміжна модель (proxy): стоїть між справжньою моделлю і таблицею, нічого не копіює, а лише
-// вирішує, які рядки показати. Нащадок QSortFilterProxyModel, що перевизначає один віртуальний
-// метод filterAcceptsRow, — знову Template Method, цього разу всередині Qt.
 class TransactionFilterModel final : public QSortFilterProxyModel {
     Q_OBJECT
 

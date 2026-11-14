@@ -1,10 +1,3 @@
-// Консольна утиліта: генерує набір даних зі сценаріями шахрайства і записує його в папку.
-//
-//   argus_fraudgen <папка> [зерно]
-//
-// У папці з'являться accounts.csv, transactions.csv і labels.csv — їх можна відкрити в Argus (⌘O).
-// Те саме зерно дає ті самі дані.
-
 #include <exception>
 #include <iostream>
 #include <string>
@@ -32,7 +25,6 @@ int main(int argc, char* argv[])
     } catch (const argus::ArgusError& error) {
         std::cerr << "Помилка: " << error.what() << '\n';
     } catch (const std::exception& error) {
-        // std::stoul кидає invalid_argument / out_of_range, якщо зерно — не число.
         std::cerr << "Некоректне зерно або неочікувана помилка: " << error.what() << '\n';
     }
     return 1;

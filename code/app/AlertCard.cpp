@@ -27,13 +27,12 @@ AlertCard::AlertCard(const argus::Transaction& transaction, const std::vector<ar
     layout->setSpacing(4);
     layout->addWidget(title);
 
-    // Рядок на кожне правило: назва кольором тривоги, причина — звичайним приглушеним текстом.
     for (const argus::Finding& finding : findings) {
         auto* rule = new QLabel(fromStd(finding.ruleName), this);
         rule->setObjectName("alertRule");
         auto* reason = new QLabel(fromStd(finding.reason), this);
         reason->setProperty("role", "muted");
-        reason->setWordWrap(true); // довга причина переноситься, а не розтягує стрічку вбік
+        reason->setWordWrap(true);
 
         auto* row = new QHBoxLayout();
         row->setSpacing(8);

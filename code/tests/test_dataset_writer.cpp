@@ -13,8 +13,6 @@
 using namespace argus;
 
 namespace {
-
-// Тимчасова папка, яка видаляється разом з об'єктом (RAII, як TempFile).
 class TempDirectory {
 public:
     TempDirectory()
@@ -32,8 +30,7 @@ private:
     static inline int counter_ = 0;
     std::filesystem::path path_;
 };
-
-} // namespace
+}
 
 TEST_CASE("DatasetWriter::quote")
 {
@@ -48,7 +45,7 @@ TEST_CASE("DatasetWriter: записане читається назад без 
 {
     const GeneratedData original = makeDefaultGenerator(5).generate();
     const TempDirectory dir;
-    DatasetWriter().write(dir.path() / "nested", original.data, original.labels); // папки ще немає
+    DatasetWriter().write(dir.path() / "nested", original.data, original.labels);
 
     const DatasetLoader loader;
     LoadResult loaded = loader.load(dir.path() / "nested/accounts.csv", dir.path() / "nested/transactions.csv");
@@ -71,7 +68,6 @@ TEST_CASE("DatasetWriter: записане читається назад без 
 
 TEST_CASE("DatasetWriter: не вдалося записати")
 {
-    // Шлях, де замість папки лежить файл: створити в ньому папку не можна.
     const TempDirectory dir;
     std::filesystem::create_directories(dir.path());
     const auto blocker = dir.path() / "file";

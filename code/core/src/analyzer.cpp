@@ -38,7 +38,7 @@ Report Analyzer::run(const TransactionSet& data)
         feed(transaction);
 
     Report result = std::move(report_);
-    seen_.reset(); // пакетний аналіз завершено; живий режим треба починати заново
+    seen_.reset();
     return result;
 }
 
@@ -51,8 +51,6 @@ void Analyzer::start(const TransactionSet& data)
     }
     report_ = Report(std::move(names));
 
-    // У seen спершу лише рахунки; транзакції з'являтимуться по одній у feed. Тому правило
-    // фізично не може зазирнути в майбутнє.
     seen_ = std::make_unique<TransactionSet>();
     for (const auto& entry : data.accounts())
         seen_->addAccount(entry.second);
@@ -62,22 +60,20 @@ std::vector<Finding> Analyzer::feed(const Transaction& transaction)
 {
     if (!seen_)
         throw ValidationError("аналіз не розпочато: спершу викличте start");
-    // Перевіряємо ДО правил: якби транзакцію відхилив seen_->add уже після inspect, правила з
-    // пам'яттю (вікна, статистика) запам'ятали б операцію, якої в історії немає.
+    // спершу перевірка: правила з пам'яттю не мають запам'ятати відхилену транзакцію
     seen_->checkCanAdd(transaction);
 
     std::vector<Finding> findings;
     for (const auto& rule : rules_) {
-        // Поліморфізм: викликається inspect того нащадка, яким правило є насправді.
         if (auto finding = rule->inspect(transaction, *seen_))
             findings.push_back(std::move(*finding));
     }
     for (const Finding& finding : findings)
         report_.add(finding);
     report_.countAnalyzedTransaction();
+    // в історію лише після правил — правило не бачить майбутнього
     seen_->add(transaction);
 
-    // Спостерігачі дізнаються останніми, коли звіт і історія вже оновлені.
     for (AnalysisObserver* observer : observers_)
         observer->onTransactionAnalyzed(transaction, findings);
     return findings;

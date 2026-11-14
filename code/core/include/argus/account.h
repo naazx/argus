@@ -10,13 +10,10 @@ enum class AccountKind { Personal, Business, Merchant };
 
 std::string formatAccountKind(AccountKind kind);
 
-// "personal" / "business" / "merchant". Кидає ValidationError для невідомого значення.
 AccountKind parseAccountKind(const std::string& text);
 
-// Рахунок клієнта або продавця. Після створення не змінюється.
 class Account {
 public:
-    // Кидає ValidationError, якщо id або власник порожні.
     Account(AccountId id, std::string owner, AccountKind kind);
 
     const AccountId& id() const noexcept { return id_; }

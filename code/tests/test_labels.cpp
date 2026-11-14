@@ -29,7 +29,7 @@ TEST_CASE("Labels: некоректні мітки")
 {
     Labels labels;
     labels.add("T1", "card_testing");
-    CHECK_THROWS_AS(labels.add("T1", "money_mule"), ValidationError); // повторна мітка
+    CHECK_THROWS_AS(labels.add("T1", "money_mule"), ValidationError);
     CHECK_THROWS_AS(labels.add("", "card_testing"), ValidationError);
     CHECK_THROWS_AS(labels.add("T2", ""), ValidationError);
     CHECK(labels.count() == 1);
@@ -39,8 +39,8 @@ TEST_CASE("DatasetLoader: читання labels.csv")
 {
     const TempFile file("transaction_id,scenario\n"
                         "T1,card_testing\n"
-                        "T2,\n"               // 3: немає сценарію
-                        "T1,money_mule\n"     // 4: повторна мітка
+                        "T2,\n"
+                        "T1,money_mule\n"
                         "T3,account_takeover\n",
         "labels.csv");
 

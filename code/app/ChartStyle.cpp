@@ -12,10 +12,10 @@ void applyChartStyle(QChart* chart, const Theme& theme)
 {
     const ThemeColors& c = theme.colors();
 
-    chart->setBackgroundVisible(false); // фон дає картка, на якій лежить графік
+    chart->setBackgroundVisible(false);
     chart->setPlotAreaBackgroundVisible(false);
     chart->setMargins(QMargins(4, 4, 4, 4));
-    chart->setAnimationOptions(QChart::SeriesAnimations); // стовпчики й лінії «виростають» при появі
+    chart->setAnimationOptions(QChart::SeriesAnimations);
 
     QFont title = chart->titleFont();
     title.setPointSize(13);

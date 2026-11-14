@@ -19,15 +19,10 @@
 #include "DisplayText.h"
 
 namespace {
-
-// Ті самі параметри, що й у стандартного правила частоти; 4 рахунки — щоб історія кожного
-// була довгою і різниця між O(1) і O(k) була помітна.
 const argus::FrequencyLimits kLimits{3, 60};
 constexpr std::size_t kAccounts = 4;
 const std::vector<std::size_t> kSizes{2'000, 4'000, 8'000, 16'000, 32'000};
 
-// RAII для курсора «зачекайте»: поставити в конструкторі, прибрати в деструкторі.
-// Курсор повернеться навіть тоді, коли замір кине виняток.
 class WaitCursor {
 public:
     WaitCursor() { QApplication::setOverrideCursor(Qt::WaitCursor); }
@@ -35,8 +30,7 @@ public:
     WaitCursor(const WaitCursor&) = delete;
     WaitCursor& operator=(const WaitCursor&) = delete;
 };
-
-} // namespace
+}
 
 PerformancePage::PerformancePage(QWidget* parent)
     : QWidget(parent)
@@ -49,9 +43,8 @@ PerformancePage::PerformancePage(QWidget* parent)
     intro->setProperty("role", "muted");
 
     runButton_ = new QPushButton("Виміряти", this);
-    runButton_->setProperty("variant", "primary"); // головна кнопка сторінки — заливка кольором теми
+    runButton_->setProperty("variant", "primary");
     runButton_->setCursor(Qt::PointingHandCursor);
-    // Сигнал clicked кнопки → наш метод runBenchmark.
     connect(runButton_, &QPushButton::clicked, this, &PerformancePage::runBenchmark);
 
     result_ = new QLabel(this);
@@ -77,7 +70,7 @@ PerformancePage::PerformancePage(QWidget* parent)
     layout->addWidget(intro);
     layout->addLayout(top);
     layout->addWidget(chartCard_, 1);
-    layout->addStretch(); // поки графіка немає, тексти тримаються вгорі
+    layout->addStretch();
 }
 
 void PerformancePage::applyTheme(const Theme& theme)
@@ -91,9 +84,6 @@ void PerformancePage::applyTheme(const Theme& theme)
 void PerformancePage::runBenchmark()
 {
     try {
-        // Замір займає близько секунди, і весь цей час вікно не реагує: цикл подій зайнятий
-        // нашим кодом. Тому показуємо курсор очікування. (Винести замір в окремий потік — ідея
-        // на майбутнє.)
         const WaitCursor wait;
         const argus::FrequencyBenchmark benchmark(kLimits, kAccounts, 1);
         points_ = benchmark.measure(kSizes);
@@ -107,8 +97,6 @@ void PerformancePage::showResults(const std::vector<argus::BenchmarkPoint>& poin
 {
     const ThemeColors& c = theme_.colors();
 
-    // QLineSeries — лінія з точок (x, y): x — кількість транзакцій, y — час у мс.
-    // Лінії відрізняються не лише кольором, а й видом: суцільна проти пунктирної, і на обох — точки.
     auto* sliding = new QLineSeries();
     sliding->setName("Ковзне вікно, O(1)");
     sliding->setPen(QPen(c.primary, 3));
@@ -143,7 +131,7 @@ void PerformancePage::showResults(const std::vector<argus::BenchmarkPoint>& poin
     axisY->setTitleText("мс");
     axisY->setLabelFormat("%d");
     axisY->setRange(0, maxTime * 1.1);
-    axisY->applyNiceNumbers(); // поділки «гарними» числами: 0, 200, 400…, а не 0, 198, 396…
+    axisY->applyNiceNumbers();
     chart->addAxis(axisX, Qt::AlignBottom);
     chart->addAxis(axisY, Qt::AlignLeft);
     for (QLineSeries* series : {sliding, naive}) {

@@ -23,7 +23,7 @@ void CycleLaunderingScenario::inject(GeneratorContext& context) const
     for (int lap = 0; lap < kLaps; ++lap) {
         for (int i = 0; i < size; ++i) {
             const AccountId& from = ring[static_cast<std::size_t>(i)];
-            const AccountId& to = ring[static_cast<std::size_t>((i + 1) % size)]; // останній передає першому
+            const AccountId& to = ring[static_cast<std::size_t>((i + 1) % size)];
             addFraud(context, time, from, to, amount, TransactionType::Transfer);
             time += context.randomInt(300, 1'800);
             amount = static_cast<Cents>(std::llround(static_cast<double>(amount) * (1.0 - context.randomReal(0.01, 0.03))));

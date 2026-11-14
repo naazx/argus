@@ -7,7 +7,6 @@
 namespace argus {
 
 namespace {
-
 const std::string kUtf8Bom = "\xEF\xBB\xBF";
 
 std::string trim(const std::string& text)
@@ -26,8 +25,7 @@ std::string joinHeader(const std::vector<std::string>& header)
         result += (result.empty() ? "" : ",") + column;
     return result;
 }
-
-} // namespace
+}
 
 CsvReader::CsvReader(const std::filesystem::path& path, std::vector<std::string> expectedHeader)
     : input_(path)
@@ -76,14 +74,11 @@ bool CsvReader::readLine(std::string& line)
     return true;
 }
 
-// Скінченний автомат з двома станами: «всередині лапок» і «поза лапками».
-// Кома поза лапками закінчує поле; всередині лапок вона є звичайним символом,
-// а дві лапки поспіль ("") означають одну лапку в тексті.
 std::vector<std::string> CsvReader::splitLine(const std::string& line) const
 {
     std::vector<std::string> fields;
     std::string current;
-    bool inQuotes = false;
+    bool inQuotes = false; // кома в лапках — частина поля, "" — одна лапка
     bool wasQuoted = false;
 
     const auto finishField = [&] {

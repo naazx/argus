@@ -13,10 +13,8 @@
 #include <QVBoxLayout>
 
 namespace {
-
 constexpr int kSecondsPerHour = 3'600;
 
-// Поле для суми в гривнях. Ядро рахує в копійках, тому на межі множимо й ділимо на 100.
 QDoubleSpinBox* makeMoneyBox(QWidget* parent)
 {
     auto* box = new QDoubleSpinBox(parent);
@@ -24,7 +22,7 @@ QDoubleSpinBox* makeMoneyBox(QWidget* parent)
     box->setDecimals(2);
     box->setSingleStep(500.0);
     box->setSuffix(" ₴");
-    box->setGroupSeparatorShown(true); // 10 000,00 замість 10000,00
+    box->setGroupSeparatorShown(true);
     box->setMinimumWidth(150);
     return box;
 }
@@ -32,9 +30,9 @@ QDoubleSpinBox* makeMoneyBox(QWidget* parent)
 QSpinBox* makeIntBox(int min, int max, const QString& suffix, QWidget* parent)
 {
     auto* box = new QSpinBox(parent);
-    box->setRange(min, max); // поле не дасть ввести значення поза межами
+    box->setRange(min, max);
     box->setSuffix(suffix);
-    box->setMinimumWidth(150); // однакова ширина з полями сум — рамки виглядають рівно
+    box->setMinimumWidth(150);
     return box;
 }
 
@@ -42,8 +40,8 @@ QGroupBox* makeGroup(const QString& title, const QString& description, QFormLayo
 {
     auto* group = new QGroupBox(title, parent);
     group->setCheckable(true);
-    form = new QFormLayout(group); // підпис ліворуч, поле праворуч
-    form->setFieldGrowthPolicy(QFormLayout::FieldsStayAtSizeHint); // поля компактні, не на всю ширину
+    form = new QFormLayout(group);
+    form->setFieldGrowthPolicy(QFormLayout::FieldsStayAtSizeHint);
     form->setLabelAlignment(Qt::AlignLeft | Qt::AlignVCenter);
     form->setHorizontalSpacing(12);
     form->setVerticalSpacing(8);
@@ -63,8 +61,7 @@ double toHryvnias(argus::Cents cents)
 {
     return static_cast<double>(cents) / 100.0;
 }
-
-} // namespace
+}
 
 RulesPage::RulesPage(QWidget* parent)
     : QWidget(parent)
@@ -77,18 +74,16 @@ RulesPage::RulesPage(QWidget* parent)
     grid->addWidget(createCombinedGroup(), 1, 1);
 
     auto* apply = new QPushButton("Застосувати", this);
-    apply->setDefault(true); // Enter натискає саме її
+    apply->setDefault(true);
     apply->setProperty("variant", "primary");
     apply->setCursor(Qt::PointingHandCursor);
     auto* reset = new QPushButton("Стандартні значення", this);
 
-    // emit — «випустити сигнал»: усі, хто підписався через connect, отримають налаштування.
-    // Лямбда тут — слот без окремого методу.
     connect(apply, &QPushButton::clicked, this, [this] { emit settingsApplied(settings()); });
     connect(reset, &QPushButton::clicked, this, [this] { setSettings(argus::RuleSettings()); });
 
     auto* buttons = new QHBoxLayout();
-    buttons->addStretch(); // порожнє місце зліва штовхає кнопки праворуч
+    buttons->addStretch();
     buttons->addWidget(reset);
     buttons->addWidget(apply);
 
@@ -120,7 +115,6 @@ QGroupBox* RulesPage::createFrequencyGroup()
 {
     QFormLayout* form = nullptr;
     frequency_ = makeGroup("Частота", "Забагато операцій з одного рахунку за короткий час.", form, this);
-    // Без суфікса «операцій»: «3 операцій» неграмотно, а відмінок під число поле не узгоджує.
     maxCount_ = makeIntBox(1, 100, "", frequency_);
     frequencyWindow_ = makeIntBox(1, 86'400, " с", frequency_);
     form->addRow("Операцій не більше:", maxCount_);

@@ -13,7 +13,7 @@ void Labels::add(std::string transactionId, std::string scenario)
     if (scenario.empty())
         throw ValidationError("транзакція " + transactionId + ": не вказано сценарій");
 
-    const std::string id = transactionId; // для повідомлення: transactionId нижче переміщується
+    const std::string id = transactionId;
     if (!scenarioById_.emplace(std::move(transactionId), std::move(scenario)).second)
         throw ValidationError("транзакція " + id + " уже позначена");
 }

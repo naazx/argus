@@ -5,12 +5,6 @@
 #include "Icons.h"
 
 namespace {
-
-// Таблиця стилів Qt (QSS) — синтаксис як у CSS: «селектор { властивість: значення; }».
-// Замість кольорів — назви токенів у @…@, їх підставляє Theme::styleSheet. Так одна таблиця
-// стилів обслуговує обидві теми.
-//
-// Ритм відступів — кратний 4 px (4 / 8 / 12 / 16), радіуси — 8 px для елементів і 12 px для карток.
 const char* kStyleTemplate = R"(
 QWidget { color: @text@; font-size: 13px; }
 QMainWindow, #centralArea, QTabWidget > QWidget, QStackedWidget > QWidget { background: @background@; }
@@ -124,8 +118,7 @@ QMenu::item { padding: 6px 16px; border-radius: 6px; }
 QMenu::item:selected { background: @primarySoft@; }
 QChartView { background: transparent; border: none; }
 )";
-
-} // namespace
+}
 
 Theme::Theme(Kind kind, ThemeColors colors)
     : kind_(kind)
@@ -133,9 +126,6 @@ Theme::Theme(Kind kind, ThemeColors colors)
 {
 }
 
-// Палітри підібрано за рекомендаціями дизайн-системи «щільний дашборд для фінансової аналітики»:
-// стриманий синій для дій, бурштиновий акцент, червоний лише для підозрілого. Контраст основного
-// тексту з фоном — понад 4.5:1 в обох темах (вимога WCAG AA).
 Theme Theme::light()
 {
     ThemeColors c;
@@ -156,8 +146,6 @@ Theme Theme::light()
     return Theme(Kind::Light, c);
 }
 
-// Темна тема — не інвертована світла: тонові відтінки slate, а яскраві кольори трохи світліші,
-// щоб на темному фоні мали достатній контраст.
 Theme Theme::dark()
 {
     ThemeColors c;

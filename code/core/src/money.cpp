@@ -7,16 +7,13 @@
 namespace argus {
 
 namespace {
-
-// 15 цифр гривень гарантовано вміщаються в int64 разом із копійками.
 constexpr std::size_t kMaxIntegerDigits = 15;
 
 bool isDigit(char c)
 {
     return std::isdigit(static_cast<unsigned char>(c)) != 0;
 }
-
-} // namespace
+}
 
 Cents parseMoney(const std::string& text)
 {
@@ -49,7 +46,7 @@ Cents parseMoney(const std::string& text)
             kopecks = kopecks * 10 + (text[pos] - '0');
         }
         if (fractionDigits == 1)
-            kopecks *= 10; // "125.5" означає 50 копійок, а не 5
+            kopecks *= 10;
     }
 
     const Cents total = hryvnias * 100 + kopecks;

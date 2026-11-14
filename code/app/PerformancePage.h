@@ -13,8 +13,6 @@ class QFrame;
 class QLabel;
 class QPushButton;
 
-// Вкладка «Швидкодія»: порівнює два способи правила частоти — ковзне вікно і наївний перегляд
-// історії — на даних різного розміру і показує час на графіку.
 class PerformancePage final : public QWidget, public Themeable {
     Q_OBJECT
 
@@ -28,7 +26,7 @@ private:
     void showResults(const std::vector<argus::BenchmarkPoint>& points);
 
     Theme theme_ = Theme::light();
-    std::vector<argus::BenchmarkPoint> points_; // останній замір — щоб перемалювати в новій темі
+    std::vector<argus::BenchmarkPoint> points_;
 
     QPushButton* runButton_ = nullptr;
     QLabel* result_ = nullptr;

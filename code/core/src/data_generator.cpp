@@ -9,8 +9,6 @@
 namespace argus {
 
 namespace {
-
-// 2026-03-01 00:00:00 UTC — початок згенерованого періоду.
 constexpr Timestamp kPeriodStart = 1'772'323'200;
 constexpr Timestamp kDay = 86'400;
 constexpr Timestamp kHour = 3'600;
@@ -19,8 +17,7 @@ constexpr Cents hryvnias(Cents amount)
 {
     return amount * 100;
 }
-
-} // namespace
+}
 
 DataGenerator::DataGenerator(GeneratorSettings settings)
     : settings_(settings)
@@ -41,7 +38,6 @@ GeneratedData DataGenerator::generate() const
     GeneratorContext context(settings_.seed, kPeriodStart, kPeriodStart + settings_.days * kDay);
     createAccounts(context);
 
-    // У кожного клієнта своя типова покупка: від кави до великого кошика продуктів.
     std::vector<Cents> typicalPurchase;
     for (std::size_t i = 0; i < context.accountsOf(AccountKind::Personal).size(); ++i)
         typicalPurchase.push_back(context.randomCents(hryvnias(50), hryvnias(400)));
@@ -56,8 +52,6 @@ GeneratedData DataGenerator::generate() const
             generateBusinessDay(context, business, dayStart);
     }
 
-    // Шахрайство вбудовується поверх звичайного життя. Поліморфний виклик: inject того
-    // сценарію, яким об'єкт є насправді.
     for (const ScenarioEntry& entry : scenarios_) {
         for (int i = 0; i < entry.occurrences; ++i)
             entry.scenario->inject(context);
@@ -81,12 +75,10 @@ void DataGenerator::generatePersonDay(GeneratorContext& context, const AccountId
     const Timestamp morning = dayStart + 8 * kHour;
     const Timestamp evening = dayStart + 22 * kHour;
 
-    // Зарплата першого дня — щоб на рахунку «були гроші». Правила поповнення не перевіряють.
     if (dayStart == context.start())
         context.addTransaction({dayStart + 9 * kHour, "", person, context.randomCents(hryvnias(15'000), hryvnias(40'000)),
             TransactionType::Deposit, ""});
 
-    // 0–3 покупки на день, кожна в межах 50–160 % від типової.
     const int purchases = context.randomInt(0, 3);
     for (int i = 0; i < purchases; ++i) {
         const auto amount = static_cast<Cents>(std::llround(static_cast<double>(typicalPurchase) * context.randomReal(0.5, 1.6)));
@@ -94,7 +86,6 @@ void DataGenerator::generatePersonDay(GeneratorContext& context, const AccountId
             amount, TransactionType::Payment, ""});
     }
 
-    // Зрідка — переказ знайомому і зняття готівки.
     if (context.chance(10))
         context.addTransaction({context.randomTime(morning, evening), person, context.pick(AccountKind::Personal, person),
             context.randomCents(hryvnias(100), hryvnias(1'500)), TransactionType::Transfer, ""});
@@ -105,7 +96,6 @@ void DataGenerator::generatePersonDay(GeneratorContext& context, const AccountId
 
 void DataGenerator::generateBusinessDay(GeneratorContext& context, const AccountId& business, Timestamp dayStart) const
 {
-    // Компанія закуповується у продавців 1–3 рази на день на великі суми.
     const int purchases = context.randomInt(1, 3);
     for (int i = 0; i < purchases; ++i)
         context.addTransaction({context.randomTime(dayStart + 9 * kHour, dayStart + 18 * kHour), business,

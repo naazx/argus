@@ -1,7 +1,6 @@
 include(FetchContent)
 
-# doctest — бібліотека тестів з одного заголовка. Його власний CMakeLists не потрібен,
-# тому SOURCE_SUBDIR вказує на неіснуючу папку: CMake лише завантажить файли.
+# doctest — один заголовок, тому лише завантажуємо файли
 FetchContent_Declare(doctest
     URL https://github.com/doctest/doctest/archive/refs/tags/v2.4.12.tar.gz
     DOWNLOAD_EXTRACT_TIMESTAMP TRUE

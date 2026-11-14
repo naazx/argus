@@ -6,8 +6,6 @@
 namespace argus {
 
 namespace {
-
-// Частка без ділення на нуль: якщо знаменник 0, рахувати нічого — повертаємо 0.
 double ratio(std::size_t part, std::size_t whole)
 {
     return whole == 0 ? 0.0 : static_cast<double>(part) / static_cast<double>(whole);
@@ -26,8 +24,7 @@ RuleQuality measure(const std::string& ruleName, const std::unordered_set<std::s
     quality.falseNegatives = labels.count() - quality.truePositives;
     return quality;
 }
-
-} // namespace
+}
 
 double RuleQuality::precision() const
 {
@@ -48,7 +45,6 @@ double RuleQuality::f1() const
 
 std::vector<RuleQuality> Evaluator::evaluate(const Report& report, const Labels& labels) const
 {
-    // Для кожного правила — множина транзакцій, на яких воно спрацювало.
     std::map<std::string, std::unordered_set<std::string>> flaggedByRule;
     std::unordered_set<std::string> flaggedByAny;
     for (const Finding& finding : report.findings()) {
@@ -65,7 +61,7 @@ std::vector<RuleQuality> Evaluator::evaluate(const Report& report, const Labels&
 
 std::vector<ScenarioCoverage> Evaluator::coverage(const Report& report, const Labels& labels) const
 {
-    std::map<std::string, ScenarioCoverage> byScenario; // map — щоб сценарії йшли за алфавітом
+    std::map<std::string, ScenarioCoverage> byScenario;
     for (const auto& [id, scenario] : labels.all()) {
         ScenarioCoverage& entry = byScenario[scenario];
         entry.scenario = scenario;

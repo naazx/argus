@@ -11,10 +11,8 @@ using namespace argus;
 using Fields = std::vector<std::string>;
 
 namespace {
-
 const Fields kHeader = {"id", "owner", "kind"};
 
-// Читає всі рядки; рядки з помилками пропускає.
 std::vector<CsvRow> readAll(CsvReader& reader)
 {
     std::vector<CsvRow> rows;
@@ -23,8 +21,7 @@ std::vector<CsvRow> readAll(CsvReader& reader)
         rows.push_back(row);
     return rows;
 }
-
-} // namespace
+}
 
 TEST_CASE("CsvReader: звичайний файл")
 {
@@ -52,7 +49,7 @@ TEST_CASE("CsvReader: лапки, пробіли, порожні рядки")
     REQUIRE(rows.size() == 4);
     CHECK(rows[0].fields[1] == "Коваль, Петро");
     CHECK(rows[1].fields[1] == "ТОВ \"Сонях\"");
-    CHECK(rows[1].line == 4); // порожній рядок пропущено, але нумерація збережена
+    CHECK(rows[1].line == 4);
     CHECK(rows[2].fields == Fields{"ACC3", "Ірина", "personal"});
     CHECK(rows[3].fields[1].empty());
 }
@@ -77,9 +74,9 @@ TEST_CASE("CsvReader: помилки рядків не зупиняють чит
     CsvReader reader(file.path(), kHeader);
     CsvRow row;
 
-    CHECK_THROWS_AS(reader.next(row), ParseError); // мало полів
-    CHECK_THROWS_AS(reader.next(row), ParseError); // незакрита лапка
-    CHECK_THROWS_AS(reader.next(row), ParseError); // текст після лапки
+    CHECK_THROWS_AS(reader.next(row), ParseError);
+    CHECK_THROWS_AS(reader.next(row), ParseError);
+    CHECK_THROWS_AS(reader.next(row), ParseError);
     REQUIRE(reader.next(row));
     CHECK(row.fields[0] == "ACC4");
     CHECK(row.line == 5);

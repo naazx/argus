@@ -15,9 +15,9 @@ TEST_CASE("parseTimestamp: відомі значення")
 TEST_CASE("parseTimestamp: високосні роки")
 {
     CHECK_NOTHROW(parseTimestamp("2024-02-29 12:00:00"));
-    CHECK_NOTHROW(parseTimestamp("2000-02-29 12:00:00")); // кратний 400 — високосний
+    CHECK_NOTHROW(parseTimestamp("2000-02-29 12:00:00"));
     CHECK_THROWS_AS(parseTimestamp("2023-02-29 12:00:00"), ValidationError);
-    CHECK_THROWS_AS(parseTimestamp("1900-02-29 12:00:00"), ValidationError); // кратний 100 — ні
+    CHECK_THROWS_AS(parseTimestamp("1900-02-29 12:00:00"), ValidationError);
     CHECK(parseTimestamp("2024-03-01 00:00:00") - parseTimestamp("2024-02-28 00:00:00") == 2 * 86'400);
 }
 

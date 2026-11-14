@@ -14,8 +14,8 @@ std::optional<Finding> NaiveFrequencyRule::inspect(const Transaction& transactio
     if (transaction.from().empty())
         return std::nullopt;
 
-    // Навмисно без жодних оптимізацій: проходимо всю історію рахунку від початку.
-    std::size_t count = 1; // сама поточна операція
+    std::size_t count = 1;
+    // щоразу вся історія рахунку: O(k) на транзакцію, O(n²) загалом
     for (const Transaction* previous : history.outgoing(transaction.from())) {
         if (transaction.timestamp() - previous->timestamp() < limits_.window)
             ++count;

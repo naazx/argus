@@ -19,10 +19,8 @@
 #include "argus/money.h"
 
 namespace {
-
-constexpr int kMaxFeedItems = 200; // старі тривоги видаляються, щоб стрічка не росла без кінця
-
-} // namespace
+constexpr int kMaxFeedItems = 200;
+}
 
 LivePage::LivePage(QWidget* parent)
     : QWidget(parent)
@@ -36,13 +34,12 @@ LivePage::LivePage(QWidget* parent)
     startButton_ = new QPushButton("Старт", this);
     startButton_->setProperty("variant", "primary");
     startButton_->setCursor(Qt::PointingHandCursor);
-    startButton_->setMinimumWidth(110); // «Старт» і «Пауза» різної довжини — кнопка не стрибає
+    startButton_->setMinimumWidth(110);
     restartButton_ = new QPushButton("Спочатку", this);
     restartButton_->setCursor(Qt::PointingHandCursor);
     connect(startButton_, &QPushButton::clicked, this, &LivePage::toggleRunning);
     connect(restartButton_, &QPushButton::clicked, this, &LivePage::restart);
 
-    // QSlider — повзунок; тут — скільки транзакцій за секунду.
     speed_ = new QSlider(Qt::Horizontal, this);
     speed_->setRange(1, 200);
     speed_->setValue(20);
@@ -51,15 +48,13 @@ LivePage::LivePage(QWidget* parent)
     connect(speed_, &QSlider::valueChanged, this, &LivePage::updateSpeed);
 
     progress_ = new QProgressBar(this);
-    progress_->setTextVisible(false); // число показує рядок під смугою
+    progress_->setTextVisible(false);
 
     counters_ = new QLabel(this);
     QFont numbers = counters_->font();
-    numbers.setFeature(QFont::Tag("tnum"), 1); // цифри однакової ширини: лічильник не «тремтить»
+    numbers.setFeature(QFont::Tag("tnum"), 1);
     counters_->setFont(numbers);
 
-    // QScrollArea — область з прокруткою навколо одного віджета (feedContent). У ньому стовпчик:
-    // підказка «тривог немає», картки тривог і «пружина» (stretch), що тримає картки вгорі.
     auto* feedContent = new QWidget();
     feedContent->setObjectName("feedContent");
     feedLayout_ = new QVBoxLayout(feedContent);
@@ -74,12 +69,10 @@ LivePage::LivePage(QWidget* parent)
 
     feed_ = new QScrollArea(this);
     feed_->setObjectName("feed");
-    feed_->setWidget(feedContent); // область стає власником вмісту
-    feed_->setWidgetResizable(true); // вміст розтягується на ширину області
+    feed_->setWidget(feedContent);
+    feed_->setWidgetResizable(true);
     feed_->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
 
-    // QTimer випускає сигнал timeout через рівні проміжки часу. Таймер не блокує вікно: між
-    // сигналами цикл подій спокійно обробляє кліки й перемальовування.
     timer_ = new QTimer(this);
     connect(timer_, &QTimer::timeout, this, &LivePage::step);
 
@@ -118,7 +111,7 @@ void LivePage::setSource(const argus::TransactionSet* data, const argus::RuleSet
     stop();
     data_ = data;
     settings_ = settings;
-    analyzer_.reset(); // новий аналізатор буде створено при старті з новими правилами
+    analyzer_.reset();
     next_ = 0;
     alerts_ = 0;
     clearAlerts();
@@ -138,9 +131,7 @@ void LivePage::toggleRunning()
     if (!analyzer_) {
         try {
             analyzer_ = std::make_unique<argus::Analyzer>(argus::RuleFactory().create(settings_));
-            // Підписуємось: тепер Analyzer викликатиме наш onTransactionAnalyzed. Відписуватись
-            // не треба: аналізатор належить сторінці і знищується раніше за неї саму.
-            analyzer_->subscribe(this);
+            analyzer_->subscribe(this); // аналізатор належить сторінці, відписка не потрібна
             analyzer_->start(*data_);
         } catch (const argus::ArgusError& error) {
             analyzer_.reset();
@@ -162,11 +153,10 @@ void LivePage::step()
 {
     if (data_ == nullptr || next_ >= data_->transactionCount()) {
         stop();
-        startButton_->setEnabled(false); // усе проаналізовано; «Спочатку» почне заново
+        startButton_->setEnabled(false);
         return;
     }
     try {
-        // feed сам повідомить спостерігачів, тобто нас, — onTransactionAnalyzed оновить вікно.
         analyzer_->feed(data_->transactions()[next_]);
         ++next_;
     } catch (const argus::ArgusError& error) {
@@ -177,8 +167,6 @@ void LivePage::step()
 
 void LivePage::onTransactionAnalyzed(const argus::Transaction& transaction, const std::vector<argus::Finding>& findings)
 {
-    // Звіт аналізатор оновлює ДО того, як повідомити спостерігачів, тож тут він уже враховує
-    // цю транзакцію.
     progress_->setValue(static_cast<int>(analyzer_->liveReport().analyzedCount()));
     if (!findings.empty()) {
         ++alerts_;
@@ -190,12 +178,10 @@ void LivePage::onTransactionAnalyzed(const argus::Transaction& transaction, cons
 void LivePage::addAlert(const argus::Transaction& transaction, const std::vector<argus::Finding>& findings)
 {
     emptyState_->hide();
-    // Позиція 1 — одразу після підказки: нові тривоги зверху.
     feedLayout_->insertWidget(1, new AlertCard(transaction, findings));
     ++alertCards_;
     if (alertCards_ > kMaxFeedItems) {
-        // Найстаріша картка — остання перед «пружиною». delete прибирає її і з розкладки.
-        delete feedLayout_->itemAt(feedLayout_->count() - 2)->widget();
+        delete feedLayout_->itemAt(feedLayout_->count() - 2)->widget(); // найстаріша картка
         --alertCards_;
     }
 }
@@ -212,7 +198,7 @@ void LivePage::clearAlerts()
 void LivePage::updateSpeed()
 {
     const int perSecond = speed_->value();
-    timer_->setInterval(1'000 / perSecond); // мілісекунд між транзакціями
+    timer_->setInterval(1'000 / perSecond);
     speedLabel_->setText(QString("%1 за секунду").arg(perSecond));
 }
 
@@ -247,5 +233,4 @@ void LivePage::applyTheme(const Theme& theme)
     theme_ = theme;
     updateStartButton();
     restartButton_->setIcon(theme.icon("restart"));
-    // Картки тривог перефарбовувати не треба: їхній вигляд повністю задає таблиця стилів.
 }

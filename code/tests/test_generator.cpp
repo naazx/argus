@@ -9,7 +9,6 @@
 using namespace argus;
 
 namespace {
-
 GeneratorSettings smallSettings(unsigned seed = 7)
 {
     GeneratorSettings settings;
@@ -21,7 +20,6 @@ GeneratorSettings smallSettings(unsigned seed = 7)
     return settings;
 }
 
-// Найпростіший сценарій для тестів: один переказ на новий рахунок.
 class OneTransferScenario final : public FraudScenario {
 public:
     OneTransferScenario()
@@ -36,8 +34,7 @@ public:
             TransactionType::Transfer);
     }
 };
-
-} // namespace
+}
 
 TEST_CASE("GeneratorContext: рахунки і вибір")
 {
@@ -49,7 +46,7 @@ TEST_CASE("GeneratorContext: рахунки і вибір")
     CHECK(p1 == "P001");
     CHECK(p2 == "P002");
     CHECK(x1 == "X001");
-    CHECK(context.accountsOf(AccountKind::Personal).size() == 2); // рахунок сценарію не вибирається
+    CHECK(context.accountsOf(AccountKind::Personal).size() == 2);
 
     for (int i = 0; i < 20; ++i)
         CHECK(context.pick(AccountKind::Personal, p1) == p2);
@@ -96,9 +93,8 @@ TEST_CASE("DataGenerator: звичайні дані без шахрайства"
     const GeneratedData result = DataGenerator(smallSettings()).generate();
 
     CHECK(result.data.accounts().size() == 5 + 1 + 3);
-    CHECK(result.data.transactionCount() > 15); // щонайменше зарплати й покупки бізнесу
+    CHECK(result.data.transactionCount() > 15);
     CHECK(result.labels.empty());
-    // Продавці лише отримують гроші.
     CHECK(result.data.outgoing("S001").empty());
 }
 

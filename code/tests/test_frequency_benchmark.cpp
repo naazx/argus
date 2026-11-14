@@ -29,7 +29,7 @@ TEST_CASE("FrequencyBenchmark: дані відтворювані")
     const TransactionSet b = benchmark.makeData(300);
 
     REQUIRE(a.transactionCount() == 300);
-    CHECK(a.accounts().size() == 4); // 3 клієнти і магазин
+    CHECK(a.accounts().size() == 4);
     for (std::size_t i = 0; i < 300; ++i) {
         CHECK(a.transactions()[i].timestamp() == b.transactions()[i].timestamp());
         CHECK(a.transactions()[i].from() == b.transactions()[i].from());

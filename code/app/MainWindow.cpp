@@ -41,10 +41,8 @@
 #include "argus/version.h"
 
 namespace {
-
-const char* kThemeKey = "appearance/theme"; // ключ у QSettings
-
-} // namespace
+const char* kThemeKey = "appearance/theme";
+}
 
 MainWindow::MainWindow(QWidget* parent)
     : QMainWindow(parent)
@@ -57,12 +55,9 @@ MainWindow::MainWindow(QWidget* parent)
     setCentralWidget(createCentralArea());
     updateSummary();
 
-    // QSettings — сховище налаштувань програми (на macOS — файл у ~/Library/Preferences).
-    // Тема, вибрана минулого разу, відновлюється при запуску.
     const QString saved = QSettings().value(kThemeKey, "system").toString();
     setThemeChoice(saved == "light" ? ThemeChoice::Light : saved == "dark" ? ThemeChoice::Dark : ThemeChoice::System);
 
-    // «Як у системі»: коли користувач перемкне тему macOS, сигнал colorSchemeChanged прийде сюди.
     connect(QGuiApplication::styleHints(), &QStyleHints::colorSchemeChanged, this, [this] {
         if (themeChoice_ == ThemeChoice::System)
             applyCurrentTheme();
@@ -71,26 +66,23 @@ MainWindow::MainWindow(QWidget* parent)
 
 void MainWindow::createActions()
 {
-    // QAction — одна команда, яку можна покласти і в меню, і на панель інструментів:
-    // назва, клавіша і реакція задаються один раз.
     auto* openFolder = openFolderAction_ = new QAction("Відкрити папку…", this);
-    openFolder->setShortcut(QKeySequence::Open); // ⌘O на Mac, Ctrl+O на Windows
-    // Сигнал triggered (дію вибрали) → слот chooseFolder цього вікна.
+    openFolder->setShortcut(QKeySequence::Open);
     connect(openFolder, &QAction::triggered, this, &MainWindow::chooseFolder);
 
     auto* openSampleAction = openSampleAction_ = new QAction("Приклад", this);
     connect(openSampleAction, &QAction::triggered, this, &MainWindow::openSample);
 
     auto* generate = generateAction_ = new QAction("Згенерувати…", this);
-    generate->setShortcut(QKeySequence::New); // ⌘N
+    generate->setShortcut(QKeySequence::New);
     connect(generate, &QAction::triggered, this, &MainWindow::generateData);
 
     auto* save = new QAction("Зберегти дані…", this);
-    save->setShortcut(QKeySequence::Save); // ⌘S
+    save->setShortcut(QKeySequence::Save);
     connect(save, &QAction::triggered, this, &MainWindow::saveData);
 
     auto* saveReport = saveReportAction_ = new QAction("Звіт…", this);
-    saveReport->setShortcut(QKeySequence("Ctrl+E")); // у Qt «Ctrl» на Mac означає ⌘, тож це ⌘E
+    saveReport->setShortcut(QKeySequence("Ctrl+E"));
     connect(saveReport, &QAction::triggered, this, &MainWindow::saveReport);
 
     auto* openRules = new QAction("Відкрити налаштування правил…", this);
@@ -98,7 +90,6 @@ void MainWindow::createActions()
     auto* saveRules = new QAction("Зберегти налаштування правил…", this);
     connect(saveRules, &QAction::triggered, this, &MainWindow::saveRuleSettings);
 
-    // На macOS Qt сам переносить це меню у верхній рядок екрана, як у всіх Mac-програм.
     QMenu* fileMenu = menuBar()->addMenu("Файл");
     fileMenu->addAction(openFolder);
     fileMenu->addAction(openSampleAction);
@@ -110,8 +101,6 @@ void MainWindow::createActions()
     fileMenu->addAction(openRules);
     fileMenu->addAction(saveRules);
 
-    // Тема: три дії в групі QActionGroup — вибрана може бути лише одна (як радіокнопки).
-    // Ті самі дії стоять і в меню «Вигляд», і на перемикачі в шапці.
     auto* themeGroup = new QActionGroup(this);
     lightAction_ = new QAction("Світла", themeGroup);
     darkAction_ = new QAction("Темна", themeGroup);
@@ -126,7 +115,6 @@ void MainWindow::createActions()
     QMenu* viewMenu = menuBar()->addMenu("Вигляд");
     viewMenu->addActions(themeGroup->actions());
 
-    // Текст поруч з іконкою: іконка допомагає знайти кнопку, текст — зрозуміти, що вона робить.
     QToolBar* toolBar = addToolBar("Файл");
     toolBar->setMovable(false);
     toolBar->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
@@ -157,9 +145,6 @@ QWidget* MainWindow::createHeader()
     titles->addWidget(title);
     titles->addWidget(subtitle_);
 
-    // Перемикач теми — «сегментований контрол»: три кнопки в одній рамці. QToolButton з
-    // setDefaultAction сам бере текст, іконку і стан «вибрано» з дії, тож меню й кнопки
-    // завжди показують одне й те саме.
     auto* themeSwitch = new QFrame(header);
     themeSwitch->setObjectName("themeSwitch");
     auto* switchLayout = new QHBoxLayout(themeSwitch);
@@ -186,8 +171,6 @@ QWidget* MainWindow::createHeader()
 
 QWidget* MainWindow::createCentralArea()
 {
-    // Розкладка (layout) сама розставляє віджети і змінює їхній розмір разом з вікном,
-    // тому координат у пікселях ніде немає.
     auto* area = new QWidget(this);
     area->setObjectName("centralArea");
     auto* layout = new QVBoxLayout(area);
@@ -195,7 +178,6 @@ QWidget* MainWindow::createCentralArea()
     layout->setSpacing(16);
     layout->addWidget(createHeader());
 
-    // Чотири картки-показники в ряд — головне видно одразу, без читання таблиць.
     totalCard_ = new KpiCard("Транзакції", area);
     suspiciousCard_ = new KpiCard("Підозрілі", area);
     hitsCard_ = new KpiCard("Спрацювання правил", area);
@@ -206,7 +188,6 @@ QWidget* MainWindow::createCentralArea()
         cards->addWidget(card, 1);
     layout->addLayout(cards);
 
-    // QTabWidget — вкладки; кожна вкладка — окремий віджет зі своєю відповідальністю.
     tabs_ = new QTabWidget(area);
     tabs_->setIconSize(QSize(16, 16));
     transactionsPage_ = new TransactionsPage(tabs_);
@@ -217,7 +198,6 @@ QWidget* MainWindow::createCentralArea()
     tabs_->addTab(rulesPage_, "Правила");
     qualityPage_ = new QualityPage(tabs_);
     tabs_->addTab(qualityPage_, "Якість правил");
-    // Власний сигнал сторінки правил → метод вікна, який заново аналізує дані.
     connect(rulesPage_, &RulesPage::settingsApplied, this, &MainWindow::applySettings);
     performancePage_ = new PerformancePage(tabs_);
     tabs_->addTab(performancePage_, "Швидкодія");
@@ -229,7 +209,6 @@ QWidget* MainWindow::createCentralArea()
 
 void MainWindow::chooseFolder()
 {
-    // Системне вікно вибору папки; порожній рядок — користувач натиснув «Скасувати».
     const QString directory = QFileDialog::getExistingDirectory(this, "Папка з accounts.csv і transactions.csv");
     if (!directory.isEmpty())
         loadFolder(directory);
@@ -237,13 +216,11 @@ void MainWindow::chooseFolder()
 
 void MainWindow::openSample()
 {
-    // ARGUS_SAMPLE_DIR — шлях до code/data, переданий з CMake під час збірки.
     loadFolder(ARGUS_SAMPLE_DIR);
 }
 
 void MainWindow::generateData()
 {
-    // Маленький діалог з полем для числа. ok == false, якщо користувач натиснув «Скасувати».
     bool ok = false;
     const int seed = QInputDialog::getInt(this, "Згенерувати дані",
         "Зерно генератора (те саме зерно — ті самі дані):", 42, 0, INT_MAX, 1, &ok);
@@ -283,19 +260,15 @@ void MainWindow::saveReport()
         QMessageBox::information(this, "Немає звіту", "Спершу відкрийте або згенеруйте дані.");
         return;
     }
-    // Системне вікно «Зберегти як»; фільтр задає, які розширення пропонувати.
     QString selectedFilter;
     QString file = QFileDialog::getSaveFileName(
         this, "Зберегти звіт", "report.csv", "Таблиця CSV (*.csv);;JSON (*.json)", &selectedFilter);
     if (file.isEmpty())
         return;
-    // Якщо розширення не вказали, беремо його з вибраного фільтра.
     if (!file.endsWith(".csv", Qt::CaseInsensitive) && !file.endsWith(".json", Qt::CaseInsensitive))
         file += selectedFilter.contains("json") ? ".json" : ".csv";
 
     try {
-        // Фабричний метод вибирає нащадка ReportWriter за розширенням; далі — звичайний
-        // поліморфний виклик write, і вікну байдуже, який це формат.
         const std::filesystem::path path = file.toStdString();
         argus::ReportWriter::forFile(path)->write(path, *report_, *data_);
         statusBar()->showMessage("Звіт збережено: " + file, 5'000);
@@ -311,10 +284,9 @@ void MainWindow::openRuleSettings()
         return;
     try {
         const argus::RuleSettings settings = argus::RuleSettingsFile().load(file.toStdString());
-        rulesPage_->setSettings(settings); // показати у формі
-        applySettings(settings);           // і застосувати
+        rulesPage_->setSettings(settings);
+        applySettings(settings);
     } catch (const argus::ArgusError& error) {
-        // FileError, ParseError (не JSON — з рядком і стовпчиком) або ValidationError (не те значення).
         QMessageBox::critical(this, "Не вдалося відкрити налаштування", fromStd(error.what()));
     }
 }
@@ -327,7 +299,6 @@ void MainWindow::saveRuleSettings()
     if (!file.endsWith(".json", Qt::CaseInsensitive))
         file += ".json";
     try {
-        // Зберігаємо те, що зараз у формі, навіть якщо ще не натиснули «Застосувати».
         argus::RuleSettingsFile().save(file.toStdString(), rulesPage_->settings());
         statusBar()->showMessage("Налаштування збережено: " + file, 5'000);
     } catch (const argus::ArgusError& error) {
@@ -338,12 +309,10 @@ void MainWindow::saveRuleSettings()
 void MainWindow::loadFolder(const QString& directory)
 {
     try {
-        // toStdString дає UTF-8, і саме його std::filesystem чекає на macOS.
         const std::filesystem::path folder = directory.toStdString();
         const argus::DatasetLoader loader;
         argus::LoadResult loaded = loader.load(folder / "accounts.csv", folder / "transactions.csv");
 
-        // labels.csv необов'язковий: є — оцінимо якість правил, немає — просто покажемо дані.
         std::unique_ptr<argus::Labels> labels;
         if (std::filesystem::exists(folder / "labels.csv"))
             labels = std::make_unique<argus::Labels>(loader.loadLabels(folder / "labels.csv", loaded.problems));
@@ -353,10 +322,9 @@ void MainWindow::loadFolder(const QString& directory)
         if (!loaded.problems.empty())
             showLoadProblems(loaded.problems);
     } catch (const argus::ArgusError& error) {
-        // Файлу немає або не той заголовок: дані не відкриті, попередні лишаються на екрані.
+        // попередні дані лишаються на екрані
         QMessageBox::critical(this, "Не вдалося відкрити дані", fromStd(error.what()));
     } catch (const std::exception& error) {
-        // Непередбачена помилка (наприклад, забракло пам'яті) — теж не падаємо.
         QMessageBox::critical(this, "Неочікувана помилка", fromStd(error.what()));
     }
 }
@@ -366,8 +334,7 @@ void MainWindow::showDataset(
 {
     auto report = std::make_unique<argus::Report>(argus::RuleFactory().create(settings_).run(*data));
 
-    // Спершу вкладки переходять на нові дані, і лише потім старі видаляються:
-    // жодна вкладка ні на мить не дивиться на знищений об'єкт.
+    // спершу вкладки на нові дані, потім видаляємо старі
     showResults(data.get(), report.get(), labels.get());
     data_ = std::move(data);
     report_ = std::move(report);
@@ -381,7 +348,6 @@ void MainWindow::showDataset(
 void MainWindow::applySettings(const argus::RuleSettings& settings)
 {
     try {
-        // Фабрика перевіряє параметри (кидає ValidationError) ще до того, як ми щось змінили.
         argus::Analyzer analyzer = argus::RuleFactory().create(settings);
         settings_ = settings;
         if (data_) {
@@ -390,7 +356,7 @@ void MainWindow::applySettings(const argus::RuleSettings& settings)
             report_ = std::move(report);
             updateSummary();
         }
-        statusBar()->showMessage("Правила застосовано", 3'000); // рядок стану внизу вікна, зникне за 3 с
+        statusBar()->showMessage("Правила застосовано", 3'000);
     } catch (const argus::ArgusError& error) {
         QMessageBox::critical(this, "Некоректні налаштування", fromStd(error.what()));
     }
@@ -414,11 +380,10 @@ void MainWindow::showLoadProblems(const std::vector<argus::ParseError>& problems
     for (const auto& problem : problems)
         lines << fromStd(problem.what());
 
-    // Діалог з кнопкою «Show Details…», під якою повний список з номерами рядків.
     QMessageBox box(QMessageBox::Warning, "Частину даних пропущено",
         QString("Записів з помилками: %1. Решту даних завантажено.").arg(problems.size()), QMessageBox::Ok, this);
     box.setDetailedText(lines.join("\n"));
-    box.exec(); // показати і чекати, доки користувач закриє (модальний діалог)
+    box.exec();
 }
 
 void MainWindow::updateSummary()
@@ -441,7 +406,6 @@ void MainWindow::updateSummary()
     suspiciousCard_->setValue(QLocale().toString(static_cast<qulonglong>(suspicious)),
         QString("%1 % від усіх транзакцій").arg(share, 0, 'f', 1), KpiCard::Tone::Danger);
 
-    // Яке правило спрацювало найчастіше — статистика спрацювань (додаткове завдання варіанту).
     std::size_t hits = 0;
     std::size_t topCount = 0;
     QString topRule = "—";
@@ -483,7 +447,6 @@ Theme MainWindow::resolveTheme() const
     case ThemeChoice::Dark: return Theme::dark();
     case ThemeChoice::System: break;
     }
-    // Qt 6.5+ знає тему системи: Qt::ColorScheme::Dark, Light або Unknown.
     return QGuiApplication::styleHints()->colorScheme() == Qt::ColorScheme::Dark ? Theme::dark() : Theme::light();
 }
 
@@ -491,11 +454,9 @@ void MainWindow::applyCurrentTheme()
 {
     const Theme theme = resolveTheme();
 
-    // Палітра і таблиця стилів — на весь застосунок: їх успадкують усі віджети й діалоги.
     qApp->setPalette(theme.palette());
     qApp->setStyleSheet(theme.styleSheet());
 
-    // Іконки малюються в кольорі тексту теми, тож при зміні теми їх треба намалювати заново.
     openFolderAction_->setIcon(theme.icon("folder"));
     openSampleAction_->setIcon(theme.icon("file"));
     generateAction_->setIcon(theme.icon("sparkles"));

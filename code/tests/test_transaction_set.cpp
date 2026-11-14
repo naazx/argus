@@ -9,7 +9,6 @@
 using namespace argus;
 
 namespace {
-
 TransactionSet makeSetWithAccounts()
 {
     TransactionSet set;
@@ -23,8 +22,7 @@ Transaction payment(const std::string& id, Timestamp time, const AccountId& from
 {
     return Transaction(id, time, from, "SHOP", 100, TransactionType::Payment);
 }
-
-} // namespace
+}
 
 TEST_CASE("TransactionSet: індекси вихідних і вхідних операцій")
 {
@@ -37,7 +35,7 @@ TEST_CASE("TransactionSet: індекси вихідних і вхідних о�
 
     const auto& out = set.outgoing("ACC1");
     REQUIRE(out.size() == 2);
-    CHECK(out[0]->id() == "T1"); // у порядку часу
+    CHECK(out[0]->id() == "T1");
     CHECK(out[1]->id() == "T3");
 
     const auto& in = set.incoming("ACC1");
@@ -69,7 +67,6 @@ TEST_CASE("TransactionSet: відхиляє некоректні операці�
         CHECK_THROWS_AS(set.addAccount(Account("ACC1", "Двійник", AccountKind::Personal)), ValidationError);
     }
 
-    // Невдала спроба не повинна залишати слідів у наборі.
     CHECK(set.transactionCount() == 1);
     CHECK(set.outgoing("ACC1").size() == 1);
 }
@@ -87,7 +84,6 @@ TEST_CASE("TransactionSet: вказівники в індексах не псу�
     set.add(payment("T0", 0));
     const Transaction* first = set.outgoing("ACC1").front();
 
-    // Достатньо, щоб std::vector кілька разів перевиділив пам'ять; deque цього не робить.
     for (int i = 1; i < 10'000; ++i)
         set.add(payment("T" + std::to_string(i), i));
 
@@ -111,5 +107,5 @@ TEST_CASE("TransactionSet: пошук за id і перевірка без до�
     CHECK_NOTHROW(set.checkCanAdd(payment("T2", 100)));
     CHECK_THROWS_AS(set.checkCanAdd(payment("T1", 200)), ValidationError);
     CHECK_THROWS_AS(set.checkCanAdd(payment("T2", 50)), ValidationError);
-    CHECK(set.transactionCount() == 1); // перевірка нічого не додала
+    CHECK(set.transactionCount() == 1);
 }

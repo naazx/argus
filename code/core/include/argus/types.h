@@ -7,10 +7,8 @@ namespace argus {
 
 using AccountId = std::string;
 
-// Unix-час у секундах (UTC).
-using Timestamp = std::int64_t;
+using Timestamp = std::int64_t; // секунди від 1970 р.
 
-// Гроші в копійках: цілі числа не мають похибок округлення, на відміну від double.
-using Cents = std::int64_t;
+using Cents = std::int64_t; // сума в копійках, без похибок double
 
 } // namespace argus

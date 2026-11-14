@@ -6,7 +6,6 @@
 
 #include "argus/analyzer.h"
 
-// Спільна підготовка для тестів правил: набір з трьома рахунками і швидке додавання операцій.
 class RuleTestData {
 public:
     RuleTestData()
@@ -16,7 +15,6 @@ public:
         set_.addAccount(argus::Account("SHOP", "Кав'ярня", argus::AccountKind::Merchant));
     }
 
-    // Оплата з рахунку from у SHOP. Суми в гривнях, для зручності читання тестів.
     RuleTestData& pay(argus::Timestamp time, argus::Cents hryvnias, const argus::AccountId& from = "ACC1")
     {
         set_.add(argus::Transaction("T" + std::to_string(next_++), time, from, "SHOP", hryvnias * 100,
@@ -33,7 +31,6 @@ public:
 
     const argus::TransactionSet& set() const { return set_; }
 
-    // Прогнати одне правило через Analyzer, як це робить застосунок.
     argus::Report run(std::unique_ptr<argus::Rule> rule) const
     {
         argus::Analyzer analyzer;

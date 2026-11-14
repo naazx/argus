@@ -4,8 +4,6 @@
 #include <fstream>
 #include <string>
 
-// Тимчасовий файл із заданим вмістом; видаляється, коли об'єкт виходить з області видимості.
-// Кожен файл лежить в окремій папці, тому зберігає саме ту назву, яку йому дали.
 class TempFile {
 public:
     explicit TempFile(const std::string& content, const std::string& name = "data.csv")

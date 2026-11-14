@@ -8,7 +8,6 @@
 namespace argus {
 
 namespace {
-
 constexpr Timestamp kSecondsPerDay = 86'400;
 
 struct CivilDate {
@@ -28,9 +27,6 @@ unsigned daysInMonth(std::int64_t year, unsigned month)
     return month == 2 && isLeapYear(year) ? 29 : kDays[month - 1];
 }
 
-// Кількість днів від 1970-01-01 до заданої дати (алгоритм Говарда Хіннанта).
-// Рік вважається таким, що починається з березня: тоді 29 лютого — останній день року,
-// і довжини місяців повторюються з періодом 5 місяців, що дає формулу (153·m + 2) / 5.
 std::int64_t daysFromCivil(CivilDate date)
 {
     const std::int64_t year = date.month <= 2 ? date.year - 1 : date.year;
@@ -42,7 +38,6 @@ std::int64_t daysFromCivil(CivilDate date)
     return era * 146'097 + static_cast<std::int64_t>(dayOfEra) - 719'468;
 }
 
-// Обернена до daysFromCivil.
 CivilDate civilFromDays(std::int64_t days)
 {
     days += 719'468;
@@ -57,7 +52,6 @@ CivilDate civilFromDays(std::int64_t days)
     return {year, month, day};
 }
 
-// Читає рівно count цифр, починаючи з позиції pos.
 unsigned readDigits(const std::string& text, std::size_t pos, std::size_t count)
 {
     unsigned value = 0;
@@ -68,13 +62,10 @@ unsigned readDigits(const std::string& text, std::size_t pos, std::size_t count)
     }
     return value;
 }
-
-} // namespace
+}
 
 Timestamp parseTimestamp(const std::string& text)
 {
-    // YYYY-MM-DD HH:MM:SS
-    // 0123456789012345678
     const bool separatorsOk = text.size() == 19 && text[4] == '-' && text[7] == '-' && text[10] == ' '
         && text[13] == ':' && text[16] == ':';
     if (!separatorsOk)
@@ -95,7 +86,6 @@ Timestamp parseTimestamp(const std::string& text)
 
 std::string formatTimestamp(Timestamp timestamp)
 {
-    // Ділення з округленням вниз, щоб час до 1970 року теж форматувався правильно.
     std::int64_t days = timestamp / kSecondsPerDay;
     std::int64_t secondsOfDay = timestamp % kSecondsPerDay;
     if (secondsOfDay < 0) {

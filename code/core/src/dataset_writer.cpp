@@ -12,8 +12,6 @@
 namespace argus {
 
 namespace {
-
-// Відкриває файл на запис; ofstream закриє його сам у деструкторі (RAII).
 std::ofstream openForWriting(const std::filesystem::path& file)
 {
     std::ofstream output(file, std::ios::binary);
@@ -22,16 +20,13 @@ std::ofstream openForWriting(const std::filesystem::path& file)
     return output;
 }
 
-// Помилку запису (наприклад, скінчилось місце на диску) потік не кидає, а запам'ятовує.
-// Тому стан перевіряємо наприкінці.
 void requireWritten(std::ofstream& output, const std::filesystem::path& file)
 {
     output.flush();
     if (!output.good())
         throw FileError(file.string(), "помилка запису");
 }
-
-} // namespace
+}
 
 std::string DatasetWriter::quote(const std::string& field)
 {
@@ -63,7 +58,6 @@ void DatasetWriter::write(const std::filesystem::path& directory, const Transact
 
 void DatasetWriter::writeAccounts(const std::filesystem::path& file, const TransactionSet& data) const
 {
-    // unordered_map не має порядку; сортуємо, щоб файл був однаковим від запуску до запуску.
     std::vector<const Account*> accounts;
     for (const auto& entry : data.accounts())
         accounts.push_back(&entry.second);

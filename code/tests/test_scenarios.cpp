@@ -14,8 +14,6 @@
 using namespace argus;
 
 namespace {
-
-// Вбудовує один сценарій у маленький набір і повертає лише його транзакції.
 std::vector<const Transaction*> inject(const FraudScenario& scenario, GeneratedData& out)
 {
     GeneratorContext context(3, 0, 10 * 86'400);
@@ -33,8 +31,7 @@ std::vector<const Transaction*> inject(const FraudScenario& scenario, GeneratedD
     }
     return result;
 }
-
-} // namespace
+}
 
 TEST_CASE("CardTestingScenario: дрібні покупки, потім велика, в одному магазині")
 {
@@ -49,7 +46,6 @@ TEST_CASE("CardTestingScenario: дрібні покупки, потім вели
         CHECK(fraud[i]->from() == fraud.back()->from());
     }
     CHECK(fraud.back()->amount() >= 5'000'00);
-    // Перші чотири дрібні вміщаються в хвилину — частотне правило має їх побачити.
     CHECK(fraud[3]->timestamp() - fraud[0]->timestamp() < 60);
 }
 
@@ -82,7 +78,7 @@ TEST_CASE("MoneyMuleScenario: гроші приходять і швидко ро
         sentOut += fraud[i]->amount();
     }
     CHECK(sentOut <= fraud.front()->amount());
-    CHECK(fraud.front()->amount() - sentOut < static_cast<Cents>(fraud.size())); // остача — менше копійки на частину
+    CHECK(fraud.front()->amount() - sentOut < static_cast<Cents>(fraud.size()));
 }
 
 TEST_CASE("CycleLaunderingScenario: два кола між новими рахунками, суми під лімітом")
@@ -91,18 +87,18 @@ TEST_CASE("CycleLaunderingScenario: два кола між новими раху
     const auto fraud = inject(CycleLaunderingScenario(), data);
 
     REQUIRE(fraud.size() >= 6);
-    REQUIRE(fraud.size() % 2 == 0); // два однакові кола
+    REQUIRE(fraud.size() % 2 == 0);
     const std::size_t ring = fraud.size() / 2;
     for (std::size_t i = 0; i < fraud.size(); ++i) {
         CHECK(fraud[i]->type() == TransactionType::Transfer);
         CHECK(fraud[i]->amount() < 10'000'00);
         CHECK(fraud[i]->from()[0] == 'L');
         if (i + 1 < fraud.size()) {
-            CHECK(fraud[i]->to() == fraud[i + 1]->from());   // гроші йдуть далі по ланцюжку
-            CHECK(fraud[i + 1]->amount() < fraud[i]->amount()); // мінус комісія
+            CHECK(fraud[i]->to() == fraud[i + 1]->from());
+            CHECK(fraud[i + 1]->amount() < fraud[i]->amount());
         }
     }
-    CHECK(fraud[ring - 1]->to() == fraud[0]->from()); // коло замкнулось
+    CHECK(fraud[ring - 1]->to() == fraud[0]->from());
 }
 
 TEST_CASE("makeDefaultGenerator: усі сценарії присутні")
