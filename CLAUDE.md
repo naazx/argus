@@ -11,5 +11,5 @@
 - At the end: UML diagrams and the explanatory note (звіт).
 - `docs/` is the source of truth; a copy lives in the owner's Obsidian vault `mind` (folder `Argus`). After changing notes, sync it: `rsync -a --exclude .DS_Store --exclude .obsidian docs/ ~/Library/Mobile\ Documents/iCloud~md~obsidian/Documents/mind/Argus/`.
 - Checks, from `code/`: `cmake --preset debug && cmake --build --preset debug && ctest --preset debug`.
-- Write explanatory comments in both the core and the app (what it is for, what is Qt-specific). The owner deletes comments once understood; do not re-add deleted ones.
+- Comments in code are few and short: one line, only where the code does not speak for itself (units, a non-obvious algorithm step, why this order). No explanations or tutorials in code — those go into `docs/Пояснення/`.
 - Notes and code comments are in Ukrainian; identifiers in English.
