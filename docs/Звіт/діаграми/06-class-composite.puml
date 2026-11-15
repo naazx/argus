@@ -48,6 +48,4 @@ Child "1" *-- "1" Rule : rule
 CompositeRule ..> ChildResult : <<create>>
 note "Патерн «Компонувальник»:\nскладене правило саме є Rule\nі містить інші Rule; Analyzer\nне відрізняє його від простого" as P1
 P1 .. CompositeRule
-note "Патерн «Шаблонний метод»:\ninspect() опитує дітей і викликає\ncombine(), яку визначає нащадок" as P2
-P2 .. CompositeRule
 @enduml
