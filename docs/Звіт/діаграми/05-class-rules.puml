@@ -99,6 +99,4 @@ FrequencyRule ..> FrequencyHelpers : <<use>>
 NaiveFrequencyRule ..> FrequencyHelpers : <<use>>
 Rule ..> Finding : <<create>>
 Rule ..> TransactionHistory : <<use>>
-note "Патерн «Стратегія»: Analyzer працює\nз абстрактним Rule, а конкретне правило\n(поріг, частота, відхилення, цикл)\nпідставляється без зміни Analyzer" as P1
-P1 .. Rule
 @enduml

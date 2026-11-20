@@ -46,6 +46,4 @@ CompositeRule <|-- WeightedRule
 CompositeRule "1" *-- "1..*" Child : children_
 Child "1" *-- "1" Rule : rule
 CompositeRule ..> ChildResult : <<create>>
-note "Патерн «Компонувальник»:\nскладене правило саме є Rule\nі містить інші Rule; Analyzer\nне відрізняє його від простого" as P1
-P1 .. CompositeRule
 @enduml

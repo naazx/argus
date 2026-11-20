@@ -70,6 +70,4 @@ Report "1" *-- "0..*" Finding : findings_
 RuleFactory ..> RuleSettings : <<use>>
 RuleFactory ..> Analyzer : <<create>>
 RuleFactory ..> Rule : <<create>>
-note "Патерн «Спостерігач»: Analyzer повідомляє\nпідписників про кожну перевірену транзакцію,\nне знаючи їхніх конкретних класів" as P1
-P1 .. AnalysisObserver
 @enduml
