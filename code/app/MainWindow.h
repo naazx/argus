@@ -4,6 +4,7 @@
 #include <vector>
 
 #include <QMainWindow>
+#include <QTranslator>
 
 #include "Theme.h"
 #include "argus/errors.h"
@@ -20,7 +21,6 @@ class QAction;
 class QLabel;
 class QTabWidget;
 class QToolBar;
-class QTranslator;
 class QualityPage;
 class RulesPage;
 class Themeable;
