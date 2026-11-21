@@ -76,22 +76,20 @@ QString reasonText(const argus::Finding& finding)
 {
     const auto& a = finding.args;
     const auto arg = [&a](std::size_t i) { return i < a.size() ? fromStd(a[i]) : QString(); };
-    const auto text = [](const char* source) { return QCoreApplication::translate("Reason", source); };
-
     switch (finding.code) {
     case argus::ReasonCode::Threshold:
-        return text("amount %1 exceeds the limit %2 for a %3 account")
+        return QCoreApplication::translate("Reason", "amount %1 exceeds the limit %2 for a %3 account")
             .arg(arg(0), arg(1), a.size() > 2 ? word("AccountKind", a[2]) : QString());
     case argus::ReasonCode::Frequency:
-        return text("%1 transactions in %2 s, allowed at most %3").arg(arg(0), arg(1), arg(2));
+        return QCoreApplication::translate("Reason", "%1 transactions in %2 s, allowed at most %3").arg(arg(0), arg(1), arg(2));
     case argus::ReasonCode::Deviation:
-        return text("amount %1 is %2 standard deviations above the usual %3 for a %4 (allowed up to %5)")
+        return QCoreApplication::translate("Reason", "amount %1 is %2 standard deviations above the usual %3 for a %4 (allowed up to %5)")
             .arg(arg(0), arg(1), arg(2), a.size() > 3 ? word("ReasonType", a[3]) : QString(), arg(4));
-    case argus::ReasonCode::Cycle: return text("money went around the cycle %1 in %2 min").arg(arg(0), arg(1));
+    case argus::ReasonCode::Cycle: return QCoreApplication::translate("Reason", "money went around the cycle %1 in %2 min").arg(arg(0), arg(1));
     case argus::ReasonCode::AllOf:
     case argus::ReasonCode::AnyOf: return joinParts(finding.parts);
     case argus::ReasonCode::Weighted:
-        return text("weighted score %1 (threshold %2): %3").arg(arg(0), arg(1), joinParts(finding.parts));
+        return QCoreApplication::translate("Reason", "weighted score %1 (threshold %2): %3").arg(arg(0), arg(1), joinParts(finding.parts));
     case argus::ReasonCode::Custom: break;
     }
     return fromStd(finding.reason);

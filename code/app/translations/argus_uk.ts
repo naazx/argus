@@ -591,7 +591,32 @@
 </context>
 <context>
     <name>Reason</name>
-    </context>
+    <message>
+        <location filename="../DisplayText.cpp" line="81" />
+        <source>amount %1 exceeds the limit %2 for a %3 account</source>
+        <translation>сума %1 перевищує ліміт %2 для рахунку типу «%3»</translation>
+    </message>
+    <message>
+        <location filename="../DisplayText.cpp" line="84" />
+        <source>%1 transactions in %2 s, allowed at most %3</source>
+        <translation>операцій за %2 с: %1, допустимо не більше %3</translation>
+    </message>
+    <message>
+        <location filename="../DisplayText.cpp" line="86" />
+        <source>amount %1 is %2 standard deviations above the usual %3 for a %4 (allowed up to %5)</source>
+        <translation>сума %1 на %2 стандартних відхилень вища за звичну %3 для %4 (допустимо до %5)</translation>
+    </message>
+    <message>
+        <location filename="../DisplayText.cpp" line="88" />
+        <source>money went around the cycle %1 in %2 min</source>
+        <translation>гроші пройшли по колу %1 за %2 хв</translation>
+    </message>
+    <message>
+        <location filename="../DisplayText.cpp" line="92" />
+        <source>weighted score %1 (threshold %2): %3</source>
+        <translation>зважена оцінка %1 (поріг %2): %3</translation>
+    </message>
+</context>
 <context>
     <name>ReasonType</name>
     <message>
