@@ -35,6 +35,7 @@ add_library(argus_core
     src/threshold_rule.cpp
     src/transaction.cpp
     src/transaction_set.cpp
+    src/transfer_graph.cpp
     src/version.cpp
 )
 
