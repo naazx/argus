@@ -15,6 +15,9 @@ protected:
     bool filterAcceptsRow(int sourceRow, const QModelIndex& sourceParent) const override;
 
 private:
+    template <typename Change>
+    void changeRowsFilter(Change change);
+
     QString search_;
     bool onlySuspicious_ = false;
 };

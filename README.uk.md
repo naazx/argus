@@ -77,7 +77,7 @@ Argus читає рахунки й транзакції, проганяє їх �
 
 ## Зібрати з коду
 
-Потрібні CMake 3.21+, компілятор C++17, Qt 6.5+ з Charts і Svg.
+Потрібні CMake 3.21+, компілятор C++17, Qt 6.8+ з Charts і Svg.
 
 ```bash
 cmake -S code -B build -DCMAKE_PREFIX_PATH=~/Qt/6.10.2/macos -DCMAKE_BUILD_TYPE=Release

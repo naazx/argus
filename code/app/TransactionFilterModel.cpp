@@ -2,23 +2,34 @@
 
 #include "TransactionTableModel.h"
 
+
 TransactionFilterModel::TransactionFilterModel(QObject* parent)
     : QSortFilterProxyModel(parent)
 {
 }
 
+template <typename Change>
+void TransactionFilterModel::changeRowsFilter(Change change)
+{
+// Qt 6.10 replaced invalidateRowsFilter() with begin/endFilterChange()
+#if QT_VERSION >= QT_VERSION_CHECK(6, 10, 0)
+    beginFilterChange();
+    change();
+    endFilterChange(QSortFilterProxyModel::Direction::Rows);
+#else
+    change();
+    invalidateRowsFilter();
+#endif
+}
+
 void TransactionFilterModel::setSearchText(const QString& text)
 {
-    beginFilterChange();
-    search_ = text.trimmed();
-    endFilterChange(QSortFilterProxyModel::Direction::Rows);
+    changeRowsFilter([&] { search_ = text.trimmed(); });
 }
 
 void TransactionFilterModel::setOnlySuspicious(bool only)
 {
-    beginFilterChange();
-    onlySuspicious_ = only;
-    endFilterChange(QSortFilterProxyModel::Direction::Rows);
+    changeRowsFilter([&] { onlySuspicious_ = only; });
 }
 
 bool TransactionFilterModel::filterAcceptsRow(int sourceRow, const QModelIndex& sourceParent) const

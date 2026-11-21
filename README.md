@@ -91,7 +91,7 @@ More: [architecture](docs/architecture.md) with UML diagrams · [rules and algor
 
 ## Build from source
 
-Requirements: CMake 3.21+, a C++17 compiler, Qt 6.5+ with Charts and Svg.
+Requirements: CMake 3.21+, a C++17 compiler, Qt 6.8+ with Charts and Svg.
 
 ```bash
 cmake -S code -B build -DCMAKE_PREFIX_PATH=~/Qt/6.10.2/macos -DCMAKE_BUILD_TYPE=Release
