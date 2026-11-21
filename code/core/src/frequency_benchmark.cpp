@@ -85,9 +85,18 @@ BenchmarkPoint FrequencyBenchmark::measure(std::size_t transactions) const
 
 std::vector<BenchmarkPoint> FrequencyBenchmark::measure(const std::vector<std::size_t>& sizes) const
 {
+    return measure(sizes, [](const BenchmarkPoint&) { return true; });
+}
+
+std::vector<BenchmarkPoint> FrequencyBenchmark::measure(
+    const std::vector<std::size_t>& sizes, const std::function<bool(const BenchmarkPoint&)>& onPoint) const
+{
     std::vector<BenchmarkPoint> points;
-    for (const std::size_t size : sizes)
+    for (const std::size_t size : sizes) {
         points.push_back(measure(size));
+        if (!onPoint(points.back()))
+            break;
+    }
     return points;
 }
 

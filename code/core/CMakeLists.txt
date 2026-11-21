@@ -30,6 +30,7 @@ add_library(argus_core
     src/report_writer.cpp
     src/rule.cpp
     src/rule_factory.cpp
+    src/rule_set_comparison.cpp
     src/rule_settings_file.cpp
     src/threshold_rule.cpp
     src/transaction.cpp

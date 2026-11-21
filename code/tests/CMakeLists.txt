@@ -25,6 +25,7 @@ add_executable(argus_tests
     test_json.cpp
     test_labels.cpp
     test_money.cpp
+    test_rule_set_comparison.cpp
     test_rules.cpp
     test_scenarios.cpp
     test_transaction.cpp
