@@ -29,8 +29,14 @@ Argus читає рахунки й транзакції, проганяє їх �
 
 ## Завантажити
 
-**macOS (Apple Silicon і Intel):** [останній реліз](https://github.com/naazx/argus/releases/latest) → відкрити DMG →
-перетягнути Argus у «Програми». Застосунок не нотаризований Apple, тож першого разу: правий клік → **Відкрити**.
+Файл для своєї системи — в [останньому релізі](https://github.com/naazx/argus/releases/latest):
+
+| Система | Файл | Як запустити |
+|---|---|---|
+| macOS 13+ (Apple Silicon і Intel) | `Argus-…-macOS.dmg` | відкрити, перетягнути Argus у «Програми»; першого разу: правий клік → **Відкрити** |
+| Windows 10/11 (x64) | `Argus-…-Windows-x64.zip` | розпакувати, запустити `Argus.exe`; якщо SmartScreen попередить — **Докладніше → Виконати** |
+| Linux (x86_64) | `Argus-…-Linux-x86_64.AppImage` | `chmod +x Argus-*.AppImage` і запустити |
+
 Або [зібрати з коду](#зібрати-з-коду).
 
 ## Можливості
@@ -92,7 +98,7 @@ open build/app/Argus.app
 cmake -S code -B build -DARGUS_BUILD_APP=OFF && cmake --build build && ctest --test-dir build
 ```
 
-DMG: `scripts/package-macos.sh`. Формат даних і структура папок — в [англійській версії](README.md#data-format).
+Пакети: `scripts/package-macos.sh` (DMG), `scripts/package-windows.ps1` (zip), `scripts/package-linux.sh` (AppImage). Формат даних і структура папок — в [англійській версії](README.md#data-format).
 
 ## Історія
 

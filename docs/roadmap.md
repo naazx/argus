@@ -5,7 +5,8 @@
 ## 1.0 — current
 
 English and Ukrainian UI, five rules with composites, quality metrics on generated data, live mode, performance
-benchmark, light and dark themes, macOS DMG built by GitHub Actions.
+benchmark, light and dark themes. Releases for macOS (DMG), Windows (zip) and Linux (AppImage) are built by
+GitHub Actions.
 
 ## 1.1 — planned
 
@@ -35,8 +36,8 @@ Retranslate the window on the fly (`changeEvent(QEvent::LanguageChange)`) instea
 Return a reason code and parameters from the core instead of a ready sentence, so translations do not depend on
 matching English text.
 
-### Releases for Windows and Linux
-Build a Windows installer (`windeployqt`) and a Linux AppImage in the same release workflow.
-
 ### Compare rule sets
 Run two rule settings on the same data side by side and show what changed: new hits, lost hits, precision and recall.
+
+### Signed builds
+Sign and notarize the macOS app and sign the Windows executable, so the first launch needs no extra steps.

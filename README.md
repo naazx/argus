@@ -29,9 +29,15 @@ Named after Argus Panoptes, the hundred-eyed watchman of Greek myth.
 
 ## Download
 
-**macOS (Apple Silicon and Intel):** [latest release](https://github.com/naazx/argus/releases/latest) → open the
-DMG → drag Argus to Applications. The app is not notarized, so on first launch right-click it and choose
-**Open**. Or [build from source](#build-from-source).
+Get the file for your system from the [latest release](https://github.com/naazx/argus/releases/latest):
+
+| System | File | How to run |
+|---|---|---|
+| macOS 13+ (Apple Silicon and Intel) | `Argus-…-macOS.dmg` | open it, drag Argus to Applications; first launch: right-click → **Open** (the app is not notarized) |
+| Windows 10/11 (x64) | `Argus-…-Windows-x64.zip` | unzip, run `Argus.exe`; if SmartScreen warns, **More info → Run anyway** |
+| Linux (x86_64) | `Argus-…-Linux-x86_64.AppImage` | `chmod +x Argus-*.AppImage` and run it |
+
+Or [build from source](#build-from-source).
 
 ## Highlights
 
@@ -106,7 +112,8 @@ Core and tests only, without Qt (this is what CI runs on Linux and macOS):
 cmake -S code -B build -DARGUS_BUILD_APP=OFF && cmake --build build && ctest --test-dir build
 ```
 
-Package a DMG: `scripts/package-macos.sh` (the release workflow does the same on every `v*` tag).
+Packages: `scripts/package-macos.sh` (DMG), `scripts/package-windows.ps1` (zip), `scripts/package-linux.sh`
+(AppImage). The release workflow builds all three on every `v*` tag.
 
 Generate a data set without the window:
 
@@ -136,7 +143,7 @@ Examples: [`code/data/`](code/data/).
 | `code/data/` | sample data and rule settings |
 | `docs/` | architecture, algorithms, UML, roadmap; `docs/uk/` in Ukrainian |
 | `docs/coursework/` | the original coursework report and code listing (Ukrainian, PDF) |
-| `scripts/` | DMG packaging |
+| `scripts/` | packaging for macOS, Windows and Linux |
 
 ## Background
 

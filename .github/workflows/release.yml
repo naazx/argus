@@ -44,6 +44,13 @@ jobs:
         run: |
           $env:QT_DIR = $env:QT_ROOT_DIR
           ./scripts/package-windows.ps1
+      - name: Smoke test (the app starts and stays up for 5 s)
+        shell: pwsh
+        run: |
+          $app = Start-Process build/Argus/Argus.exe -PassThru
+          Start-Sleep -Seconds 5
+          if ($app.HasExited) { throw "Argus exited with code $($app.ExitCode)" }
+          Stop-Process -Id $app.Id
       - uses: actions/upload-artifact@v4
         with:
           name: windows
@@ -63,6 +70,12 @@ jobs:
           cache: true
       - name: Build and package
         run: QT_DIR="$QT_ROOT_DIR" scripts/package-linux.sh
+      - name: Smoke test (the app starts and stays up for 5 s)
+        run: |
+          sudo apt-get install -y xvfb
+          status=0
+          APPIMAGE_EXTRACT_AND_RUN=1 xvfb-run -a timeout 5 dist/Argus-*.AppImage || status=$?
+          test "$status" -eq 124
       - uses: actions/upload-artifact@v4
         with:
           name: linux
