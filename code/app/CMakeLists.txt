@@ -6,6 +6,8 @@ qt_add_library(argus_ui STATIC
     AlertCard.cpp
     ChartStyle.h
     ChartStyle.cpp
+    CompareDialog.h
+    CompareDialog.cpp
     DisplayText.h
     DisplayText.cpp
     Icons.h
@@ -22,6 +24,8 @@ qt_add_library(argus_ui STATIC
     PerformancePage.cpp
     QualityPage.h
     QualityPage.cpp
+    RuleBuilder.h
+    RuleBuilder.cpp
     RulesPage.h
     RulesPage.cpp
     Theme.h

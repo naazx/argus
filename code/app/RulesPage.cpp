@@ -2,6 +2,7 @@
 
 #include <cmath>
 
+#include <QCheckBox>
 #include <QDoubleSpinBox>
 #include <QFormLayout>
 #include <QGridLayout>
@@ -11,6 +12,8 @@
 #include <QPushButton>
 #include <QSpinBox>
 #include <QVBoxLayout>
+
+#include "RuleBuilder.h"
 
 namespace {
 
@@ -72,18 +75,23 @@ RulesPage::RulesPage(QWidget* parent)
     grid->addWidget(createFrequencyGroup(), 0, 1);
     grid->addWidget(createDeviationGroup(), 0, 2);
     grid->addWidget(createCycleGroup(), 1, 0);
-    grid->addWidget(createCombinedGroup(), 1, 1);
+    builder_ = new RuleBuilder(this);
+    grid->addWidget(builder_, 1, 1, 1, 2);
 
     auto* apply = new QPushButton(tr("Apply"), this);
     apply->setDefault(true);
     apply->setProperty("variant", "primary");
     apply->setCursor(Qt::PointingHandCursor);
     auto* reset = new QPushButton(tr("Defaults"), this);
+    auto* compare = new QPushButton(tr("Compare With…"), this);
+    compare->setToolTip(tr("Run these rules and saved rule settings on the same data and compare the results"));
+    connect(compare, &QPushButton::clicked, this, &RulesPage::compareRequested);
 
     connect(apply, &QPushButton::clicked, this, [this] { emit settingsApplied(settings()); });
     connect(reset, &QPushButton::clicked, this, [this] { setSettings(argus::RuleSettings()); });
 
     auto* buttons = new QHBoxLayout();
+    buttons->addWidget(compare);
     buttons->addStretch();
     buttons->addWidget(reset);
     buttons->addWidget(apply);
@@ -92,9 +100,8 @@ RulesPage::RulesPage(QWidget* parent)
     auto* layout = new QVBoxLayout(this);
     layout->setContentsMargins(16, 8, 16, 16);
     layout->setSpacing(12);
-    layout->addLayout(grid);
+    layout->addLayout(grid, 1);
     layout->addLayout(buttons);
-    layout->addStretch();
 
     setSettings(argus::RuleSettings());
 }
@@ -134,6 +141,9 @@ QGroupBox* RulesPage::createDeviationGroup()
     minHistory_ = makeIntBox(2, 1'000, "", deviation_);
     form->addRow(tr("Allowed standard deviations:"), maxZScore_);
     form->addRow(tr("Minimum history:"), minHistory_);
+    perType_ = new QCheckBox(tr("Separate statistics per transaction type"), deviation_);
+    perType_->setToolTip(tr("Compare a transfer with past transfers and a purchase with past purchases"));
+    form->addRow(perType_);
     return deviation_;
 }
 
@@ -146,16 +156,6 @@ QGroupBox* RulesPage::createCycleGroup()
     form->addRow(tr("Max accounts in cycle:"), maxLength_);
     form->addRow(tr("Within:"), cycleWindowHours_);
     return cycle_;
-}
-
-QGroupBox* RulesPage::createCombinedGroup()
-{
-    QFormLayout* form = nullptr;
-    combined_ = makeGroup(tr("Unusual large amount"),
-        tr("Composite rule: deviation AND an amount at least the threshold. Deviation parameters come from the box next to it."), form, this);
-    combinedMinAmount_ = makeMoneyBox(combined_);
-    form->addRow(tr("Amount from:"), combinedMinAmount_);
-    return combined_;
 }
 
 void RulesPage::setSettings(const argus::RuleSettings& settings)
@@ -172,14 +172,13 @@ void RulesPage::setSettings(const argus::RuleSettings& settings)
     deviation_->setChecked(settings.deviationEnabled);
     maxZScore_->setValue(settings.deviation.maxZScore);
     minHistory_->setValue(static_cast<int>(settings.deviation.minHistory));
+    perType_->setChecked(settings.deviation.perType);
 
     cycle_->setChecked(settings.cycleEnabled);
     maxLength_->setValue(static_cast<int>(settings.cycle.maxLength));
     cycleWindowHours_->setValue(static_cast<int>(settings.cycle.window / kSecondsPerHour));
 
-    combined_->setChecked(!settings.composites.empty());
-    if (!settings.composites.empty())
-        combinedMinAmount_->setValue(toHryvnias(settings.composites.front().children.back().amount));
+    builder_->setRules(settings.composites);
 }
 
 argus::RuleSettings RulesPage::settings() const
@@ -194,14 +193,12 @@ argus::RuleSettings RulesPage::settings() const
     result.deviationEnabled = deviation_->isChecked();
     result.deviation.maxZScore = maxZScore_->value();
     result.deviation.minHistory = static_cast<std::size_t>(minHistory_->value());
+    result.deviation.perType = perType_->isChecked();
 
     result.cycleEnabled = cycle_->isChecked();
     result.cycle = {static_cast<std::size_t>(maxLength_->value()),
         static_cast<argus::Timestamp>(cycleWindowHours_->value()) * kSecondsPerHour};
 
-    if (combined_->isChecked())
-        result.composites.front().children.back().amount = toCents(combinedMinAmount_);
-    else
-        result.composites.clear();
+    result.composites = builder_->rules();
     return result;
 }

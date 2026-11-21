@@ -33,6 +33,7 @@
 #include <QToolButton>
 #include <QVBoxLayout>
 
+#include "CompareDialog.h"
 #include "DisplayText.h"
 #include "KpiCard.h"
 #include "Language.h"
@@ -283,6 +284,7 @@ QWidget* MainWindow::createCentralArea()
     qualityPage_ = new QualityPage(tabs_);
     tabs_->addTab(qualityPage_, tr("Rule Quality"));
     connect(rulesPage_, &RulesPage::settingsApplied, this, &MainWindow::applySettings);
+    connect(rulesPage_, &RulesPage::compareRequested, this, &MainWindow::compareRuleSets);
     performancePage_ = new PerformancePage(tabs_);
     tabs_->addTab(performancePage_, tr("Performance"));
     layout->addWidget(tabs_, 1);
@@ -396,6 +398,25 @@ void MainWindow::loadRuleSettings(const QString& file)
         applySettings(settings);
     } catch (const argus::ArgusError& error) {
         QMessageBox::critical(this, tr("Could not open the settings"), fromStd(error.what()));
+    }
+}
+
+void MainWindow::compareRuleSets()
+{
+    if (!data_) {
+        QMessageBox::information(this, tr("No data"), tr("Open or generate data first."));
+        return;
+    }
+    const QString file = QFileDialog::getOpenFileName(this, tr("Compare With Rule Settings"), "", "JSON (*.json)");
+    if (file.isEmpty())
+        return;
+    try {
+        const argus::RuleSettings other = argus::RuleSettingsFile().load(file.toStdString());
+        const argus::RuleSetComparison comparison
+            = argus::compareRuleSets(*data_, labels_.get(), rulesPage_->settings(), other);
+        CompareDialog(comparison, labels_.get(), QFileInfo(file).fileName(), this).exec();
+    } catch (const argus::ArgusError& error) {
+        QMessageBox::critical(this, tr("Could not compare"), fromStd(error.what()));
     }
 }
 

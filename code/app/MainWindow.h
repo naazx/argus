@@ -55,6 +55,7 @@ private:
     void openRuleSettings();
     void saveRuleSettings();
     void loadRuleSettings(const QString& file);
+    void compareRuleSets();
 
     // where the data on screen came from; the title is built again after a language switch
     struct Source {

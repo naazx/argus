@@ -11,8 +11,11 @@
 #include <QTimer>
 
 #include "Language.h"
+#include "CompareDialog.h"
 #include "MainWindow.h"
 #include "TransactionsPage.h"
+#include "argus/default_generator.h"
+#include "argus/rule_set_comparison.h"
 
 namespace {
 
@@ -97,6 +100,16 @@ int main(int argc, char* argv[])
             prepareTab(window, i);
             window.grab().save(folder.filePath(QString("%1-%2-%3.png").arg(language, theme, tabs[i])));
         }
+
+        // the same data with the plain deviation rule turned off
+        const argus::GeneratedData generated = argus::makeDefaultGenerator(42).generate();
+        argus::RuleSettings precise;
+        precise.deviationEnabled = false;
+        CompareDialog dialog(argus::compareRuleSets(generated.data, &generated.labels, argus::RuleSettings(), precise),
+            &generated.labels, "rules-precise.json", &window);
+        dialog.show();
+        wait(300);
+        dialog.grab().save(folder.filePath(QString("%1-%2-compare.png").arg(language, theme)));
     }
     return 0;
 }
