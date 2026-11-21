@@ -16,7 +16,7 @@ std::string describeLocation(const std::string& file, std::size_t line, const st
 } // namespace
 
 FileError::FileError(std::string path, const std::string& reason)
-    : ArgusError("не вдалося відкрити «" + path + "»: " + reason)
+    : ArgusError("cannot open '" + path + "': " + reason)
     , path_(std::move(path))
 {
 }

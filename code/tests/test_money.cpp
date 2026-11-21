@@ -5,7 +5,7 @@
 
 using namespace argus;
 
-TEST_CASE("parseMoney: звичайні записи")
+TEST_CASE("parseMoney: regular values")
 {
     CHECK(parseMoney("125.50") == 12'550);
     CHECK(parseMoney("125,50") == 12'550);
@@ -15,13 +15,13 @@ TEST_CASE("parseMoney: звичайні записи")
     CHECK(parseMoney("-3.20") == -320);
 }
 
-TEST_CASE("parseMoney: некоректні записи")
+TEST_CASE("parseMoney: invalid values")
 {
     for (const char* text : {"", "-", "abc", "12a", "1.234", "1..2", ".5", "5.", "1 000", "1e5"})
         CHECK_THROWS_AS(parseMoney(text), ValidationError);
 }
 
-TEST_CASE("parseMoney: межа розміру")
+TEST_CASE("parseMoney: size limit")
 {
     CHECK(parseMoney("999999999999999.99") == 99'999'999'999'999'999);
     CHECK_THROWS_AS(parseMoney("1000000000000000"), ValidationError);

@@ -10,10 +10,10 @@ namespace argus {
 void Analyzer::addRule(std::unique_ptr<Rule> rule)
 {
     if (!rule)
-        throw ValidationError("порожнє правило");
+        throw ValidationError("empty rule");
     for (const auto& existing : rules_) {
         if (existing->name() == rule->name())
-            throw ValidationError("правило «" + rule->name() + "» уже додано");
+            throw ValidationError("rule '" + rule->name() + "' is already added");
     }
     rules_.push_back(std::move(rule));
 }
@@ -21,7 +21,7 @@ void Analyzer::addRule(std::unique_ptr<Rule> rule)
 void Analyzer::subscribe(AnalysisObserver* observer)
 {
     if (observer == nullptr)
-        throw ValidationError("порожній спостерігач");
+        throw ValidationError("empty observer");
     if (std::find(observers_.begin(), observers_.end(), observer) == observers_.end())
         observers_.push_back(observer);
 }
@@ -59,8 +59,8 @@ void Analyzer::start(const TransactionSet& data)
 std::vector<Finding> Analyzer::feed(const Transaction& transaction)
 {
     if (!seen_)
-        throw ValidationError("аналіз не розпочато: спершу викличте start");
-    // спершу перевірка: правила з пам'яттю не мають запам'ятати відхилену транзакцію
+        throw ValidationError("analysis not started: call start first");
+    // check first: rules with memory must not remember a rejected transaction
     seen_->checkCanAdd(transaction);
 
     std::vector<Finding> findings;
@@ -71,7 +71,7 @@ std::vector<Finding> Analyzer::feed(const Transaction& transaction)
     for (const Finding& finding : findings)
         report_.add(finding);
     report_.countAnalyzedTransaction();
-    // в історію лише після правил — правило не бачить майбутнього
+    // added to history only after the rules: a rule never sees the future
     seen_->add(transaction);
 
     for (AnalysisObserver* observer : observers_)
@@ -82,7 +82,7 @@ std::vector<Finding> Analyzer::feed(const Transaction& transaction)
 const Report& Analyzer::liveReport() const
 {
     if (!seen_)
-        throw ValidationError("аналіз не розпочато: спершу викличте start");
+        throw ValidationError("analysis not started: call start first");
     return report_;
 }
 

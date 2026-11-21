@@ -9,7 +9,7 @@ MoneyMuleScenario::MoneyMuleScenario()
 
 void MoneyMuleScenario::inject(GeneratorContext& context) const
 {
-    const AccountId mule = context.addScenarioAccount("M", "Дроп", AccountKind::Personal);
+    const AccountId mule = context.addScenarioAccount("M", "Money mule", AccountKind::Personal);
     const AccountId source = context.pick(AccountKind::Business);
 
     Timestamp time = context.randomTime(context.start() + 3'600, context.end() - 3 * 3'600);

@@ -6,7 +6,7 @@
 
 using namespace argus;
 
-TEST_CASE("Transaction: коректні операції кожного типу")
+TEST_CASE("Transaction: valid transactions of every type")
 {
     const Transaction payment("T1", 100, "ACC1", "SHOP", 12'550, TransactionType::Payment);
     CHECK(payment.id() == "T1");
@@ -21,14 +21,14 @@ TEST_CASE("Transaction: коректні операції кожного тип�
     CHECK_NOTHROW(Transaction("T4", 0, "", "ACC1", 1, TransactionType::Deposit));
 }
 
-TEST_CASE("Transaction: некоректна сума або id")
+TEST_CASE("Transaction: invalid amount or id")
 {
     CHECK_THROWS_AS(Transaction("T1", 0, "A", "B", 0, TransactionType::Payment), ValidationError);
     CHECK_THROWS_AS(Transaction("T1", 0, "A", "B", -100, TransactionType::Payment), ValidationError);
     CHECK_THROWS_AS(Transaction("", 0, "A", "B", 100, TransactionType::Payment), ValidationError);
 }
 
-TEST_CASE("Transaction: рахунки мають відповідати типу операції")
+TEST_CASE("Transaction: accounts must match the transaction type")
 {
     CHECK_THROWS_AS(Transaction("T1", 0, "A", "A", 100, TransactionType::Transfer), ValidationError);
     CHECK_THROWS_AS(Transaction("T1", 0, "A", "", 100, TransactionType::Payment), ValidationError);
@@ -38,7 +38,7 @@ TEST_CASE("Transaction: рахунки мають відповідати тип�
     CHECK_THROWS_AS(Transaction("T1", 0, "A", "B", 100, TransactionType::Deposit), ValidationError);
 }
 
-TEST_CASE("TransactionType і AccountKind: перетворення з тексту і назад")
+TEST_CASE("TransactionType and AccountKind: to text and back")
 {
     for (auto type : {TransactionType::Payment, TransactionType::Transfer, TransactionType::Withdrawal,
              TransactionType::Deposit})
@@ -51,13 +51,13 @@ TEST_CASE("TransactionType і AccountKind: перетворення з текс�
     CHECK_THROWS_AS(parseAccountKind("vip"), ValidationError);
 }
 
-TEST_CASE("Account: обов'язкові поля")
+TEST_CASE("Account: required fields")
 {
-    const Account account("ACC1", "Олена Іваненко", AccountKind::Personal);
+    const Account account("ACC1", "Olena Ivanenko", AccountKind::Personal);
     CHECK(account.id() == "ACC1");
-    CHECK(account.owner() == "Олена Іваненко");
+    CHECK(account.owner() == "Olena Ivanenko");
     CHECK(account.kind() == AccountKind::Personal);
 
-    CHECK_THROWS_AS(Account("", "Хтось", AccountKind::Personal), ValidationError);
+    CHECK_THROWS_AS(Account("", "Someone", AccountKind::Personal), ValidationError);
     CHECK_THROWS_AS(Account("ACC1", "", AccountKind::Personal), ValidationError);
 }

@@ -28,7 +28,7 @@ TransactionType parseTransactionType(const std::string& text)
     if (text == "deposit")
         return TransactionType::Deposit;
     throw ValidationError(
-        "невідомий тип операції «" + text + "» (очікується payment, transfer, withdrawal або deposit)");
+        "unknown transaction type '" + text + "' (expected payment, transfer, withdrawal or deposit)");
 }
 
 Transaction::Transaction(std::string id, Timestamp timestamp, AccountId from, AccountId to, Cents amount,
@@ -46,32 +46,32 @@ Transaction::Transaction(std::string id, Timestamp timestamp, AccountId from, Ac
 void Transaction::validate() const
 {
     if (id_.empty())
-        throw ValidationError("порожній ідентифікатор транзакції");
+        throw ValidationError("empty transaction id");
 
-    const auto fail = [this](const std::string& reason) { return ValidationError("транзакція " + id_ + ": " + reason); };
+    const auto fail = [this](const std::string& reason) { return ValidationError("transaction " + id_ + ": " + reason); };
 
     if (amount_ <= 0)
-        throw fail("сума має бути додатною");
+        throw fail("amount must be positive");
 
     switch (type_) {
     case TransactionType::Payment:
     case TransactionType::Transfer:
         if (from_.empty() || to_.empty())
-            throw fail("для " + formatTransactionType(type_) + " потрібні і відправник, і отримувач");
+            throw fail(formatTransactionType(type_) + " needs both a sender and a recipient");
         if (from_ == to_)
-            throw fail("відправник і отримувач збігаються");
+            throw fail("sender and recipient are the same");
         break;
     case TransactionType::Withdrawal:
         if (from_.empty())
-            throw fail("для withdrawal потрібен рахунок, з якого знімають гроші");
+            throw fail("withdrawal needs the account to withdraw from");
         if (!to_.empty())
-            throw fail("у withdrawal не може бути отримувача");
+            throw fail("withdrawal cannot have a recipient");
         break;
     case TransactionType::Deposit:
         if (to_.empty())
-            throw fail("для deposit потрібен рахунок, який поповнюють");
+            throw fail("deposit needs the account to deposit to");
         if (!from_.empty())
-            throw fail("у deposit не може бути відправника");
+            throw fail("deposit cannot have a sender");
         break;
     }
 }

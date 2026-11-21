@@ -15,7 +15,7 @@ void CycleLaunderingScenario::inject(GeneratorContext& context) const
     const int size = context.randomInt(3, 5);
     std::vector<AccountId> ring;
     for (int i = 0; i < size; ++i)
-        ring.push_back(context.addScenarioAccount("L", "Учасник каруселі", AccountKind::Personal));
+        ring.push_back(context.addScenarioAccount("L", "Carousel member", AccountKind::Personal));
 
     constexpr int kLaps = 2;
     Timestamp time = context.randomTime(context.start() + 3'600, context.end() - 12 * 3'600);

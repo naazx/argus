@@ -19,7 +19,7 @@ Analyzer RuleFactory::create(const RuleSettings& settings) const
         analyzer.addRule(std::make_unique<CycleRule>(settings.cycle));
 
     if (settings.combinedEnabled) {
-        auto combined = std::make_unique<AllOfRule>("Незвична велика сума");
+        auto combined = std::make_unique<AllOfRule>("Unusual large amount");
         combined->add(std::make_unique<DeviationRule>(settings.deviation));
         const Cents minAmount = settings.combinedMinAmount;
         combined->add(std::make_unique<ThresholdRule>(ThresholdLimits{minAmount, minAmount, minAmount}));

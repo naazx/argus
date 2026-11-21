@@ -11,7 +11,7 @@ Rule::Rule(std::string name)
     : name_(std::move(name))
 {
     if (name_.empty())
-        throw ValidationError("правило без назви");
+        throw ValidationError("rule without a name");
 }
 
 Finding Rule::makeFinding(const Transaction& transaction, double score, std::string reason) const

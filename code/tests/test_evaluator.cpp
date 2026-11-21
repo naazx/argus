@@ -9,7 +9,7 @@
 
 using namespace argus;
 
-TEST_CASE("Evaluator: точність, повнота і F1 на відомих числах")
+TEST_CASE("Evaluator: precision, recall and F1 on known numbers")
 {
     Labels labels;
     for (const char* id : {"T1", "T2", "T3", "T4"})
@@ -41,7 +41,7 @@ TEST_CASE("Evaluator: точність, повнота і F1 на відомих
     CHECK(all.falseNegatives == 1);
 }
 
-TEST_CASE("Evaluator: без спрацювань і без шахрайства ділення на нуль немає")
+TEST_CASE("Evaluator: no hits and no fraud means no division by zero")
 {
     const RuleQuality empty;
     CHECK(empty.precision() == 0.0);
@@ -55,7 +55,7 @@ TEST_CASE("Evaluator: без спрацювань і без шахрайства
     CHECK(result[0].recall() == 0.0);
 }
 
-TEST_CASE("Evaluator: покриття сценаріїв")
+TEST_CASE("Evaluator: scenario coverage")
 {
     Labels labels;
     labels.add("T1", "card_testing");
@@ -73,7 +73,7 @@ TEST_CASE("Evaluator: покриття сценаріїв")
     CHECK(coverage[1].caught == 1);
 }
 
-TEST_CASE("Стандартні правила на згенерованих даних")
+TEST_CASE("Default rules on generated data")
 {
     const GeneratedData generated = makeDefaultGenerator(42).generate();
     Analyzer analyzer = RuleFactory().create(RuleSettings());

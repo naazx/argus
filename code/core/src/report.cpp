@@ -17,7 +17,7 @@ void Report::add(Finding finding)
 {
     const auto counter = countByRule_.find(finding.ruleName);
     if (counter == countByRule_.end())
-        throw ValidationError("у звіті немає правила «" + finding.ruleName + "»");
+        throw ValidationError("the report has no rule '" + finding.ruleName + "'");
 
     ++counter->second;
     byTransaction_[finding.transactionId].push_back(findings_.size());

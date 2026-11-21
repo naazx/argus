@@ -41,7 +41,7 @@ FrequencyBenchmark::FrequencyBenchmark(FrequencyLimits limits, std::size_t accou
 {
     validateFrequencyLimits(limits_);
     if (accounts_ == 0)
-        throw ValidationError("для заміру потрібен хоча б один рахунок");
+        throw ValidationError("the benchmark needs at least one account");
 }
 
 TransactionSet FrequencyBenchmark::makeData(std::size_t transactions) const
@@ -51,9 +51,9 @@ TransactionSet FrequencyBenchmark::makeData(std::size_t transactions) const
     std::uniform_int_distribution<int> gap(0, 30);
 
     TransactionSet data;
-    data.addAccount(Account("SHOP", "Магазин", AccountKind::Merchant));
+    data.addAccount(Account("SHOP", "Shop", AccountKind::Merchant));
     for (std::size_t i = 1; i <= accounts_; ++i)
-        data.addAccount(Account("A" + std::to_string(i), "Клієнт " + std::to_string(i), AccountKind::Personal));
+        data.addAccount(Account("A" + std::to_string(i), "Customer " + std::to_string(i), AccountKind::Personal));
 
     Timestamp time = 0;
     for (std::size_t i = 0; i < transactions; ++i) {

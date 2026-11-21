@@ -6,11 +6,11 @@
 namespace argus {
 
 ThresholdRule::ThresholdRule(ThresholdLimits limits)
-    : Rule("Поріг")
+    : Rule("Threshold")
     , limits_(limits)
 {
     if (limits_.personal <= 0 || limits_.business <= 0 || limits_.merchant <= 0)
-        throw ValidationError("ліміти правила порогу мають бути додатними");
+        throw ValidationError("threshold rule limits must be positive");
 }
 
 std::optional<Finding> ThresholdRule::inspect(const Transaction& transaction, const TransactionHistory& history)
@@ -28,8 +28,8 @@ std::optional<Finding> ThresholdRule::inspect(const Transaction& transaction, co
 
     const double score = static_cast<double>(transaction.amount()) / (2.0 * static_cast<double>(limit));
     return makeFinding(transaction, score,
-        "сума " + formatMoney(transaction.amount()) + " перевищує ліміт " + formatMoney(limit) + " для рахунку "
-            + formatAccountKind(sender->kind()));
+        "amount " + formatMoney(transaction.amount()) + " exceeds the limit " + formatMoney(limit) + " for a "
+            + formatAccountKind(sender->kind()) + " account");
 }
 
 Cents ThresholdRule::limitFor(AccountKind kind) const

@@ -9,7 +9,7 @@
 int main(int argc, char* argv[])
 {
     if (argc < 2 || argc > 3) {
-        std::cerr << "Використання: " << argv[0] << " <папка> [зерно]\n";
+        std::cerr << "Usage: " << argv[0] << " <folder> [seed]\n";
         return 2;
     }
 
@@ -18,14 +18,14 @@ int main(int argc, char* argv[])
         const argus::GeneratedData generated = argus::makeDefaultGenerator(seed).generate();
         argus::DatasetWriter().write(argv[1], generated.data, generated.labels);
 
-        std::cout << "Записано в " << argv[1] << ": рахунків " << generated.data.accounts().size()
-                  << ", транзакцій " << generated.data.transactionCount() << ", з них шахрайських "
-                  << generated.labels.count() << " (зерно " << seed << ")\n";
+        std::cout << "Written to " << argv[1] << ": " << generated.data.accounts().size()
+                  << " accounts, " << generated.data.transactionCount() << " transactions, "
+                  << generated.labels.count() << " fraudulent (seed " << seed << ")\n";
         return 0;
     } catch (const argus::ArgusError& error) {
-        std::cerr << "Помилка: " << error.what() << '\n';
+        std::cerr << "Error: " << error.what() << '\n';
     } catch (const std::exception& error) {
-        std::cerr << "Некоректне зерно або неочікувана помилка: " << error.what() << '\n';
+        std::cerr << "Invalid seed or unexpected error: " << error.what() << '\n';
     }
     return 1;
 }

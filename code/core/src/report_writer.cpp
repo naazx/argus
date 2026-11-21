@@ -18,7 +18,7 @@ const Transaction& transactionOf(const Finding& finding, const TransactionSet& d
 {
     const Transaction* transaction = data.findTransaction(finding.transactionId);
     if (transaction == nullptr)
-        throw ValidationError("у звіті є транзакція " + finding.transactionId + ", якої немає в даних");
+        throw ValidationError("the report has transaction " + finding.transactionId + ", which is not in the data");
     return *transaction;
 }
 
@@ -37,11 +37,11 @@ void ReportWriter::write(const std::filesystem::path& file, const Report& report
 {
     std::ofstream output(file, std::ios::binary);
     if (!output.is_open())
-        throw FileError(file.string(), "не вдалося створити файл для запису");
+        throw FileError(file.string(), "cannot create the file for writing");
     writeTo(output, report, data);
     output.flush();
     if (!output.good())
-        throw FileError(file.string(), "помилка запису");
+        throw FileError(file.string(), "write error");
 }
 
 std::unique_ptr<ReportWriter> ReportWriter::forFile(const std::filesystem::path& file)
@@ -51,7 +51,7 @@ std::unique_ptr<ReportWriter> ReportWriter::forFile(const std::filesystem::path&
         return std::make_unique<CsvReportWriter>();
     if (extension == ".json")
         return std::make_unique<JsonReportWriter>();
-    throw ValidationError("невідомий формат звіту «" + extension + "»: підтримуються .csv і .json");
+    throw ValidationError("unknown report format '" + extension + "': .csv and .json are supported");
 }
 
 void CsvReportWriter::writeTo(std::ostream& out, const Report& report, const TransactionSet& data) const

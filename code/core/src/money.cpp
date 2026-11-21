@@ -19,7 +19,7 @@ bool isDigit(char c)
 
 Cents parseMoney(const std::string& text)
 {
-    const auto invalid = [&text] { return ValidationError("некоректна сума «" + text + "»"); };
+    const auto invalid = [&text] { return ValidationError("invalid amount '" + text + "'"); };
 
     std::size_t pos = 0;
     const bool negative = !text.empty() && text[0] == '-';

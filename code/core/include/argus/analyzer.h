@@ -33,9 +33,9 @@ public:
 
 private:
     std::vector<std::unique_ptr<Rule>> rules_;
-    std::vector<AnalysisObserver*> observers_; // не володіє
+    std::vector<AnalysisObserver*> observers_; // not owned
 
-    std::unique_ptr<TransactionSet> seen_; // лише вже перевірені транзакції
+    std::unique_ptr<TransactionSet> seen_; // only transactions already checked
     Report report_;
 };
 

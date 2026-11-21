@@ -5,14 +5,14 @@
 
 using namespace argus;
 
-TEST_CASE("parseTimestamp: відомі значення")
+TEST_CASE("parseTimestamp: known values")
 {
     CHECK(parseTimestamp("1970-01-01 00:00:00") == 0);
     CHECK(parseTimestamp("2026-01-01 00:00:00") == 1'767'225'600);
     CHECK(parseTimestamp("2026-03-01 09:15:00") == 1'772'356'500);
 }
 
-TEST_CASE("parseTimestamp: високосні роки")
+TEST_CASE("parseTimestamp: leap years")
 {
     CHECK_NOTHROW(parseTimestamp("2024-02-29 12:00:00"));
     CHECK_NOTHROW(parseTimestamp("2000-02-29 12:00:00"));
@@ -21,7 +21,7 @@ TEST_CASE("parseTimestamp: високосні роки")
     CHECK(parseTimestamp("2024-03-01 00:00:00") - parseTimestamp("2024-02-28 00:00:00") == 2 * 86'400);
 }
 
-TEST_CASE("parseTimestamp: граничні значення")
+TEST_CASE("parseTimestamp: boundary values")
 {
     CHECK_NOTHROW(parseTimestamp("2026-12-31 23:59:59"));
     CHECK_THROWS_AS(parseTimestamp("2026-04-31 10:00:00"), ValidationError);
@@ -31,7 +31,7 @@ TEST_CASE("parseTimestamp: граничні значення")
     CHECK_THROWS_AS(parseTimestamp("2026-03-01 10:60:00"), ValidationError);
 }
 
-TEST_CASE("parseTimestamp: некоректний формат")
+TEST_CASE("parseTimestamp: invalid format")
 {
     CHECK_THROWS_AS(parseTimestamp(""), ValidationError);
     CHECK_THROWS_AS(parseTimestamp("2026-03-01"), ValidationError);

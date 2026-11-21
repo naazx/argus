@@ -16,9 +16,9 @@ CompositeRule::CompositeRule(std::string name)
 void CompositeRule::add(std::unique_ptr<Rule> child, double weight)
 {
     if (!child)
-        throw ValidationError("правило «" + name() + "»: порожнє вкладене правило");
+        throw ValidationError("rule '" + name() + "': empty child rule");
     if (weight <= 0.0)
-        throw ValidationError("правило «" + name() + "»: вага має бути додатною");
+        throw ValidationError("rule '" + name() + "': weight must be positive");
     children_.push_back({std::move(child), weight});
 }
 
@@ -29,7 +29,7 @@ std::optional<Finding> CompositeRule::inspect(const Transaction& transaction, co
 
     std::vector<ChildResult> results;
     results.reserve(children_.size());
-    // питаємо всіх дітей, навіть якщо відповідь уже ясна: їм треба оновити пам'ять
+    // ask every child even when the answer is already clear: they must update their memory
     for (const Child& child : children_)
         results.push_back({child.weight, child.rule->inspect(transaction, history)});
     return combine(transaction, results);
@@ -92,7 +92,7 @@ WeightedRule::WeightedRule(std::string name, double threshold)
     , threshold_(threshold)
 {
     if (threshold_ <= 0.0 || threshold_ > 1.0)
-        throw ValidationError("поріг зваженого правила має бути в (0, 1]");
+        throw ValidationError("weighted rule threshold must be in (0, 1]");
 }
 
 std::optional<Finding> WeightedRule::combine(const Transaction& transaction, const std::vector<ChildResult>& results) const
@@ -109,7 +109,7 @@ std::optional<Finding> WeightedRule::combine(const Transaction& transaction, con
         return std::nullopt;
 
     char prefix[64];
-    std::snprintf(prefix, sizeof prefix, "зважена оцінка %.2f (поріг %.2f) — ", score, threshold_);
+    std::snprintf(prefix, sizeof prefix, "weighted score %.2f (threshold %.2f): ", score, threshold_);
     return makeFinding(transaction, score, prefix + joinReasons(results));
 }
 

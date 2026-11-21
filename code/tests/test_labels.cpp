@@ -10,7 +10,7 @@
 
 using namespace argus;
 
-TEST_CASE("Labels: додавання і пошук")
+TEST_CASE("Labels: adding and lookup")
 {
     Labels labels;
     CHECK(labels.empty());
@@ -25,7 +25,7 @@ TEST_CASE("Labels: додавання і пошук")
     CHECK(labels.scenarioOf("T3").empty());
 }
 
-TEST_CASE("Labels: некоректні мітки")
+TEST_CASE("Labels: invalid labels")
 {
     Labels labels;
     labels.add("T1", "card_testing");
@@ -35,7 +35,7 @@ TEST_CASE("Labels: некоректні мітки")
     CHECK(labels.count() == 1);
 }
 
-TEST_CASE("DatasetLoader: читання labels.csv")
+TEST_CASE("DatasetLoader: reading labels.csv")
 {
     const TempFile file("transaction_id,scenario\n"
                         "T1,card_testing\n"
@@ -54,20 +54,20 @@ TEST_CASE("DatasetLoader: читання labels.csv")
     CHECK(problems[1].line() == 4);
 }
 
-TEST_CASE("DatasetLoader: проблеми з labels.csv загалом")
+TEST_CASE("DatasetLoader: problems with the whole labels.csv")
 {
     std::vector<ParseError> problems;
 
-    SUBCASE("не той заголовок")
+    SUBCASE("wrong header")
     {
         const TempFile file("id,label\nT1,x\n", "labels.csv");
         CHECK_THROWS_AS(DatasetLoader().loadLabels(file.path(), problems), ParseError);
     }
-    SUBCASE("файлу немає")
+    SUBCASE("file is missing")
     {
         CHECK_THROWS_AS(DatasetLoader().loadLabels("/no/such/labels.csv", problems), FileError);
     }
-    SUBCASE("лише заголовок: міток немає, але це не помилка читання")
+    SUBCASE("header only: no labels, but not a read error")
     {
         const TempFile file("transaction_id,scenario\n", "labels.csv");
         CHECK(DatasetLoader().loadLabels(file.path(), problems).empty());

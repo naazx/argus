@@ -35,9 +35,9 @@ void forEachRow(CsvReader& reader, std::vector<ParseError>& problems, Handler ha
     }
 
     if (reader.empty())
-        problems.emplace_back(reader.fileName(), 0, "файл порожній");
+        problems.emplace_back(reader.fileName(), 0, "file is empty");
     else if (rowCount == 0)
-        problems.emplace_back(reader.fileName(), 0, "файл не містить жодного запису");
+        problems.emplace_back(reader.fileName(), 0, "file has no records");
 }
 
 } // namespace

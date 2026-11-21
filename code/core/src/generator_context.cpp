@@ -9,12 +9,12 @@
 namespace argus {
 
 GeneratorContext::GeneratorContext(unsigned seed, Timestamp start, Timestamp end)
-    : random_(seed) // те саме зерно — ті самі дані
+    : random_(seed) // same seed, same data
     , start_(start)
     , end_(end)
 {
     if (end_ <= start_)
-        throw ValidationError("кінець періоду генерації має бути пізніше за початок");
+        throw ValidationError("the generation period must end after it starts");
 }
 
 int GeneratorContext::randomInt(int min, int max)
@@ -68,7 +68,7 @@ AccountId GeneratorContext::pick(AccountKind kind, const AccountId& except)
     const std::vector<AccountId>& candidates = accountsOf(kind);
     const bool onlyExcept = candidates.size() == 1 && candidates.front() == except;
     if (candidates.empty() || onlyExcept)
-        throw ValidationError("немає рахунку типу " + formatAccountKind(kind) + " для вибору");
+        throw ValidationError("no " + formatAccountKind(kind) + " account to pick");
 
     while (true) {
         const AccountId& id = candidates[static_cast<std::size_t>(randomInt(0, static_cast<int>(candidates.size()) - 1))];

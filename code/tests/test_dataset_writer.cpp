@@ -38,12 +38,12 @@ TEST_CASE("DatasetWriter::quote")
 {
     CHECK(DatasetWriter::quote("ACC001") == "ACC001");
     CHECK(DatasetWriter::quote("") == "");
-    CHECK(DatasetWriter::quote("Коваль, Петро") == "\"Коваль, Петро\"");
-    CHECK(DatasetWriter::quote("ТОВ \"Сонях\"") == "\"ТОВ \"\"Сонях\"\"\"");
-    CHECK(DatasetWriter::quote(" пробіл") == "\" пробіл\"");
+    CHECK(DatasetWriter::quote("Koval, Petro") == "\"Koval, Petro\"");
+    CHECK(DatasetWriter::quote("Sunflower \"Agro\"") == "\"Sunflower \"\"Agro\"\"\"");
+    CHECK(DatasetWriter::quote(" space") == "\" space\"");
 }
 
-TEST_CASE("DatasetWriter: записане читається назад без втрат")
+TEST_CASE("DatasetWriter: what is written reads back losslessly")
 {
     const GeneratedData original = makeDefaultGenerator(5).generate();
     const TempDirectory dir;
@@ -68,7 +68,7 @@ TEST_CASE("DatasetWriter: записане читається назад без 
     CHECK(labels.all() == original.labels.all());
 }
 
-TEST_CASE("DatasetWriter: не вдалося записати")
+TEST_CASE("DatasetWriter: write fails")
 {
     const TempDirectory dir;
     std::filesystem::create_directories(dir.path());

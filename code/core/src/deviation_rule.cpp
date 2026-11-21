@@ -19,7 +19,7 @@ std::string formatDecimal(double value)
 
 } // namespace
 
-// алгоритм Велфорда: середнє і дисперсія за один прохід
+// Welford's algorithm: mean and variance in one pass
 void DeviationRule::RunningStats::add(double value)
 {
     ++count_;
@@ -34,11 +34,11 @@ double DeviationRule::RunningStats::standardDeviation() const
 }
 
 DeviationRule::DeviationRule(DeviationLimits limits)
-    : Rule("Відхилення")
+    : Rule("Deviation")
     , limits_(limits)
 {
     if (limits_.maxZScore <= 0.0 || limits_.minHistory < 2)
-        throw ValidationError("для правила відхилення потрібні поріг z > 0 і щонайменше 2 операції історії");
+        throw ValidationError("the deviation rule needs a z threshold > 0 and at least 2 transactions of history");
 }
 
 std::optional<Finding> DeviationRule::inspect(const Transaction& transaction, const TransactionHistory&)
@@ -51,14 +51,14 @@ std::optional<Finding> DeviationRule::inspect(const Transaction& transaction, co
 
     std::optional<Finding> finding;
     const double deviation = stats.standardDeviation();
-    // σ = 0 (усі суми однакові) — z не визначена, не спрацьовуємо
+    // σ = 0 (all amounts equal): z is undefined, do not fire
     if (stats.count() >= limits_.minHistory && deviation > 0.0) {
         const double z = (amount - stats.mean()) / deviation;
         if (z > limits_.maxZScore) {
             const auto mean = static_cast<Cents>(std::llround(stats.mean()));
             finding = makeFinding(transaction, z / (2.0 * limits_.maxZScore),
-                "сума " + formatMoney(transaction.amount()) + " на " + formatDecimal(z)
-                    + " стандартних відхилень вища за звичну " + formatMoney(mean) + " (допустимо до "
+                "amount " + formatMoney(transaction.amount()) + " is " + formatDecimal(z)
+                    + " standard deviations above the usual " + formatMoney(mean) + " (allowed up to "
                     + formatDecimal(limits_.maxZScore) + ")");
         }
     }

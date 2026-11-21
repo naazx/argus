@@ -8,11 +8,11 @@
 namespace argus {
 
 CycleRule::CycleRule(CycleLimits limits)
-    : Rule("Цикл")
+    : Rule("Cycle")
     , limits_(limits)
 {
     if (limits_.maxLength < 3 || limits_.window <= 0)
-        throw ValidationError("для правила циклів потрібні щонайменше 3 рахунки в колі і додатне вікно");
+        throw ValidationError("the cycle rule needs at least 3 accounts in a cycle and a positive window");
 }
 
 std::optional<Finding> CycleRule::inspect(const Transaction& transaction, const TransactionHistory& history)
@@ -32,16 +32,16 @@ std::optional<Finding> CycleRule::inspect(const Transaction& transaction, const 
 
     const double score = 1.0 - 0.5 * static_cast<double>(duration) / static_cast<double>(limits_.window);
     return makeFinding(transaction, score,
-        "гроші пройшли по колу " + route + " за " + std::to_string(duration / 60) + " хв");
+        "money went around the cycle " + route + " in " + std::to_string(duration / 60) + " min");
 }
 
-// пошук у глибину з поверненням назад
+// depth-first search with backtracking
 bool CycleRule::search(const TransactionHistory& history, std::vector<AccountId>& path, const AccountId& target,
     Timestamp notBefore, Timestamp& firstTime) const
 {
     const TransactionHistory::TransactionList& edges = history.outgoing(path.back());
 
-    // історія впорядкована за часом: перший переказ не раніше notBefore
+    // history is ordered by time: the first transfer is not earlier than notBefore
     auto it = std::lower_bound(edges.begin(), edges.end(), notBefore,
         [](const Transaction* edge, Timestamp time) { return edge->timestamp() < time; });
 

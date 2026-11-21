@@ -17,7 +17,7 @@ std::ofstream openForWriting(const std::filesystem::path& file)
 {
     std::ofstream output(file, std::ios::binary);
     if (!output.is_open())
-        throw FileError(file.string(), "не вдалося створити файл для запису");
+        throw FileError(file.string(), "cannot create the file for writing");
     return output;
 }
 
@@ -25,7 +25,7 @@ void requireWritten(std::ofstream& output, const std::filesystem::path& file)
 {
     output.flush();
     if (!output.good())
-        throw FileError(file.string(), "помилка запису");
+        throw FileError(file.string(), "write error");
 }
 
 } // namespace
@@ -51,7 +51,7 @@ void DatasetWriter::write(const std::filesystem::path& directory, const Transact
     std::error_code error;
     std::filesystem::create_directories(directory, error);
     if (error)
-        throw FileError(directory.string(), "не вдалося створити папку: " + error.message());
+        throw FileError(directory.string(), "cannot create the folder: " + error.message());
 
     writeAccounts(directory / "accounts.csv", data);
     writeTransactions(directory / "transactions.csv", data);

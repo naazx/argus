@@ -10,7 +10,7 @@ AccountTakeoverScenario::AccountTakeoverScenario()
 void AccountTakeoverScenario::inject(GeneratorContext& context) const
 {
     const AccountId victim = context.pick(AccountKind::Personal);
-    const AccountId thief = context.addScenarioAccount("X", "Невідомий одержувач", AccountKind::Personal);
+    const AccountId thief = context.addScenarioAccount("X", "Unknown recipient", AccountKind::Personal);
 
     const Timestamp middle = context.start() + (context.end() - context.start()) / 2;
     Timestamp time = context.randomTime(middle, context.end() - 3'600);

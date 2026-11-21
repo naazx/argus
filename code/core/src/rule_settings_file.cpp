@@ -16,7 +16,7 @@ namespace {
 const JsonValue* field(const JsonValue& object, const std::string& section, const std::string& key)
 {
     if (object.type() != JsonValue::Type::Object)
-        throw ValidationError("розділ «" + section + "» має бути об'єктом");
+        throw ValidationError("section '" + section + "' must be an object");
     return object.find(key);
 }
 
@@ -24,7 +24,7 @@ void readBool(const JsonValue& object, const std::string& section, const std::st
 {
     if (const JsonValue* value = field(object, section, key)) {
         if (value->type() != JsonValue::Type::Bool)
-            throw ValidationError(section + "." + key + ": очікувалось true або false");
+            throw ValidationError(section + "." + key + ": expected true or false");
         target = value->asBool();
     }
 }
@@ -33,7 +33,7 @@ void readDouble(const JsonValue& object, const std::string& section, const std::
 {
     if (const JsonValue* value = field(object, section, key)) {
         if (value->type() != JsonValue::Type::Number)
-            throw ValidationError(section + "." + key + ": очікувалось число");
+            throw ValidationError(section + "." + key + ": expected a number");
         target = value->asNumber();
     }
 }
@@ -45,10 +45,10 @@ void readInteger(const JsonValue& object, const std::string& section, const std:
     if (value == nullptr)
         return;
     if (value->type() != JsonValue::Type::Number)
-        throw ValidationError(section + "." + key + ": очікувалось число");
+        throw ValidationError(section + "." + key + ": expected a number");
     const double number = value->asNumber();
     if (number < 0 || std::floor(number) != number || number > static_cast<double>(std::numeric_limits<Integer>::max()))
-        throw ValidationError(section + "." + key + ": очікувалось невід'ємне ціле число");
+        throw ValidationError(section + "." + key + ": expected a non-negative integer");
     target = static_cast<Integer>(number);
 }
 
@@ -56,7 +56,7 @@ void readMoney(const JsonValue& object, const std::string& section, const std::s
 {
     if (const JsonValue* value = field(object, section, key)) {
         if (value->type() != JsonValue::Type::String)
-            throw ValidationError(section + "." + key + ": суму треба писати рядком, наприклад \"10000.00\"");
+            throw ValidationError(section + "." + key + ": write the amount as a string, for example \"10000.00\"");
         target = parseMoney(value->asString());
     }
 }
@@ -109,7 +109,7 @@ JsonValue RuleSettingsFile::toJson(const RuleSettings& s)
 RuleSettings RuleSettingsFile::fromJson(const JsonValue& root)
 {
     if (root.type() != JsonValue::Type::Object)
-        throw ValidationError("файл налаштувань має містити об'єкт { … }");
+        throw ValidationError("the settings file must contain an object { … }");
 
     RuleSettings s;
 
@@ -146,18 +146,18 @@ void RuleSettingsFile::save(const std::filesystem::path& file, const RuleSetting
 {
     std::ofstream output(file, std::ios::binary);
     if (!output.is_open())
-        throw FileError(file.string(), "не вдалося створити файл для запису");
+        throw FileError(file.string(), "cannot create the file for writing");
     output << toJson(settings).dump();
     output.flush();
     if (!output.good())
-        throw FileError(file.string(), "помилка запису");
+        throw FileError(file.string(), "write error");
 }
 
 RuleSettings RuleSettingsFile::load(const std::filesystem::path& file) const
 {
     std::ifstream input(file, std::ios::binary);
     if (!input.is_open())
-        throw FileError(file.string(), std::filesystem::exists(file) ? "немає доступу" : "файл не знайдено");
+        throw FileError(file.string(), std::filesystem::exists(file) ? "permission denied" : "file not found");
     const std::string text((std::istreambuf_iterator<char>(input)), std::istreambuf_iterator<char>());
     return fromJson(JsonValue::parse(text, file.filename().string()));
 }

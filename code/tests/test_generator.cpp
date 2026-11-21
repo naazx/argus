@@ -30,7 +30,7 @@ public:
 
     void inject(GeneratorContext& context) const override
     {
-        const AccountId thief = context.addScenarioAccount("X", "Шахрай", AccountKind::Personal);
+        const AccountId thief = context.addScenarioAccount("X", "Fraudster", AccountKind::Personal);
         addFraud(context, context.end() - 10, context.pick(AccountKind::Personal), thief, 500'00,
             TransactionType::Transfer);
     }
@@ -38,12 +38,12 @@ public:
 
 } // namespace
 
-TEST_CASE("GeneratorContext: рахунки і вибір")
+TEST_CASE("GeneratorContext: accounts and picking")
 {
     GeneratorContext context(1, 0, 100);
-    const AccountId p1 = context.addAccount("P", "А", AccountKind::Personal);
-    const AccountId p2 = context.addAccount("P", "Б", AccountKind::Personal);
-    const AccountId x1 = context.addScenarioAccount("X", "В", AccountKind::Personal);
+    const AccountId p1 = context.addAccount("P", "A", AccountKind::Personal);
+    const AccountId p2 = context.addAccount("P", "B", AccountKind::Personal);
+    const AccountId x1 = context.addScenarioAccount("X", "C", AccountKind::Personal);
 
     CHECK(p1 == "P001");
     CHECK(p2 == "P002");
@@ -56,11 +56,11 @@ TEST_CASE("GeneratorContext: рахунки і вибір")
     CHECK_THROWS_AS(GeneratorContext(1, 100, 100), ValidationError);
 }
 
-TEST_CASE("GeneratorContext: build упорядковує за часом і ставить мітки")
+TEST_CASE("GeneratorContext: build sorts by time and sets labels")
 {
     GeneratorContext context(1, 0, 100);
-    const AccountId a = context.addAccount("P", "А", AccountKind::Personal);
-    const AccountId b = context.addAccount("P", "Б", AccountKind::Personal);
+    const AccountId a = context.addAccount("P", "A", AccountKind::Personal);
+    const AccountId b = context.addAccount("P", "B", AccountKind::Personal);
     context.addTransaction({50, a, b, 100, TransactionType::Transfer, "fraud"});
     context.addTransaction({10, b, a, 200, TransactionType::Transfer, ""});
 
@@ -72,7 +72,7 @@ TEST_CASE("GeneratorContext: build упорядковує за часом і с�
     CHECK(result.labels.scenarioOf("G000002") == "fraud");
 }
 
-TEST_CASE("DataGenerator: те саме зерно — ті самі дані")
+TEST_CASE("DataGenerator: same seed, same data")
 {
     const GeneratedData first = DataGenerator(smallSettings(7)).generate();
     const GeneratedData second = DataGenerator(smallSettings(7)).generate();
@@ -90,7 +90,7 @@ TEST_CASE("DataGenerator: те саме зерно — ті самі дані")
     CHECK(differs);
 }
 
-TEST_CASE("DataGenerator: звичайні дані без шахрайства")
+TEST_CASE("DataGenerator: normal data without fraud")
 {
     const GeneratedData result = DataGenerator(smallSettings()).generate();
 
@@ -100,7 +100,7 @@ TEST_CASE("DataGenerator: звичайні дані без шахрайства"
     CHECK(result.data.outgoing("S001").empty());
 }
 
-TEST_CASE("DataGenerator: сценарії вбудовуються з мітками")
+TEST_CASE("DataGenerator: scenarios are injected with labels")
 {
     DataGenerator generator(smallSettings());
     generator.addScenario(std::make_unique<OneTransferScenario>(), 3);
@@ -112,7 +112,7 @@ TEST_CASE("DataGenerator: сценарії вбудовуються з мітк�
         CHECK(label.second == "one_transfer");
 }
 
-TEST_CASE("DataGenerator: некоректні налаштування")
+TEST_CASE("DataGenerator: invalid settings")
 {
     GeneratorSettings settings = smallSettings();
     settings.people = 1;

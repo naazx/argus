@@ -58,7 +58,7 @@ unsigned readDigits(const std::string& text, std::size_t pos, std::size_t count)
     unsigned value = 0;
     for (std::size_t i = pos; i < pos + count; ++i) {
         if (!std::isdigit(static_cast<unsigned char>(text[i])))
-            throw ValidationError("некоректний час «" + text + "», очікується YYYY-MM-DD HH:MM:SS");
+            throw ValidationError("invalid time '" + text + "', expected YYYY-MM-DD HH:MM:SS");
         value = value * 10 + static_cast<unsigned>(text[i] - '0');
     }
     return value;
@@ -71,7 +71,7 @@ Timestamp parseTimestamp(const std::string& text)
     const bool separatorsOk = text.size() == 19 && text[4] == '-' && text[7] == '-' && text[10] == ' '
         && text[13] == ':' && text[16] == ':';
     if (!separatorsOk)
-        throw ValidationError("некоректний час «" + text + "», очікується YYYY-MM-DD HH:MM:SS");
+        throw ValidationError("invalid time '" + text + "', expected YYYY-MM-DD HH:MM:SS");
 
     const CivilDate date{readDigits(text, 0, 4), readDigits(text, 5, 2), readDigits(text, 8, 2)};
     const unsigned hour = readDigits(text, 11, 2);
@@ -79,9 +79,9 @@ Timestamp parseTimestamp(const std::string& text)
     const unsigned second = readDigits(text, 17, 2);
 
     if (date.month < 1 || date.month > 12 || date.day < 1 || date.day > daysInMonth(date.year, date.month))
-        throw ValidationError("дати «" + text.substr(0, 10) + "» не існує");
+        throw ValidationError("date '" + text.substr(0, 10) + "' does not exist");
     if (hour > 23 || minute > 59 || second > 59)
-        throw ValidationError("часу «" + text.substr(11) + "» не існує");
+        throw ValidationError("time '" + text.substr(11) + "' does not exist");
 
     return daysFromCivil(date) * kSecondsPerDay + hour * 3600 + minute * 60 + second;
 }

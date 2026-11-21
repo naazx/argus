@@ -42,7 +42,7 @@ private:
     std::unordered_map<AccountId, Account> accounts_;
     std::unordered_map<AccountId, TransactionList> outgoing_;
     std::unordered_map<AccountId, TransactionList> incoming_;
-    std::unordered_map<std::string, const Transaction*> byId_; // deque не переміщує елементи, вказівники живі
+    std::unordered_map<std::string, const Transaction*> byId_; // deque never moves elements, so the pointers stay valid
 };
 
 } // namespace argus

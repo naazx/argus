@@ -1,6 +1,6 @@
 include(FetchContent)
 
-# doctest — один заголовок, тому лише завантажуємо файли
+# doctest is a single header, so we only download it
 FetchContent_Declare(doctest
     URL https://github.com/doctest/doctest/archive/refs/tags/v2.4.12.tar.gz
     DOWNLOAD_EXTRACT_TIMESTAMP TRUE

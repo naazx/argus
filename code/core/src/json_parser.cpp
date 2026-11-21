@@ -29,14 +29,14 @@ JsonValue JsonParser::parse()
     JsonValue value = parseValue(0);
     skipWhitespace();
     if (!atEnd())
-        fail("зайві символи після кінця JSON");
+        fail("unexpected characters after the end of JSON");
     return value;
 }
 
 JsonValue JsonParser::parseValue(int depth)
 {
-    if (depth > kMaxDepth) // щоб глибокий JSON не переповнив стек
-        fail("занадто глибоке вкладення");
+    if (depth > kMaxDepth) // so that deeply nested JSON cannot overflow the stack
+        fail("nesting is too deep");
 
     switch (peek()) {
     case '{': return parseObject(depth + 1);
@@ -48,7 +48,7 @@ JsonValue JsonParser::parseValue(int depth)
     default:
         if (peek() == '-' || isDigit(peek()))
             return parseNumber();
-        fail(atEnd() ? "несподіваний кінець тексту" : std::string("несподіваний символ «") + peek() + "»");
+        fail(atEnd() ? "unexpected end of text" : std::string("unexpected character '") + peek() + "'");
     }
 }
 
@@ -64,10 +64,10 @@ JsonValue JsonParser::parseObject(int depth)
     while (true) {
         skipWhitespace();
         if (peek() != '"')
-            fail("очікувалась назва поля в лапках");
+            fail("expected a field name in quotes");
         const std::string key = parseString();
         if (object.find(key) != nullptr)
-            fail("поле «" + key + "» повторюється");
+            fail("duplicate field '" + key + "'");
         skipWhitespace();
         expect(':');
         skipWhitespace();
@@ -110,18 +110,18 @@ std::string JsonParser::parseString()
     std::string result;
     while (true) {
         if (atEnd())
-            fail("рядок не закрито лапками");
+            fail("unterminated string");
         const char c = text_[pos_++];
         if (c == '"')
             return result;
         if (static_cast<unsigned char>(c) < 0x20)
-            fail("керівний символ усередині рядка (кінець рядка треба писати як \\n)");
+            fail("control character inside a string (write a line break as \\n)");
         if (c != '\\') {
             result += c;
             continue;
         }
         if (atEnd())
-            fail("рядок не закрито лапками");
+            fail("unterminated string");
         switch (text_[pos_++]) {
         case '"': result += '"'; break;
         case '\\': result += '\\'; break;
@@ -135,21 +135,21 @@ std::string JsonParser::parseString()
             unsigned code = parseHex4();
             if (code >= 0xD800 && code <= 0xDBFF) {
                 if (text_.compare(pos_, 2, "\\u") != 0)
-                    fail("після старшого сурогату має йти молодший \\uDC00–\\uDFFF");
+                    fail("a high surrogate must be followed by a low one \\uDC00–\\uDFFF");
                 pos_ += 2;
                 const unsigned low = parseHex4();
                 if (low < 0xDC00 || low > 0xDFFF)
-                    fail("некоректна сурогатна пара");
+                    fail("invalid surrogate pair");
                 code = 0x10000 + ((code - 0xD800) << 10) + (low - 0xDC00);
             } else if (code >= 0xDC00 && code <= 0xDFFF) {
-                fail("молодший сурогат без старшого");
+                fail("low surrogate without a high one");
             }
             appendUtf8(result, code);
             break;
         }
         default:
             --pos_;
-            fail("невідома послідовність екранування");
+            fail("unknown escape sequence");
         }
     }
 }
@@ -159,7 +159,7 @@ unsigned JsonParser::parseHex4()
     unsigned value = 0;
     for (int i = 0; i < 4; ++i) {
         if (atEnd())
-            fail("незавершене \\u");
+            fail("incomplete \\u");
         const char c = text_[pos_++];
         value <<= 4;
         if (isDigit(c))
@@ -169,7 +169,7 @@ unsigned JsonParser::parseHex4()
         else if (c >= 'A' && c <= 'F')
             value |= static_cast<unsigned>(c - 'A' + 10);
         else
-            fail("після \\u мають іти 4 шістнадцяткові цифри");
+            fail("\\u must be followed by 4 hex digits");
     }
     return value;
 }
@@ -204,12 +204,12 @@ JsonValue JsonParser::parseNumber()
         while (isDigit(peek()))
             ++pos_;
     } else {
-        fail("після «-» має йти цифра");
+        fail("'-' must be followed by a digit");
     }
     if (peek() == '.') {
         ++pos_;
         if (!isDigit(peek()))
-            fail("після крапки в числі має йти цифра");
+            fail("the decimal point must be followed by a digit");
         while (isDigit(peek()))
             ++pos_;
     }
@@ -218,7 +218,7 @@ JsonValue JsonParser::parseNumber()
         if (peek() == '+' || peek() == '-')
             ++pos_;
         if (!isDigit(peek()))
-            fail("в експоненті числа має бути цифра");
+            fail("the exponent must contain a digit");
         while (isDigit(peek()))
             ++pos_;
     }
@@ -228,7 +228,7 @@ JsonValue JsonParser::parseNumber()
     try {
         return JsonValue(value);
     } catch (const ValidationError&) {
-        fail("число «" + number + "» завелике");
+        fail("number '" + number + "' is too large");
     }
 }
 
@@ -236,7 +236,7 @@ JsonValue JsonParser::parseLiteral(const char* word, JsonValue value)
 {
     const std::size_t length = std::strlen(word);
     if (text_.compare(pos_, length, word) != 0)
-        fail(std::string("очікувалось «") + word + "»");
+        fail(std::string("expected '") + word + "'");
     pos_ += length;
     return value;
 }
@@ -250,8 +250,8 @@ void JsonParser::skipWhitespace()
 void JsonParser::expect(char c)
 {
     if (peek() != c) {
-        fail(atEnd() ? std::string("несподіваний кінець тексту, очікувалось «") + c + "»"
-                     : std::string("очікувалось «") + c + "», а знайдено «" + peek() + "»");
+        fail(atEnd() ? std::string("unexpected end of text, expected '") + c + "'"
+                     : std::string("expected '") + c + "', found '" + peek() + "'");
     }
     ++pos_;
 }
@@ -268,7 +268,7 @@ void JsonParser::fail(const std::string& reason) const
             ++column;
         }
     }
-    throw ParseError(source_, line, "стовпчик " + std::to_string(column) + ": " + reason);
+    throw ParseError(source_, line, "column " + std::to_string(column) + ": " + reason);
 }
 
 } // namespace argus

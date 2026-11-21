@@ -15,11 +15,11 @@ const char* typeName(JsonValue::Type type)
 {
     switch (type) {
     case JsonValue::Type::Null: return "null";
-    case JsonValue::Type::Bool: return "логічне значення";
-    case JsonValue::Type::Number: return "число";
-    case JsonValue::Type::String: return "рядок";
-    case JsonValue::Type::Array: return "масив";
-    case JsonValue::Type::Object: return "об'єкт";
+    case JsonValue::Type::Bool: return "boolean";
+    case JsonValue::Type::Number: return "number";
+    case JsonValue::Type::String: return "string";
+    case JsonValue::Type::Array: return "array";
+    case JsonValue::Type::Object: return "object";
     }
     return "?";
 }
@@ -70,7 +70,7 @@ JsonValue::JsonValue(double value)
     , number_(value)
 {
     if (!std::isfinite(value))
-        throw ValidationError("у JSON немає нескінченності й NaN");
+        throw ValidationError("JSON has no infinity or NaN");
 }
 
 JsonValue::JsonValue(int value)
@@ -116,42 +116,42 @@ JsonValue JsonValue::object()
 void JsonValue::requireType(Type expected, const char* what) const
 {
     if (type_ != expected)
-        throw ValidationError(std::string("очікувалось ") + what + ", а знайдено " + typeName(type_));
+        throw ValidationError(std::string("expected ") + what + ", found " + typeName(type_));
 }
 
 bool JsonValue::asBool() const
 {
-    requireType(Type::Bool, "логічне значення");
+    requireType(Type::Bool, "boolean");
     return bool_;
 }
 
 double JsonValue::asNumber() const
 {
-    requireType(Type::Number, "число");
+    requireType(Type::Number, "number");
     return number_;
 }
 
 const std::string& JsonValue::asString() const
 {
-    requireType(Type::String, "рядок");
+    requireType(Type::String, "string");
     return string_;
 }
 
 void JsonValue::push(JsonValue value)
 {
-    requireType(Type::Array, "масив");
+    requireType(Type::Array, "array");
     items_.push_back(std::move(value));
 }
 
 const std::vector<JsonValue>& JsonValue::items() const
 {
-    requireType(Type::Array, "масив");
+    requireType(Type::Array, "array");
     return items_;
 }
 
 void JsonValue::set(const std::string& key, JsonValue value)
 {
-    requireType(Type::Object, "об'єкт");
+    requireType(Type::Object, "object");
     for (std::size_t i = 0; i < keys_.size(); ++i) {
         if (keys_[i] == key) {
             items_[i] = std::move(value);
@@ -164,7 +164,7 @@ void JsonValue::set(const std::string& key, JsonValue value)
 
 const JsonValue* JsonValue::find(const std::string& key) const
 {
-    requireType(Type::Object, "об'єкт");
+    requireType(Type::Object, "object");
     for (std::size_t i = 0; i < keys_.size(); ++i) {
         if (keys_[i] == key)
             return &items_[i];
@@ -174,7 +174,7 @@ const JsonValue* JsonValue::find(const std::string& key) const
 
 const std::vector<std::string>& JsonValue::keys() const
 {
-    requireType(Type::Object, "об'єкт");
+    requireType(Type::Object, "object");
     return keys_;
 }
 

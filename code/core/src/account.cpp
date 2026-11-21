@@ -24,7 +24,7 @@ AccountKind parseAccountKind(const std::string& text)
         return AccountKind::Business;
     if (text == "merchant")
         return AccountKind::Merchant;
-    throw ValidationError("невідомий тип рахунку «" + text + "» (очікується personal, business або merchant)");
+    throw ValidationError("unknown account kind '" + text + "' (expected personal, business or merchant)");
 }
 
 Account::Account(AccountId id, std::string owner, AccountKind kind)
@@ -33,9 +33,9 @@ Account::Account(AccountId id, std::string owner, AccountKind kind)
     , kind_(kind)
 {
     if (id_.empty())
-        throw ValidationError("порожній ідентифікатор рахунку");
+        throw ValidationError("empty account id");
     if (owner_.empty())
-        throw ValidationError("рахунок " + id_ + ": не вказано власника");
+        throw ValidationError("account " + id_ + ": owner is missing");
 }
 
 } // namespace argus

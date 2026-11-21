@@ -28,7 +28,7 @@ struct ScenarioCoverage {
 
 class Evaluator {
 public:
-    static inline const std::string kAllRules = "Усі правила разом";
+    static inline const std::string kAllRules = "All rules combined";
 
     std::vector<RuleQuality> evaluate(const Report& report, const Labels& labels) const;
 

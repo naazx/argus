@@ -11,7 +11,7 @@ void TransactionSet::addAccount(Account account)
 {
     const AccountId id = account.id();
     if (!accounts_.emplace(id, std::move(account)).second)
-        throw ValidationError("рахунок " + id + " уже існує");
+        throw ValidationError("account " + id + " already exists");
 }
 
 void TransactionSet::add(Transaction transaction)
@@ -29,10 +29,10 @@ void TransactionSet::add(Transaction transaction)
 void TransactionSet::checkCanAdd(const Transaction& transaction) const
 {
     if (byId_.count(transaction.id()) != 0)
-        throw ValidationError("транзакція " + transaction.id() + " уже існує");
+        throw ValidationError("transaction " + transaction.id() + " already exists");
     if (!transactions_.empty() && transaction.timestamp() < transactions_.back().timestamp())
-        throw ValidationError("транзакція " + transaction.id() + " (" + formatTimestamp(transaction.timestamp())
-            + ") раніша за попередню (" + formatTimestamp(transactions_.back().timestamp()) + ")");
+        throw ValidationError("transaction " + transaction.id() + " (" + formatTimestamp(transaction.timestamp())
+            + ") is earlier than the previous one (" + formatTimestamp(transactions_.back().timestamp()) + ")");
     if (!transaction.from().empty())
         requireKnownAccount(transaction.from(), transaction);
     if (!transaction.to().empty())
@@ -64,7 +64,7 @@ const TransactionHistory::TransactionList& TransactionSet::incoming(const Accoun
 void TransactionSet::requireKnownAccount(const AccountId& id, const Transaction& transaction) const
 {
     if (accounts_.count(id) == 0)
-        throw ValidationError("транзакція " + transaction.id() + ": невідомий рахунок " + id);
+        throw ValidationError("transaction " + transaction.id() + ": unknown account " + id);
 }
 
 const TransactionHistory::TransactionList& TransactionSet::listOrEmpty(

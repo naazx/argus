@@ -9,13 +9,13 @@ namespace argus {
 void Labels::add(std::string transactionId, std::string scenario)
 {
     if (transactionId.empty())
-        throw ValidationError("мітка без ідентифікатора транзакції");
+        throw ValidationError("label without a transaction id");
     if (scenario.empty())
-        throw ValidationError("транзакція " + transactionId + ": не вказано сценарій");
+        throw ValidationError("transaction " + transactionId + ": scenario is missing");
 
     const std::string id = transactionId;
     if (!scenarioById_.emplace(std::move(transactionId), std::move(scenario)).second)
-        throw ValidationError("транзакція " + id + " уже позначена");
+        throw ValidationError("transaction " + id + " is already labeled");
 }
 
 bool Labels::isFraud(const std::string& transactionId) const

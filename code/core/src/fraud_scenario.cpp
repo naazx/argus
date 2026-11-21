@@ -10,7 +10,7 @@ FraudScenario::FraudScenario(std::string name)
     : name_(std::move(name))
 {
     if (name_.empty())
-        throw ValidationError("сценарій без назви");
+        throw ValidationError("scenario without a name");
 }
 
 void FraudScenario::addFraud(GeneratorContext& context, Timestamp time, const AccountId& from, const AccountId& to,

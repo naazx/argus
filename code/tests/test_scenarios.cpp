@@ -19,9 +19,9 @@ std::vector<const Transaction*> inject(const FraudScenario& scenario, GeneratedD
 {
     GeneratorContext context(3, 0, 10 * 86'400);
     for (int i = 0; i < 5; ++i)
-        context.addAccount("P", "Клієнт", AccountKind::Personal);
-    context.addAccount("B", "Компанія", AccountKind::Business);
-    context.addAccount("S", "Магазин", AccountKind::Merchant);
+        context.addAccount("P", "Customer", AccountKind::Personal);
+    context.addAccount("B", "Company", AccountKind::Business);
+    context.addAccount("S", "Shop", AccountKind::Merchant);
     scenario.inject(context);
     out = context.build();
 
@@ -35,7 +35,7 @@ std::vector<const Transaction*> inject(const FraudScenario& scenario, GeneratedD
 
 } // namespace
 
-TEST_CASE("CardTestingScenario: дрібні покупки, потім велика, в одному магазині")
+TEST_CASE("CardTestingScenario: small purchases, then a large one, at one shop")
 {
     GeneratedData data;
     const auto fraud = inject(CardTestingScenario(), data);
@@ -51,7 +51,7 @@ TEST_CASE("CardTestingScenario: дрібні покупки, потім вели
     CHECK(fraud[3]->timestamp() - fraud[0]->timestamp() < 60);
 }
 
-TEST_CASE("AccountTakeoverScenario: великий переказ на новий рахунок")
+TEST_CASE("AccountTakeoverScenario: a large transfer to a new account")
 {
     GeneratedData data;
     const auto fraud = inject(AccountTakeoverScenario(), data);
@@ -65,7 +65,7 @@ TEST_CASE("AccountTakeoverScenario: великий переказ на нови�
     }
 }
 
-TEST_CASE("MoneyMuleScenario: гроші приходять і швидко розходяться")
+TEST_CASE("MoneyMuleScenario: money comes in and quickly goes out")
 {
     GeneratedData data;
     const auto fraud = inject(MoneyMuleScenario(), data);
@@ -83,7 +83,7 @@ TEST_CASE("MoneyMuleScenario: гроші приходять і швидко ро
     CHECK(fraud.front()->amount() - sentOut < static_cast<Cents>(fraud.size()));
 }
 
-TEST_CASE("CycleLaunderingScenario: два кола між новими рахунками, суми під лімітом")
+TEST_CASE("CycleLaunderingScenario: two laps between new accounts, amounts under the limit")
 {
     GeneratedData data;
     const auto fraud = inject(CycleLaunderingScenario(), data);
@@ -103,7 +103,7 @@ TEST_CASE("CycleLaunderingScenario: два кола між новими раху
     CHECK(fraud[ring - 1]->to() == fraud[0]->from());
 }
 
-TEST_CASE("makeDefaultGenerator: усі сценарії присутні")
+TEST_CASE("makeDefaultGenerator: all scenarios are present")
 {
     const GeneratedData data = makeDefaultGenerator(42).generate();
 

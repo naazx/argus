@@ -21,7 +21,7 @@ std::string parseError(const std::string& text)
 
 } // namespace
 
-TEST_CASE("JSON: прості значення")
+TEST_CASE("JSON: simple values")
 {
     CHECK(JsonValue::parse("null").isNull());
     CHECK(JsonValue::parse("true").asBool());
@@ -32,7 +32,7 @@ TEST_CASE("JSON: прості значення")
     CHECK(JsonValue::parse("\"Привіт\"").asString() == "Привіт");
 }
 
-TEST_CASE("JSON: вкладені об'єкти й масиви")
+TEST_CASE("JSON: nested objects and arrays")
 {
     const JsonValue root = JsonValue::parse(R"({
         "name": "Argus",
@@ -50,19 +50,19 @@ TEST_CASE("JSON: вкладені об'єкти й масиви")
     CHECK(root.keys() == std::vector<std::string>{"name", "rules", "empty", "list"});
 }
 
-TEST_CASE("JSON: екранування і Unicode")
+TEST_CASE("JSON: escapes and Unicode")
 {
     CHECK(JsonValue::parse(R"("a\"b\\c\/d\n")").asString() == "a\"b\\c/d\n");
     CHECK(JsonValue::parse(R"("\u0444")").asString() == "ф");
     CHECK(JsonValue::parse(R"("\ud83d\ude00")").asString() == "\xF0\x9F\x98\x80");
 }
 
-TEST_CASE("JSON: помилки з місцем")
+TEST_CASE("JSON: errors with position")
 {
-    CHECK(parseError("{\"a\": 1,}") == "test.json:1: стовпчик 9: очікувалась назва поля в лапках");
-    CHECK(parseError("[1, 2\n, 3") == "test.json:2: стовпчик 4: несподіваний кінець тексту, очікувалось «]»");
-    CHECK(parseError("{\"ключ\": tru}") == "test.json:1: стовпчик 10: очікувалось «true»");
-    CHECK(parseError("\"не закрито") != "");
+    CHECK(parseError("{\"a\": 1,}") == "test.json:1: column 9: expected a field name in quotes");
+    CHECK(parseError("[1, 2\n, 3") == "test.json:2: column 4: unexpected end of text, expected ']'");
+    CHECK(parseError("{\"ключ\": tru}") == "test.json:1: column 10: expected 'true'");
+    CHECK(parseError("\"not closed") != "");
     CHECK(parseError("01") != "");
     CHECK(parseError("+1") != "");
     CHECK(parseError(".5") != "");
@@ -76,7 +76,7 @@ TEST_CASE("JSON: помилки з місцем")
     CHECK(parseError(std::string(50, '[') + std::string(50, ']')) == "");
 }
 
-TEST_CASE("JSON: тип не той")
+TEST_CASE("JSON: wrong type")
 {
     const JsonValue number = JsonValue::parse("5");
     CHECK_THROWS_AS(number.asString(), ValidationError);
@@ -84,10 +84,10 @@ TEST_CASE("JSON: тип не той")
     CHECK_THROWS_AS(number.find("a"), ValidationError);
 }
 
-TEST_CASE("JSON: запис і читання назад")
+TEST_CASE("JSON: write and read back")
 {
     JsonValue root = JsonValue::object();
-    root.set("text", "лапки \" і\nновий рядок");
+    root.set("text", "quote \" and\na new line");
     root.set("integer", 10);
     root.set("fraction", 0.1);
     root.set("big", 1234567890123LL);
@@ -95,7 +95,7 @@ TEST_CASE("JSON: запис і читання назад")
     root.set("nothing", JsonValue());
     JsonValue list = JsonValue::array();
     list.push(1);
-    list.push("два");
+    list.push("two");
     root.set("list", list);
     root.set("integer", 11);
 
@@ -103,11 +103,11 @@ TEST_CASE("JSON: запис і читання назад")
     CHECK(text.find("\"integer\": 11,") != std::string::npos);
 
     const JsonValue back = JsonValue::parse(text);
-    CHECK(back.find("text")->asString() == "лапки \" і\nновий рядок");
+    CHECK(back.find("text")->asString() == "quote \" and\na new line");
     CHECK(back.find("integer")->asNumber() == 11);
     CHECK(back.find("fraction")->asNumber() == 0.1);
     CHECK(back.find("big")->asNumber() == 1234567890123.0);
     CHECK(back.find("nothing")->isNull());
-    CHECK(back.find("list")->items()[1].asString() == "два");
+    CHECK(back.find("list")->items()[1].asString() == "two");
     CHECK(back.keys().size() == 7);
 }

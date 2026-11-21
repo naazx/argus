@@ -25,40 +25,40 @@ std::vector<CsvRow> readAll(CsvReader& reader)
 
 } // namespace
 
-TEST_CASE("CsvReader: звичайний файл")
+TEST_CASE("CsvReader: plain file")
 {
-    const TempFile file("id,owner,kind\nACC1,Олена,personal\nACC2,Петро,business\n");
+    const TempFile file("id,owner,kind\nACC1,Olena,personal\nACC2,Petro,business\n");
     CsvReader reader(file.path(), kHeader);
     const auto rows = readAll(reader);
 
     REQUIRE(rows.size() == 2);
-    CHECK(rows[0].fields == Fields{"ACC1", "Олена", "personal"});
+    CHECK(rows[0].fields == Fields{"ACC1", "Olena", "personal"});
     CHECK(rows[0].line == 2);
     CHECK(rows[1].line == 3);
 }
 
-TEST_CASE("CsvReader: лапки, пробіли, порожні рядки")
+TEST_CASE("CsvReader: quotes, spaces, empty lines")
 {
     const TempFile file("id,owner,kind\n"
-                        "ACC1,\"Коваль, Петро\",personal\n"
+                        "ACC1,\"Koval, Petro\",personal\n"
                         "\n"
-                        "ACC2,\"ТОВ \"\"Сонях\"\"\",business\n"
-                        "  ACC3 ,  Ірина  , personal\n"
+                        "ACC2,\"\"\"Sunflower\"\" Ltd\",business\n"
+                        "  ACC3 ,  Iryna  , personal\n"
                         "ACC4,\"\",personal\n");
     CsvReader reader(file.path(), kHeader);
     const auto rows = readAll(reader);
 
     REQUIRE(rows.size() == 4);
-    CHECK(rows[0].fields[1] == "Коваль, Петро");
-    CHECK(rows[1].fields[1] == "ТОВ \"Сонях\"");
+    CHECK(rows[0].fields[1] == "Koval, Petro");
+    CHECK(rows[1].fields[1] == "\"Sunflower\" Ltd");
     CHECK(rows[1].line == 4);
-    CHECK(rows[2].fields == Fields{"ACC3", "Ірина", "personal"});
+    CHECK(rows[2].fields == Fields{"ACC3", "Iryna", "personal"});
     CHECK(rows[3].fields[1].empty());
 }
 
-TEST_CASE("CsvReader: файл з Excel (BOM і \\r\\n)")
+TEST_CASE("CsvReader: file from Excel (BOM and \\r\\n)")
 {
-    const TempFile file("\xEF\xBB\xBFid,owner,kind\r\nACC1,Олена,personal\r\n");
+    const TempFile file("\xEF\xBB\xBFid,owner,kind\r\nACC1,Olena,personal\r\n");
     CsvReader reader(file.path(), kHeader);
     const auto rows = readAll(reader);
 
@@ -66,13 +66,13 @@ TEST_CASE("CsvReader: файл з Excel (BOM і \\r\\n)")
     CHECK(rows[0].fields[2] == "personal");
 }
 
-TEST_CASE("CsvReader: помилки рядків не зупиняють читання")
+TEST_CASE("CsvReader: bad lines do not stop reading")
 {
     const TempFile file("id,owner,kind\n"
-                        "ACC1,Олена\n"
-                        "ACC2,\"Петро,personal\n"
-                        "ACC3,\"Ірина\"x,personal\n"
-                        "ACC4,Марко,personal\n");
+                        "ACC1,Olena\n"
+                        "ACC2,\"Petro,personal\n"
+                        "ACC3,\"Iryna\"x,personal\n"
+                        "ACC4,Marko,personal\n");
     CsvReader reader(file.path(), kHeader);
     CsvRow row;
 
@@ -85,33 +85,33 @@ TEST_CASE("CsvReader: помилки рядків не зупиняють чит
     CHECK_FALSE(reader.next(row));
 }
 
-TEST_CASE("CsvReader: номер рядка в помилці")
+TEST_CASE("CsvReader: line number in the error")
 {
-    const TempFile file("id,owner,kind\nACC1,Олена,personal\nACC2\n");
+    const TempFile file("id,owner,kind\nACC1,Olena,personal\nACC2\n");
     CsvReader reader(file.path(), kHeader);
     CsvRow row;
     reader.next(row);
     try {
         reader.next(row);
-        FAIL("очікувався ParseError");
+        FAIL("expected ParseError");
     } catch (const ParseError& error) {
         CHECK(error.line() == 3);
         CHECK(std::string(error.what()).find(":3:") != std::string::npos);
     }
 }
 
-TEST_CASE("CsvReader: проблеми з файлом загалом")
+TEST_CASE("CsvReader: problems with the whole file")
 {
-    SUBCASE("файлу немає")
+    SUBCASE("file is missing")
     {
         CHECK_THROWS_AS(CsvReader("/no/such/dir/accounts.csv", kHeader), FileError);
     }
-    SUBCASE("не той заголовок")
+    SUBCASE("wrong header")
     {
-        const TempFile file("id,name,kind\nACC1,Олена,personal\n");
+        const TempFile file("id,name,kind\nACC1,Olena,personal\n");
         CHECK_THROWS_AS(CsvReader(file.path(), kHeader), ParseError);
     }
-    SUBCASE("порожній файл")
+    SUBCASE("empty file")
     {
         const TempFile file("");
         CsvReader reader(file.path(), kHeader);
@@ -119,7 +119,7 @@ TEST_CASE("CsvReader: проблеми з файлом загалом")
         CHECK(reader.empty());
         CHECK_FALSE(reader.next(row));
     }
-    SUBCASE("тільки заголовок")
+    SUBCASE("header only")
     {
         const TempFile file("id,owner,kind\n");
         CsvReader reader(file.path(), kHeader);

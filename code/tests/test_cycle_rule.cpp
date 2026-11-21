@@ -18,7 +18,7 @@ public:
     {
         for (const char* id : {"A", "B", "C", "D", "E", "F"})
             set_.addAccount(Account(id, id, AccountKind::Personal));
-        set_.addAccount(Account("SHOP", "Магазин", AccountKind::Merchant));
+        set_.addAccount(Account("SHOP", "Shop", AccountKind::Merchant));
     }
 
     TransferData& transfer(int minute, const AccountId& from, const AccountId& to)
@@ -58,7 +58,7 @@ const CycleLimits kLimits{5, 60 * 60};
 
 } // namespace
 
-TEST_CASE("CycleRule: коло з трьох рахунків")
+TEST_CASE("CycleRule: a cycle of three accounts")
 {
     TransferData data;
     data.transfer(0, "A", "B").transfer(10, "B", "C").transfer(20, "C", "A");
@@ -66,30 +66,30 @@ TEST_CASE("CycleRule: коло з трьох рахунків")
     const Report report = data.report(kLimits);
     REQUIRE(report.findings().size() == 1);
     CHECK(report.findings()[0].transactionId == "T3");
-    CHECK(report.findings()[0].reason == "гроші пройшли по колу C → A → B → C за 20 хв");
+    CHECK(report.findings()[0].reason == "money went around the cycle C → A → B → C in 20 min");
 }
 
-TEST_CASE("CycleRule: що не є циклом")
+TEST_CASE("CycleRule: what is not a cycle")
 {
-    SUBCASE("повернення боргу між двома рахунками")
+    SUBCASE("paying back a debt between two accounts")
     {
         TransferData data;
         data.transfer(0, "A", "B").transfer(5, "B", "A");
         CHECK(data.run(kLimits).empty());
     }
-    SUBCASE("час іде назад: гроші не могли піти далі раніше, ніж прийшли")
+    SUBCASE("time goes backwards: money cannot move on before it arrives")
     {
         TransferData data;
         data.transfer(0, "B", "C").transfer(10, "A", "B").transfer(20, "C", "A");
         CHECK(data.run(kLimits).empty());
     }
-    SUBCASE("коло довше за вікно")
+    SUBCASE("cycle longer than the window")
     {
         TransferData data;
         data.transfer(0, "A", "B").transfer(40, "B", "C").transfer(70, "C", "A");
         CHECK(data.run(kLimits).empty());
     }
-    SUBCASE("оплата в магазин — не переказ")
+    SUBCASE("a payment to a shop is not a transfer")
     {
         TransferData data;
         data.transfer(0, "A", "B").payment(5, "B").transfer(10, "B", "C").transfer(20, "C", "A");
@@ -97,7 +97,7 @@ TEST_CASE("CycleRule: що не є циклом")
     }
 }
 
-TEST_CASE("CycleRule: обмеження довжини")
+TEST_CASE("CycleRule: length limit")
 {
     TransferData data;
     data.transfer(0, "A", "B").transfer(1, "B", "C").transfer(2, "C", "D").transfer(3, "D", "E").transfer(4, "E", "A");
@@ -106,7 +106,7 @@ TEST_CASE("CycleRule: обмеження довжини")
     CHECK(data.run(CycleLimits{4, 3'600}).empty());
 }
 
-TEST_CASE("CycleRule: пошук обходить тупики (backtracking)")
+TEST_CASE("CycleRule: search backs out of dead ends (backtracking)")
 {
     TransferData data;
     data.transfer(0, "A", "B")
@@ -117,7 +117,7 @@ TEST_CASE("CycleRule: пошук обходить тупики (backtracking)")
     CHECK(data.run(kLimits) == std::vector<std::string>{"T5"});
 }
 
-TEST_CASE("CycleRule: друге коло ловиться на кожному переказі")
+TEST_CASE("CycleRule: the second lap is caught on every transfer")
 {
     TransferData data;
     data.transfer(0, "A", "B").transfer(10, "B", "C").transfer(20, "C", "A")
@@ -125,7 +125,7 @@ TEST_CASE("CycleRule: друге коло ловиться на кожному �
     CHECK(data.run(kLimits) == std::vector<std::string>{"T3", "T4", "T5", "T6"});
 }
 
-TEST_CASE("CycleRule: некоректні параметри")
+TEST_CASE("CycleRule: invalid parameters")
 {
     CHECK_THROWS_AS(CycleRule(CycleLimits{2, 3'600}), ValidationError);
     CHECK_THROWS_AS(CycleRule(CycleLimits{5, 0}), ValidationError);

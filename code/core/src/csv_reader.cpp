@@ -35,7 +35,7 @@ CsvReader::CsvReader(const std::filesystem::path& path, std::vector<std::string>
     , header_(std::move(expectedHeader))
 {
     if (!input_.is_open())
-        throw FileError(path.string(), std::filesystem::exists(path) ? "немає доступу" : "файл не знайдено");
+        throw FileError(path.string(), std::filesystem::exists(path) ? "permission denied" : "file not found");
 
     std::string line;
     if (!readLine(line)) {
@@ -46,7 +46,7 @@ CsvReader::CsvReader(const std::filesystem::path& path, std::vector<std::string>
         line.erase(0, kUtf8Bom.size());
 
     if (splitLine(line) != header_)
-        throw ParseError(fileName_, lineNumber_, "очікувався заголовок «" + joinHeader(header_) + "»");
+        throw ParseError(fileName_, lineNumber_, "expected header '" + joinHeader(header_) + "'");
 }
 
 bool CsvReader::next(CsvRow& row)
@@ -61,7 +61,7 @@ bool CsvReader::next(CsvRow& row)
     row.fields = splitLine(line);
     if (row.fields.size() != header_.size())
         throw ParseError(fileName_, lineNumber_,
-            "очікувалось полів: " + std::to_string(header_.size()) + ", знайдено: "
+            "expected " + std::to_string(header_.size()) + " fields, found "
                 + std::to_string(row.fields.size()));
     return true;
 }
@@ -80,7 +80,7 @@ std::vector<std::string> CsvReader::splitLine(const std::string& line) const
 {
     std::vector<std::string> fields;
     std::string current;
-    bool inQuotes = false; // кома в лапках — частина поля, "" — одна лапка
+    bool inQuotes = false; // a comma inside quotes is part of the field, "" is one quote
     bool wasQuoted = false;
 
     const auto finishField = [&] {
@@ -107,12 +107,12 @@ std::vector<std::string> CsvReader::splitLine(const std::string& line) const
         } else if (!wasQuoted) {
             current += c;
         } else if (c != ' ' && c != '\t') {
-            throw ParseError(fileName_, lineNumber_, "зайві символи після закривальної лапки");
+            throw ParseError(fileName_, lineNumber_, "unexpected characters after the closing quote");
         }
     }
 
     if (inQuotes)
-        throw ParseError(fileName_, lineNumber_, "лапки не закриті");
+        throw ParseError(fileName_, lineNumber_, "unclosed quotes");
     finishField();
     return fields;
 }

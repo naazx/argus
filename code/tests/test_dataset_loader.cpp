@@ -8,15 +8,15 @@ using namespace argus;
 namespace {
 
 const char* kAccounts = "id,owner,kind\n"
-                        "ACC1,Олена Іваненко,personal\n"
-                        "ACC2,Петро Коваль,personal\n"
-                        "SHOP,Кав'ярня «Зерно»,merchant\n";
+                        "ACC1,Olena Ivanenko,personal\n"
+                        "ACC2,Petro Koval,personal\n"
+                        "SHOP,Zerno Coffee,merchant\n";
 
 const char* kTransactionsHeader = "id,timestamp,from,to,amount,type\n";
 
 } // namespace
 
-TEST_CASE("DatasetLoader: коректні дані")
+TEST_CASE("DatasetLoader: valid data")
 {
     const TempFile accounts(kAccounts, "accounts.csv");
     const TempFile transactions(std::string(kTransactionsHeader)
@@ -35,9 +35,9 @@ TEST_CASE("DatasetLoader: коректні дані")
     CHECK(result.data.transactions()[1].amount() == 150'000);
 }
 
-TEST_CASE("DatasetLoader: погані рядки збираються, решта завантажується")
+TEST_CASE("DatasetLoader: bad lines are collected, the rest is loaded")
 {
-    const TempFile accounts(std::string(kAccounts) + "BAD,Хтось,vip\n", "accounts.csv");
+    const TempFile accounts(std::string(kAccounts) + "BAD,Someone,vip\n", "accounts.csv");
     const TempFile transactions(std::string(kTransactionsHeader)
             + "T1,2026-03-01 09:00:00,ACC1,SHOP,10.00,payment\n"
               "T2,not-a-date,ACC1,SHOP,10.00,payment\n"
@@ -63,11 +63,11 @@ TEST_CASE("DatasetLoader: погані рядки збираються, решт
     }
 }
 
-TEST_CASE("DatasetLoader: порожні файли")
+TEST_CASE("DatasetLoader: empty files")
 {
     const TempFile accounts(kAccounts, "accounts.csv");
 
-    SUBCASE("зовсім порожній")
+    SUBCASE("completely empty")
     {
         const TempFile transactions("", "transactions.csv");
         const LoadResult result = DatasetLoader().load(accounts.path(), transactions.path());
@@ -75,7 +75,7 @@ TEST_CASE("DatasetLoader: порожні файли")
         REQUIRE(result.problems.size() == 1);
         CHECK(result.problems[0].line() == 0);
     }
-    SUBCASE("лише заголовок")
+    SUBCASE("header only")
     {
         const TempFile transactions(kTransactionsHeader, "transactions.csv");
         const LoadResult result = DatasetLoader().load(accounts.path(), transactions.path());
@@ -84,7 +84,7 @@ TEST_CASE("DatasetLoader: порожні файли")
     }
 }
 
-TEST_CASE("DatasetLoader: приклади з папки data/ читаються без помилок")
+TEST_CASE("DatasetLoader: data/ samples load without problems")
 {
     const std::filesystem::path dir = ARGUS_DATA_DIR;
     const LoadResult result = DatasetLoader().load(dir / "accounts.csv", dir / "transactions.csv");
@@ -94,10 +94,10 @@ TEST_CASE("DatasetLoader: приклади з папки data/ читаютьс�
     CHECK(result.problems.empty());
     CHECK(result.data.accounts().size() == 7);
     CHECK(result.data.transactionCount() == 18);
-    CHECK(result.data.findAccount("BIZ001")->owner() == "ТОВ \"Сонях\"");
+    CHECK(result.data.findAccount("BIZ001")->owner() == "Sunflower \"Agro\" Ltd");
 }
 
-TEST_CASE("DatasetLoader: файлу немає")
+TEST_CASE("DatasetLoader: missing file")
 {
     const TempFile accounts(kAccounts, "accounts.csv");
     CHECK_THROWS_AS(DatasetLoader().load(accounts.path(), "/no/such/transactions.csv"), FileError);

@@ -13,9 +13,9 @@ namespace {
 TransactionSet makeSetWithAccounts()
 {
     TransactionSet set;
-    set.addAccount(Account("ACC1", "Олена", AccountKind::Personal));
-    set.addAccount(Account("ACC2", "Петро", AccountKind::Personal));
-    set.addAccount(Account("SHOP", "Кав'ярня", AccountKind::Merchant));
+    set.addAccount(Account("ACC1", "Olena", AccountKind::Personal));
+    set.addAccount(Account("ACC2", "Petro", AccountKind::Personal));
+    set.addAccount(Account("SHOP", "Coffee shop", AccountKind::Merchant));
     return set;
 }
 
@@ -26,7 +26,7 @@ Transaction payment(const std::string& id, Timestamp time, const AccountId& from
 
 } // namespace
 
-TEST_CASE("TransactionSet: індекси вихідних і вхідних операцій")
+TEST_CASE("TransactionSet: outgoing and incoming indexes")
 {
     TransactionSet set = makeSetWithAccounts();
     set.add(payment("T1", 10));
@@ -47,7 +47,7 @@ TEST_CASE("TransactionSet: індекси вихідних і вхідних о�
     CHECK(set.incoming("SHOP").size() == 2);
 }
 
-TEST_CASE("TransactionSet: рахунок без операцій і невідомий рахунок")
+TEST_CASE("TransactionSet: account without transactions and unknown account")
 {
     const TransactionSet set = makeSetWithAccounts();
     CHECK(set.outgoing("ACC2").empty());
@@ -56,31 +56,31 @@ TEST_CASE("TransactionSet: рахунок без операцій і невід�
     CHECK(set.findAccount("NOPE") == nullptr);
 }
 
-TEST_CASE("TransactionSet: відхиляє некоректні операції")
+TEST_CASE("TransactionSet: rejects invalid transactions")
 {
     TransactionSet set = makeSetWithAccounts();
     set.add(payment("T1", 100));
 
-    SUBCASE("повторний id") { CHECK_THROWS_AS(set.add(payment("T1", 200)), ValidationError); }
-    SUBCASE("невідомий рахунок") { CHECK_THROWS_AS(set.add(payment("T2", 200, "GHOST")), ValidationError); }
-    SUBCASE("час раніший за попередню операцію") { CHECK_THROWS_AS(set.add(payment("T2", 99)), ValidationError); }
-    SUBCASE("повторний рахунок")
+    SUBCASE("duplicate id") { CHECK_THROWS_AS(set.add(payment("T1", 200)), ValidationError); }
+    SUBCASE("unknown account") { CHECK_THROWS_AS(set.add(payment("T2", 200, "GHOST")), ValidationError); }
+    SUBCASE("time earlier than the previous transaction") { CHECK_THROWS_AS(set.add(payment("T2", 99)), ValidationError); }
+    SUBCASE("duplicate account")
     {
-        CHECK_THROWS_AS(set.addAccount(Account("ACC1", "Двійник", AccountKind::Personal)), ValidationError);
+        CHECK_THROWS_AS(set.addAccount(Account("ACC1", "Twin", AccountKind::Personal)), ValidationError);
     }
 
     CHECK(set.transactionCount() == 1);
     CHECK(set.outgoing("ACC1").size() == 1);
 }
 
-TEST_CASE("TransactionSet: однаковий час дозволений")
+TEST_CASE("TransactionSet: equal times are allowed")
 {
     TransactionSet set = makeSetWithAccounts();
     set.add(payment("T1", 100));
     CHECK_NOTHROW(set.add(payment("T2", 100)));
 }
 
-TEST_CASE("TransactionSet: вказівники в індексах не псуються при рості й переміщенні")
+TEST_CASE("TransactionSet: index pointers survive growth and moves")
 {
     TransactionSet set = makeSetWithAccounts();
     set.add(payment("T0", 0));
@@ -97,7 +97,7 @@ TEST_CASE("TransactionSet: вказівники в індексах не псу�
     CHECK(moved.outgoing("ACC1").back()->id() == "T9999");
 }
 
-TEST_CASE("TransactionSet: пошук за id і перевірка без додавання")
+TEST_CASE("TransactionSet: lookup by id and checking without adding")
 {
     TransactionSet set = makeSetWithAccounts();
     set.add(payment("T1", 100));

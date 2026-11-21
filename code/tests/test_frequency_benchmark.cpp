@@ -7,7 +7,7 @@
 
 using namespace argus;
 
-TEST_CASE("FrequencyBenchmark: обидва способи дають той самий результат")
+TEST_CASE("FrequencyBenchmark: both methods give the same result")
 {
     const FrequencyBenchmark benchmark({3, 60}, 2, 1);
     const std::vector<BenchmarkPoint> points = benchmark.measure({200, 800});
@@ -22,7 +22,7 @@ TEST_CASE("FrequencyBenchmark: обидва способи дають той с�
     }
 }
 
-TEST_CASE("FrequencyBenchmark: дані відтворювані")
+TEST_CASE("FrequencyBenchmark: data is reproducible")
 {
     const FrequencyBenchmark benchmark({3, 60}, 3, 9);
     const TransactionSet a = benchmark.makeData(300);
@@ -36,7 +36,7 @@ TEST_CASE("FrequencyBenchmark: дані відтворювані")
     }
 }
 
-TEST_CASE("FrequencyBenchmark: некоректні параметри")
+TEST_CASE("FrequencyBenchmark: invalid parameters")
 {
     CHECK_THROWS_AS(FrequencyBenchmark({3, 60}, 0, 1), ValidationError);
     CHECK_THROWS_AS(FrequencyBenchmark({0, 60}, 2, 1), ValidationError);

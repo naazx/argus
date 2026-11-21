@@ -10,9 +10,9 @@ class RuleTestData {
 public:
     RuleTestData()
     {
-        set_.addAccount(argus::Account("ACC1", "Олена", argus::AccountKind::Personal));
-        set_.addAccount(argus::Account("BIZ1", "ТОВ «Сонях»", argus::AccountKind::Business));
-        set_.addAccount(argus::Account("SHOP", "Кав'ярня", argus::AccountKind::Merchant));
+        set_.addAccount(argus::Account("ACC1", "Olena", argus::AccountKind::Personal));
+        set_.addAccount(argus::Account("BIZ1", "Sunflower Ltd", argus::AccountKind::Business));
+        set_.addAccount(argus::Account("SHOP", "Coffee shop", argus::AccountKind::Merchant));
     }
 
     RuleTestData& pay(argus::Timestamp time, argus::Cents hryvnias, const argus::AccountId& from = "ACC1")

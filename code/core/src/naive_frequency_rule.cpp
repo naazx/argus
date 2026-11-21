@@ -3,7 +3,7 @@
 namespace argus {
 
 NaiveFrequencyRule::NaiveFrequencyRule(FrequencyLimits limits)
-    : Rule("Частота (наївна)")
+    : Rule("Frequency (naive)")
     , limits_(limits)
 {
     validateFrequencyLimits(limits_);
@@ -15,7 +15,7 @@ std::optional<Finding> NaiveFrequencyRule::inspect(const Transaction& transactio
         return std::nullopt;
 
     std::size_t count = 1;
-    // щоразу вся історія рахунку: O(k) на транзакцію, O(n²) загалом
+    // scans the whole account history each time: O(k) per transaction, O(n²) overall
     for (const Transaction* previous : history.outgoing(transaction.from())) {
         if (transaction.timestamp() - previous->timestamp() < limits_.window)
             ++count;

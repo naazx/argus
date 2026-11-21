@@ -19,7 +19,7 @@ namespace {
 class HistorySpyRule final : public Rule {
 public:
     HistorySpyRule()
-        : Rule("Шпигун")
+        : Rule("Spy")
     {
     }
 
@@ -46,7 +46,7 @@ public:
 
 } // namespace
 
-TEST_CASE("Analyzer: правило бачить лише минуле")
+TEST_CASE("Analyzer: a rule sees only the past")
 {
     RuleTestData data;
     data.pay(1, 10).pay(2, 10).pay(3, 10);
@@ -61,7 +61,7 @@ TEST_CASE("Analyzer: правило бачить лише минуле")
     CHECK(report.analyzedCount() == 3);
 }
 
-TEST_CASE("Analyzer: некоректні правила")
+TEST_CASE("Analyzer: invalid rules")
 {
     Analyzer analyzer;
     CHECK_THROWS_AS(analyzer.addRule(nullptr), ValidationError);
@@ -71,7 +71,7 @@ TEST_CASE("Analyzer: некоректні правила")
     CHECK(analyzer.ruleCount() == 1);
 }
 
-TEST_CASE("Analyzer: без правил і без даних")
+TEST_CASE("Analyzer: no rules and no data")
 {
     Analyzer analyzer;
     const Report empty = analyzer.run(TransactionSet());
@@ -83,30 +83,30 @@ TEST_CASE("Analyzer: без правил і без даних")
     CHECK(analyzer.run(data.set()).analyzedCount() == 1);
 }
 
-TEST_CASE("Report: статистика спрацювань і пошук за транзакцією")
+TEST_CASE("Report: hit counts and lookup by transaction")
 {
-    Report report({"Поріг", "Частота", "Відхилення"});
-    report.add({"T1", "Поріг", 0.7, "a"});
-    report.add({"T1", "Відхилення", 0.9, "b"});
-    report.add({"T2", "Поріг", 0.6, "c"});
+    Report report({"Threshold", "Frequency", "Deviation"});
+    report.add({"T1", "Threshold", 0.7, "a"});
+    report.add({"T1", "Deviation", 0.9, "b"});
+    report.add({"T2", "Threshold", 0.6, "c"});
 
-    CHECK(report.countFor("Поріг") == 2);
-    CHECK(report.countFor("Частота") == 0);
-    CHECK(report.countFor("Невідоме") == 0);
+    CHECK(report.countFor("Threshold") == 2);
+    CHECK(report.countFor("Frequency") == 0);
+    CHECK(report.countFor("Unknown") == 0);
     CHECK(report.suspiciousCount() == 2);
 
     const auto forT1 = report.findingsFor("T1");
     REQUIRE(forT1.size() == 2);
-    CHECK(forT1[0]->ruleName == "Поріг");
-    CHECK(forT1[1]->ruleName == "Відхилення");
+    CHECK(forT1[0]->ruleName == "Threshold");
+    CHECK(forT1[1]->ruleName == "Deviation");
     CHECK(report.findingsFor("T3").empty());
     CHECK(report.isSuspicious("T2"));
     CHECK_FALSE(report.isSuspicious("T3"));
 
-    CHECK_THROWS_AS(report.add({"T4", "Невідоме", 0.5, "d"}), ValidationError);
+    CHECK_THROWS_AS(report.add({"T4", "Unknown", 0.5, "d"}), ValidationError);
 }
 
-TEST_CASE("Стандартні правила на прикладі з data/ знаходять card testing")
+TEST_CASE("Default rules find card testing in the data/ sample")
 {
     const std::string dir = ARGUS_DATA_DIR;
     const LoadResult loaded = DatasetLoader().load(dir + "/accounts.csv", dir + "/transactions.csv");
@@ -114,11 +114,11 @@ TEST_CASE("Стандартні правила на прикладі з data/ з
     const Report report = analyzer.run(loaded.data);
 
     CHECK(report.analyzedCount() == 18);
-    CHECK(report.countFor("Поріг") == 1);
-    CHECK(report.countFor("Частота") == 2);
-    CHECK(report.countFor("Відхилення") == 1);
-    CHECK(report.countFor("Цикл") == 0);
-    CHECK(report.countFor("Незвична велика сума") == 1);
+    CHECK(report.countFor("Threshold") == 1);
+    CHECK(report.countFor("Frequency") == 2);
+    CHECK(report.countFor("Deviation") == 1);
+    CHECK(report.countFor("Cycle") == 0);
+    CHECK(report.countFor("Unusual large amount") == 1);
 
     CHECK(report.suspiciousCount() == 3);
     CHECK(report.isSuspicious("T0015"));
@@ -126,7 +126,7 @@ TEST_CASE("Стандартні правила на прикладі з data/ з
     CHECK(report.findingsFor("T0017").size() == 3);
 }
 
-TEST_CASE("Analyzer: живий режим дає те саме, що пакетний")
+TEST_CASE("Analyzer: live mode gives the same result as batch mode")
 {
     RuleTestData data;
     data.pay(0, 1).pay(1, 1).pay(2, 1).pay(3, 1).pay(100, 1).pay(101, 1);
@@ -151,7 +151,7 @@ TEST_CASE("Analyzer: живий режим дає те саме, що пакет
     CHECK(observer.hits == hits);
 }
 
-TEST_CASE("Analyzer: спостерігачі в пакетному режимі і відписка")
+TEST_CASE("Analyzer: observers in batch mode and unsubscribing")
 {
     RuleTestData data;
     data.pay(0, 1).pay(1, 1);
@@ -172,7 +172,7 @@ TEST_CASE("Analyzer: спостерігачі в пакетному режимі
     CHECK_THROWS_AS(analyzer.subscribe(nullptr), ValidationError);
 }
 
-TEST_CASE("Analyzer: некоректна транзакція в живому режимі нічого не псує")
+TEST_CASE("Analyzer: an invalid transaction in live mode changes nothing")
 {
     RuleTestData data;
     data.pay(10, 1).pay(20, 1).pay(30, 1);

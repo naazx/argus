@@ -25,13 +25,13 @@ DataGenerator::DataGenerator(GeneratorSettings settings)
     : settings_(settings)
 {
     if (settings_.people < 2 || settings_.businesses < 1 || settings_.merchants < 1 || settings_.days < 1)
-        throw ValidationError("генератору потрібні щонайменше 2 людини, 1 бізнес, 1 продавець і 1 день");
+        throw ValidationError("the generator needs at least 2 people, 1 business, 1 merchant and 1 day");
 }
 
 void DataGenerator::addScenario(std::unique_ptr<FraudScenario> scenario, int occurrences)
 {
     if (!scenario || occurrences < 1)
-        throw ValidationError("сценарій має бути заданий і вбудовуватися хоча б раз");
+        throw ValidationError("a scenario must be set and injected at least once");
     scenarios_.push_back({std::move(scenario), occurrences});
 }
 
@@ -64,11 +64,11 @@ GeneratedData DataGenerator::generate() const
 void DataGenerator::createAccounts(GeneratorContext& context) const
 {
     for (int i = 1; i <= settings_.people; ++i)
-        context.addAccount("P", "Клієнт " + std::to_string(i), AccountKind::Personal);
+        context.addAccount("P", "Customer " + std::to_string(i), AccountKind::Personal);
     for (int i = 1; i <= settings_.businesses; ++i)
-        context.addAccount("B", "ТОВ «Компанія " + std::to_string(i) + "»", AccountKind::Business);
+        context.addAccount("B", "Company " + std::to_string(i) + " Ltd", AccountKind::Business);
     for (int i = 1; i <= settings_.merchants; ++i)
-        context.addAccount("S", "Магазин " + std::to_string(i), AccountKind::Merchant);
+        context.addAccount("S", "Shop " + std::to_string(i), AccountKind::Merchant);
 }
 
 void DataGenerator::generatePersonDay(GeneratorContext& context, const AccountId& person, Cents typicalPurchase,

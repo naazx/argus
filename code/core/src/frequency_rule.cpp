@@ -7,13 +7,13 @@ namespace argus {
 void validateFrequencyLimits(const FrequencyLimits& limits)
 {
     if (limits.maxCount == 0 || limits.window <= 0)
-        throw ValidationError("кількість і вікно частотного правила мають бути додатними");
+        throw ValidationError("frequency rule count and window must be positive");
 }
 
 std::string describeFrequency(std::size_t count, const FrequencyLimits& limits)
 {
-    return "операцій за " + std::to_string(limits.window) + " с: " + std::to_string(count)
-        + ", допустимо не більше " + std::to_string(limits.maxCount);
+    return std::to_string(count) + " transactions in " + std::to_string(limits.window)
+        + " s, allowed at most " + std::to_string(limits.maxCount);
 }
 
 double frequencyScore(std::size_t count, const FrequencyLimits& limits)
@@ -22,7 +22,7 @@ double frequencyScore(std::size_t count, const FrequencyLimits& limits)
 }
 
 FrequencyRule::FrequencyRule(FrequencyLimits limits)
-    : Rule("Частота")
+    : Rule("Frequency")
     , limits_(limits)
 {
     validateFrequencyLimits(limits_);
@@ -36,7 +36,7 @@ std::optional<Finding> FrequencyRule::inspect(const Transaction& transaction, co
     std::deque<Timestamp>& window = windows_[transaction.from()];
     const Timestamp now = transaction.timestamp();
     while (!window.empty() && now - window.front() >= limits_.window)
-        window.pop_front(); // вибула зі старого краю вікна
+        window.pop_front(); // fell out of the old edge of the window
     window.push_back(now);
 
     const std::size_t count = window.size();

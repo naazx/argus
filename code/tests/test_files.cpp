@@ -25,7 +25,7 @@ std::string readAll(const std::filesystem::path& file)
 
 } // namespace
 
-TEST_CASE("RuleSettingsFile: збережене читається назад")
+TEST_CASE("RuleSettingsFile: what is saved reads back")
 {
     RuleSettings settings;
     settings.thresholdEnabled = false;
@@ -50,7 +50,7 @@ TEST_CASE("RuleSettingsFile: збережене читається назад")
     CHECK(back.combinedMinAmount == 999'99);
 }
 
-TEST_CASE("RuleSettingsFile: відсутні поля — стандартні")
+TEST_CASE("RuleSettingsFile: missing fields get defaults")
 {
     const RuleSettings back = RuleSettingsFile::fromJson(JsonValue::parse(R"({"frequency": {"maxCount": 5}})"));
     CHECK(back.frequency.maxCount == 5);
@@ -58,7 +58,7 @@ TEST_CASE("RuleSettingsFile: відсутні поля — стандартні"
     CHECK(back.cycleEnabled);
 }
 
-TEST_CASE("RuleSettingsFile: некоректний вміст")
+TEST_CASE("RuleSettingsFile: invalid content")
 {
     const auto load = [](const char* json) { return RuleSettingsFile::fromJson(JsonValue::parse(json)); };
     CHECK_THROWS_AS(load("[]"), ValidationError);
@@ -76,7 +76,7 @@ TEST_CASE("RuleSettingsFile: некоректний вміст")
     CHECK_THROWS_AS(RuleSettingsFile().load(broken.path()), ParseError);
 }
 
-TEST_CASE("ReportWriter: CSV і JSON")
+TEST_CASE("ReportWriter: CSV and JSON")
 {
     RuleTestData data;
     data.pay(0, 1).pay(1, 1).pay(2, 1).pay(3, 1);
@@ -90,7 +90,7 @@ TEST_CASE("ReportWriter: CSV і JSON")
         ReportWriter::forFile(file.path())->write(file.path(), report, data.set());
         CHECK(readAll(file.path())
             == "transaction_id,timestamp,from,to,amount,rule,score,reason\n"
-               "T4,1970-01-01 00:00:03,ACC1,SHOP,1.00,Частота,0.67,\"операцій за 60 с: 4, допустимо не більше 3\"\n");
+               "T4,1970-01-01 00:00:03,ACC1,SHOP,1.00,Frequency,0.67,\"4 transactions in 60 s, allowed at most 3\"\n");
     }
     SUBCASE("JSON")
     {
@@ -103,14 +103,14 @@ TEST_CASE("ReportWriter: CSV і JSON")
         CHECK(finding.find("transactionId")->asString() == "T4");
         CHECK(finding.find("amount")->asString() == "1.00");
     }
-    SUBCASE("невідомий формат і запис, що не вдався")
+    SUBCASE("unknown format and a failed write")
     {
         CHECK_THROWS_AS(ReportWriter::forFile("report.txt"), ValidationError);
         CHECK_THROWS_AS(CsvReportWriter().write("/no/such/dir/report.csv", report, data.set()), FileError);
     }
 }
 
-TEST_CASE("RuleSettingsFile: приклад з папки data/ читається")
+TEST_CASE("RuleSettingsFile: the data/ sample reads")
 {
     const RuleSettings settings = RuleSettingsFile().load(std::string(ARGUS_DATA_DIR) + "/rules-precise.json");
     CHECK_FALSE(settings.deviationEnabled);
