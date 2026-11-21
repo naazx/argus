@@ -62,14 +62,19 @@ qt_add_translations(TARGETS argus_ui
     RESOURCE_PREFIX "/i18n"
 )
 
-target_compile_options(argus_ui PRIVATE -Wall -Wextra -Wpedantic)
+target_compile_options(argus_ui PRIVATE ${ARGUS_WARNINGS})
 
 # app icon: icon/argus.svg is the source, Argus.icns is built from it with iconutil
 set(ARGUS_ICON ${CMAKE_CURRENT_SOURCE_DIR}/icon/Argus.icns)
 set_source_files_properties(${ARGUS_ICON} PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
-qt_add_executable(argus main.cpp ${ARGUS_ICON})
+qt_add_executable(argus main.cpp)
+if(APPLE)
+    target_sources(argus PRIVATE ${ARGUS_ICON})
+elseif(WIN32)
+    target_sources(argus PRIVATE icon/argus.rc)
+endif()
 target_link_libraries(argus PRIVATE argus_ui)
-target_compile_options(argus PRIVATE -Wall -Wextra -Wpedantic)
+target_compile_options(argus PRIVATE ${ARGUS_WARNINGS})
 
 set_target_properties(argus PROPERTIES
     OUTPUT_NAME "Argus"
@@ -84,5 +89,5 @@ set_target_properties(argus PROPERTIES
 # renders every tab to PNG for the README: argus_screenshots <folder> [en|uk]
 qt_add_executable(argus_screenshots screenshots.cpp)
 target_link_libraries(argus_screenshots PRIVATE argus_ui)
-set_target_properties(argus_screenshots PROPERTIES MACOSX_BUNDLE FALSE)
-target_compile_options(argus_screenshots PRIVATE -Wall -Wextra -Wpedantic)
+set_target_properties(argus_screenshots PROPERTIES MACOSX_BUNDLE FALSE WIN32_EXECUTABLE FALSE)
+target_compile_options(argus_screenshots PRIVATE ${ARGUS_WARNINGS})

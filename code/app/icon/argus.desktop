@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Argus
+Comment=Fraud detection for bank transactions with explainable rules
+Exec=Argus
+Icon=argus
+Categories=Office;Finance;
+Terminal=false

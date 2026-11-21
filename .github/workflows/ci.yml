@@ -1,4 +1,4 @@
-# Builds the core and runs the tests on Linux (GCC) and macOS (Clang) after every push,
+# Builds the core and runs the tests on Linux (GCC), macOS (Clang) and Windows (MSVC) after every push,
 # and checks that the Qt app builds on macOS.
 name: CI
 
@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest]
+        os: [ubuntu-latest, macos-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -22,14 +22,15 @@ jobs:
         run: cmake -S code -B build -DARGUS_BUILD_APP=OFF -DCMAKE_BUILD_TYPE=Release
 
       - name: Build
-        run: cmake --build build --parallel
+        run: cmake --build build --config Release --parallel
 
       - name: Test
-        run: ctest --test-dir build --output-on-failure
+        run: ctest --test-dir build -C Release --output-on-failure
 
       - name: Generate a data set
+        shell: bash
         run: |
-          ./build/tools/argus_fraudgen generated 42
+          "$(find build/tools -name 'argus_fraudgen' -o -name 'argus_fraudgen.exe' | head -1)" generated 42
           head -3 generated/transactions.csv
 
   app:

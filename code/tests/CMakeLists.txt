@@ -33,6 +33,6 @@ add_executable(argus_tests
 target_include_directories(argus_tests PRIVATE ${doctest_SOURCE_DIR})
 target_compile_definitions(argus_tests PRIVATE ARGUS_DATA_DIR="${PROJECT_SOURCE_DIR}/data")
 target_link_libraries(argus_tests PRIVATE argus_core)
-target_compile_options(argus_tests PRIVATE -Wall -Wextra)
+target_compile_options(argus_tests PRIVATE ${ARGUS_WARNINGS})
 
 add_test(NAME argus_tests COMMAND argus_tests)

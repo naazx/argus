@@ -1,5 +1,5 @@
-# On a version tag (v1.0.0, …) builds a universal Argus.app, packs it into a DMG
-# and publishes it as a GitHub release.
+# On a version tag (v1.0.0, …) builds Argus for macOS (DMG), Windows (zip) and Linux (AppImage)
+# and publishes them as a GitHub release. Run it by hand to get the files as build artifacts only.
 name: Release
 
 on:
@@ -16,26 +16,70 @@ jobs:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
-
-      - name: Install Qt
-        uses: jurplel/install-qt-action@v4
+      - uses: jurplel/install-qt-action@v4
         with:
           version: '6.10.*'
           modules: 'qtcharts'
           cache: true
-
       - name: Build and package
         run: QT_DIR="$QT_ROOT_DIR" scripts/package-macos.sh
-
-      - name: Publish the release
-        if: startsWith(github.ref, 'refs/tags/')
-        uses: softprops/action-gh-release@v2
+      - uses: actions/upload-artifact@v4
         with:
-          files: dist/*.dmg
-          body_path: docs/release-notes.md
-
-      - name: Keep the DMG as a build artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: Argus-macOS
+          name: macos
           path: dist/*.dmg
+
+  windows:
+    name: Windows zip
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.10.*'
+          arch: 'win64_msvc2022_64'
+          modules: 'qtcharts'
+          cache: true
+      - name: Build and package
+        shell: pwsh
+        run: |
+          $env:QT_DIR = $env:QT_ROOT_DIR
+          ./scripts/package-windows.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: dist/*.zip
+
+  linux:
+    name: Linux AppImage
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install system libraries
+        run: sudo apt-get update && sudo apt-get install -y libgl1-mesa-dev libxkbcommon-dev libxkbcommon-x11-0 libxcb-cursor0 libfuse2
+      - uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.10.*'
+          modules: 'qtcharts'
+          cache: true
+      - name: Build and package
+        run: QT_DIR="$QT_ROOT_DIR" scripts/package-linux.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux
+          path: dist/*.AppImage
+
+  publish:
+    name: Publish the release
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: [macos, windows, linux]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+          body_path: docs/release-notes.md
