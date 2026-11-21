@@ -21,15 +21,15 @@
 TransactionsPage::TransactionsPage(QWidget* parent)
     : QWidget(parent)
 {
-    model_ = new TransactionTableModel(this); // батько this — Qt видалить сам
+    model_ = new TransactionTableModel(this); // parent is this, so Qt deletes it
     filter_ = new TransactionFilterModel(this);
     filter_->setSourceModel(model_);
 
     search_ = new QLineEdit(this);
-    search_->setPlaceholderText("Пошук за ID або рахунком");
+    search_->setPlaceholderText(tr("Search by ID or account"));
     search_->setClearButtonEnabled(true);
     search_->setMaximumWidth(320);
-    onlySuspicious_ = new QCheckBox("Лише підозрілі", this);
+    onlySuspicious_ = new QCheckBox(tr("Suspicious only"), this);
     shown_ = new QLabel(this);
     shown_->setProperty("role", "muted");
 
@@ -56,7 +56,7 @@ TransactionsPage::TransactionsPage(QWidget* parent)
 
     details_ = new QTextEdit(this);
     details_->setReadOnly(true);
-    details_->setPlaceholderText("Виберіть транзакцію, щоб побачити, чому вона підозріла.");
+    details_->setPlaceholderText(tr("Select a transaction to see why it is suspicious."));
 
     auto* splitter = new QSplitter(Qt::Vertical, this);
     splitter->addWidget(table_);
@@ -112,7 +112,7 @@ void TransactionsPage::applyTheme(const Theme& theme)
 
 void TransactionsPage::updateShownCount()
 {
-    shown_->setText(QString("Показано %1 з %2").arg(filter_->rowCount()).arg(model_->rowCount()));
+    shown_->setText(tr("Showing %1 of %2").arg(filter_->rowCount()).arg(model_->rowCount()));
 }
 
 void TransactionsPage::showDetails(const QModelIndex& current)
@@ -125,29 +125,29 @@ void TransactionsPage::showDetails(const QModelIndex& current)
 
     const ThemeColors& c = theme_.colors();
     const QString muted = c.textMuted.name();
-    QString html = QString("<div style='font-size:15px; font-weight:600'>%1 · %2 ₴</div>")
+    QString html = tr("<div style='font-size:15px; font-weight:600'>%1 · %2</div>")
                        .arg(fromStd(transaction->id()).toHtmlEscaped(),
                            fromStd(argus::formatMoney(transaction->amount())));
-    html += QString("<div style='color:%1'>%2 · %3 · від %4 до %5</div>")
+    html += tr("<div style='color:%1'>%2 · %3 · from %4 to %5</div>")
                 .arg(muted, fromStd(argus::formatTimestamp(transaction->timestamp())), typeTitle(transaction->type()),
                     transaction->from().empty() ? "—" : fromStd(transaction->from()).toHtmlEscaped(),
                     transaction->to().empty() ? "—" : fromStd(transaction->to()).toHtmlEscaped());
     if (labels_ != nullptr && labels_->isFraud(transaction->id())) {
-        html += QString("<div style='color:%1; margin-top:4px'>Насправді: шахрайство, сценарій «%2»</div>")
+        html += tr("<div style='color:%1; margin-top:4px'>Actually: fraud, scenario '%2'</div>")
                     .arg(c.accent.name(), scenarioTitle(labels_->scenarioOf(transaction->id())));
     }
 
     const auto findings = report_->findingsFor(transaction->id());
     if (findings.empty()) {
-        html += QString("<p style='color:%1'>Жодне правило не спрацювало.</p>").arg(c.success.name());
+        html += tr("<p style='color:%1'>No rule fired.</p>").arg(c.success.name());
     } else {
         html += "<ul style='margin-left:-24px'>";
         for (const argus::Finding* finding : findings) {
-            html += QString("<li style='margin-top:6px'><b style='color:%1'>%2</b> "
-                            "<span style='color:%3'>· підозра %4%</span><br>%5</li>")
-                        .arg(c.danger.name(), fromStd(finding->ruleName).toHtmlEscaped(), muted)
+            html += tr("<li style='margin-top:6px'><b style='color:%1'>%2</b> "
+                               "<span style='color:%3'>· suspicion %4%</span><br>%5</li>")
+                        .arg(c.danger.name(), ruleTitle(finding->ruleName).toHtmlEscaped(), muted)
                         .arg(qRound(finding->score * 100))
-                        .arg(fromStd(finding->reason).toHtmlEscaped());
+                        .arg(reasonText(finding->reason).toHtmlEscaped());
         }
         html += "</ul>";
     }

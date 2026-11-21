@@ -12,12 +12,12 @@ QMainWindow, #centralArea, QTabWidget > QWidget, QStackedWidget > QWidget { back
 QToolTip { background: @surface@; color: @text@; border: 1px solid @border@; padding: 6px 8px; border-radius: 6px; }
 QLabel { background: transparent; }
 
-/* Шапка */
+/* Header */
 #appTitle { font-size: 20px; font-weight: 600; }
 #appSubtitle, QLabel[role="muted"] { color: @textMuted@; }
 QLabel[role="heading"] { font-size: 15px; font-weight: 600; }
 
-/* Картки */
+/* Cards */
 #card, #kpiCard { background: @surface@; border: 1px solid @border@; border-radius: 12px; }
 #kpiCaption { color: @textMuted@; font-size: 12px; font-weight: 600; }
 #kpiValue { font-size: 26px; font-weight: 600; }
@@ -26,36 +26,36 @@ QLabel[role="heading"] { font-size: 15px; font-weight: 600; }
 #kpiValue[tone="primary"] { color: @primary@; }
 #kpiHint { color: @textMuted@; font-size: 12px; }
 
-/* Панель інструментів */
+/* Toolbar */
 QToolBar { background: @background@; border: none; border-bottom: 1px solid @border@; padding: 6px 12px; spacing: 4px; }
 QToolBar QToolButton { background: transparent; border: 1px solid transparent; border-radius: 8px; padding: 6px 10px; }
 QToolBar QToolButton:hover { background: @surfaceAlt@; }
 QToolBar QToolButton:pressed { background: @primarySoft@; }
 
-/* Перемикач теми: три кнопки в одній «таблетці» */
+/* Theme switch: three buttons in one pill */
 #themeSwitch { background: @surfaceAlt@; border: 1px solid @border@; border-radius: 10px; }
 #themeSwitch QToolButton { border: none; border-radius: 7px; padding: 5px 10px; background: transparent; color: @textMuted@; }
 #themeSwitch QToolButton:checked { background: @surface@; color: @text@; }
 #themeSwitch QToolButton:hover:!checked { color: @text@; }
 
-/* Вкладки: підкреслення під вибраною, без рамок */
+/* Tabs: underline under the selected one, no frames */
 QTabWidget::pane { border: none; border-top: 1px solid @border@; background: @background@; }
 QTabWidget::tab-bar { left: 4px; }
 QTabBar::tab { background: transparent; color: @textMuted@; padding: 9px 14px; margin-right: 2px; border: none; border-bottom: 2px solid transparent; font-weight: 500; }
 QTabBar::tab:selected { color: @primary@; border-bottom: 2px solid @primary@; }
 QTabBar::tab:hover:!selected { color: @text@; }
 
-/* Таблиці */
+/* Tables */
 QTableView { background: @surface@; border: 1px solid @border@; border-radius: 10px; gridline-color: @border@; outline: 0; selection-background-color: @primarySoft@; selection-color: @text@; }
-/* Правил для QTableView::item навмисно немає: коли вони є, Qt малює клітинки сам і ігнорує
-   колір фону з моделі (BackgroundRole) — зникла б підсвітка підозрілих рядків.
-   Колір вибраного рядка задають selection-background-color і selection-color вище. */
+/* No QTableView::item rules on purpose: with them Qt paints cells itself and ignores the
+   model's background color (BackgroundRole), so suspicious rows would lose their highlight.
+   The selected row color comes from selection-background-color and selection-color above. */
 QHeaderView { background: transparent; }
 QHeaderView::section { background: @surfaceAlt@; color: @textMuted@; border: none; border-bottom: 1px solid @border@; padding: 6px 4px; font-size: 12px; font-weight: 600; }
 QTableCornerButton::section { background: @surfaceAlt@; border: none; }
 
-/* Списки й текстові панелі */
-/* Стрічка тривог живого режиму: прокручувана картка, всередині — картки тривог */
+/* Lists and text panels */
+/* Live mode alert feed: a scrollable card with alert cards inside */
 #feed { background: @surface@; border: 1px solid @border@; border-radius: 10px; }
 #feedContent { background: @surface@; }
 #alertCard { background: @dangerSoft@; border: none; border-left: 3px solid @danger@; border-radius: 8px; }
@@ -64,13 +64,13 @@ QTableCornerButton::section { background: @surfaceAlt@; border: none; }
 #emptyState { color: @textMuted@; }
 QPlainTextEdit, QTextEdit { background: @surface@; border: 1px solid @border@; border-radius: 10px; padding: 8px; selection-background-color: @primary@; selection-color: @onPrimary@; }
 
-/* Галочки: квадрат з заокругленням; позначена — заливка кольором теми і біла галочка з ресурсів */
+/* Check boxes: rounded square; checked is filled with the theme color and a white check from resources */
 QCheckBox { spacing: 8px; }
 QCheckBox::indicator, QGroupBox::indicator { width: 16px; height: 16px; border: 1px solid @border@; border-radius: 4px; background: @surface@; }
 QCheckBox::indicator:hover, QGroupBox::indicator:hover { border-color: @primary@; }
 QCheckBox::indicator:checked, QGroupBox::indicator:checked { background: @primary@; border-color: @primary@; image: url(:/icons/check.svg); }
 
-/* Кнопки: звичайна — контурна, головна (variant="primary") — заливка */
+/* Buttons: normal is outlined, primary (variant="primary") is filled */
 QPushButton { background: @surface@; border: 1px solid @border@; border-radius: 8px; padding: 7px 16px; font-weight: 500; }
 QPushButton:hover { background: @surfaceAlt@; }
 QPushButton:pressed { background: @primarySoft@; }
@@ -80,7 +80,7 @@ QPushButton[variant="primary"] { background: @primary@; color: @onPrimary@; bord
 QPushButton[variant="primary"]:hover { background: @primaryHover@; border-color: @primaryHover@; }
 QPushButton[variant="primary"]:disabled { background: @surfaceAlt@; color: @textMuted@; border-color: @border@; }
 
-/* Поля вводу */
+/* Input fields */
 QSpinBox, QDoubleSpinBox, QLineEdit { background: @surface@; border: 1px solid @border@; border-radius: 7px; padding: 4px 6px; min-height: 22px; selection-background-color: @primary@; selection-color: @onPrimary@; }
 QSpinBox:focus, QDoubleSpinBox:focus, QLineEdit:focus { border: 1px solid @primary@; }
 QSpinBox:disabled, QDoubleSpinBox:disabled { color: @textMuted@; background: @surfaceAlt@; }
@@ -92,19 +92,19 @@ QAbstractSpinBox::up-button:hover, QAbstractSpinBox::down-button:hover { backgro
 QAbstractSpinBox::up-arrow { image: url(:/icons/chevron-up.svg); width: 10px; height: 10px; }
 QAbstractSpinBox::down-arrow { image: url(:/icons/chevron-down.svg); width: 10px; height: 10px; }
 
-/* Рамки правил — картки з галочкою в заголовку */
+/* Rule boxes: cards with a check box in the title */
 QGroupBox { background: @surface@; border: 1px solid @border@; border-radius: 12px; margin-top: 0; padding: 40px 16px 14px 16px; font-weight: 600; font-size: 14px; }
 QGroupBox::title { subcontrol-origin: border; subcontrol-position: top left; left: 16px; top: 14px; padding: 0; background: transparent; }
 QGroupBox QLabel { font-weight: 400; }
 
-/* Повзунок і смуга прогресу */
+/* Slider and progress bar */
 QSlider::groove:horizontal { height: 4px; background: @surfaceAlt@; border-radius: 2px; }
 QSlider::sub-page:horizontal { background: @primary@; border-radius: 2px; }
 QSlider::handle:horizontal { background: @surface@; border: 2px solid @primary@; width: 14px; height: 14px; margin: -7px 0; border-radius: 9px; }
 QProgressBar { background: @surfaceAlt@; border: none; border-radius: 4px; max-height: 8px; color: transparent; }
 QProgressBar::chunk { background: @primary@; border-radius: 4px; }
 
-/* Смуги прокрутки: тонкі, без стрілок */
+/* Scroll bars: thin, no arrows */
 QScrollBar:vertical { background: transparent; width: 10px; margin: 2px; }
 QScrollBar:horizontal { background: transparent; height: 10px; margin: 2px; }
 QScrollBar::handle { background: @border@; border-radius: 4px; min-height: 30px; min-width: 30px; }

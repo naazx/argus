@@ -27,17 +27,16 @@ constexpr int kMaxFeedItems = 200;
 LivePage::LivePage(QWidget* parent)
     : QWidget(parent)
 {
-    auto* intro = new QLabel("Транзакції надходять по одній у порядку часу. Правила бачать лише те, що вже "
-                             "відбулось, а про кожну підозрілу операцію аналізатор одразу повідомляє вікну.",
+    auto* intro = new QLabel(tr("Transactions arrive one at a time in time order. Rules see only what has already happened, and the analyzer reports every suspicious transaction to the window right away."),
         this);
     intro->setWordWrap(true);
     intro->setProperty("role", "muted");
 
-    startButton_ = new QPushButton("Старт", this);
+    startButton_ = new QPushButton(tr("Start"), this);
     startButton_->setProperty("variant", "primary");
     startButton_->setCursor(Qt::PointingHandCursor);
     startButton_->setMinimumWidth(110);
-    restartButton_ = new QPushButton("Спочатку", this);
+    restartButton_ = new QPushButton(tr("Restart"), this);
     restartButton_->setCursor(Qt::PointingHandCursor);
     connect(startButton_, &QPushButton::clicked, this, &LivePage::toggleRunning);
     connect(restartButton_, &QPushButton::clicked, this, &LivePage::restart);
@@ -62,7 +61,7 @@ LivePage::LivePage(QWidget* parent)
     feedLayout_ = new QVBoxLayout(feedContent);
     feedLayout_->setContentsMargins(8, 8, 8, 8);
     feedLayout_->setSpacing(6);
-    emptyState_ = new QLabel("Тривог поки немає. Натисніть «Старт», і підозрілі операції з'являться тут.", feedContent);
+    emptyState_ = new QLabel(tr("No alerts yet. Press Start and suspicious transactions will appear here."), feedContent);
     emptyState_->setObjectName("emptyState");
     emptyState_->setAlignment(Qt::AlignCenter);
     emptyState_->setMinimumHeight(80);
@@ -83,7 +82,7 @@ LivePage::LivePage(QWidget* parent)
     controls->addWidget(startButton_);
     controls->addWidget(restartButton_);
     controls->addSpacing(24);
-    auto* speedCaption = new QLabel("Швидкість", this);
+    auto* speedCaption = new QLabel(tr("Speed"), this);
     speedCaption->setProperty("role", "muted");
     controls->addWidget(speedCaption);
     controls->addWidget(speed_);
@@ -91,7 +90,7 @@ LivePage::LivePage(QWidget* parent)
     controls->addStretch();
     controls->addWidget(counters_);
 
-    auto* feedTitle = new QLabel("Тривоги — нові зверху", this);
+    auto* feedTitle = new QLabel(tr("Alerts, newest first"), this);
     feedTitle->setProperty("role", "heading");
 
     auto* layout = new QVBoxLayout(this);
@@ -133,11 +132,11 @@ void LivePage::toggleRunning()
     if (!analyzer_) {
         try {
             analyzer_ = std::make_unique<argus::Analyzer>(argus::RuleFactory().create(settings_));
-            analyzer_->subscribe(this); // аналізатор належить сторінці, відписка не потрібна
+            analyzer_->subscribe(this); // the page owns the analyzer, no need to unsubscribe
             analyzer_->start(*data_);
         } catch (const argus::ArgusError& error) {
             analyzer_.reset();
-            QMessageBox::critical(this, "Не вдалося почати", fromStd(error.what()));
+            QMessageBox::critical(this, tr("Could not start"), fromStd(error.what()));
             return;
         }
     }
@@ -163,7 +162,7 @@ void LivePage::step()
         ++next_;
     } catch (const argus::ArgusError& error) {
         stop();
-        QMessageBox::critical(this, "Помилка аналізу", fromStd(error.what()));
+        QMessageBox::critical(this, tr("Analysis error"), fromStd(error.what()));
     }
 }
 
@@ -183,7 +182,7 @@ void LivePage::addAlert(const argus::Transaction& transaction, const std::vector
     feedLayout_->insertWidget(1, new AlertCard(transaction, findings));
     ++alertCards_;
     if (alertCards_ > kMaxFeedItems) {
-        delete feedLayout_->itemAt(feedLayout_->count() - 2)->widget(); // найстаріша картка
+        delete feedLayout_->itemAt(feedLayout_->count() - 2)->widget(); // the oldest card
         --alertCards_;
     }
 }
@@ -201,17 +200,17 @@ void LivePage::updateSpeed()
 {
     const int perSecond = speed_->value();
     timer_->setInterval(1'000 / perSecond);
-    speedLabel_->setText(QString("%1 за секунду").arg(perSecond));
+    speedLabel_->setText(tr("%1 per second").arg(perSecond));
 }
 
 void LivePage::updateCounters()
 {
     if (data_ == nullptr) {
-        counters_->setText("Відкрийте або згенеруйте дані, щоб запустити живий режим.");
+        counters_->setText(tr("Open or generate data to start live mode."));
         return;
     }
     const std::size_t analyzed = analyzer_ ? analyzer_->liveReport().analyzedCount() : 0;
-    counters_->setText(QString("Проаналізовано: %1 з %2 · тривог: %3")
+    counters_->setText(tr("Analyzed: %1 of %2 · alerts: %3")
                            .arg(analyzed)
                            .arg(data_->transactionCount())
                            .arg(alerts_));
@@ -226,7 +225,7 @@ void LivePage::stop()
 void LivePage::updateStartButton()
 {
     const bool running = timer_->isActive();
-    startButton_->setText(running ? "Пауза" : "Старт");
+    startButton_->setText(running ? tr("Pause") : tr("Start"));
     startButton_->setIcon(theme_.icon(running ? "pause" : "play", theme_.colors().onPrimary));
 }
 

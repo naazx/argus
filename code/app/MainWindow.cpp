@@ -16,7 +16,10 @@
 #include <QLabel>
 #include <QMenuBar>
 #include <QMessageBox>
+#include <QFile>
+#include <QProcess>
 #include <QSettings>
+#include <QTemporaryDir>
 #include <QStatusBar>
 #include <QStringList>
 #include <QStyleHints>
@@ -27,6 +30,7 @@
 
 #include "DisplayText.h"
 #include "KpiCard.h"
+#include "Language.h"
 #include "LivePage.h"
 #include "PerformancePage.h"
 #include "QualityPage.h"
@@ -68,31 +72,31 @@ MainWindow::MainWindow(QWidget* parent)
 
 void MainWindow::createActions()
 {
-    auto* openFolder = openFolderAction_ = new QAction("Відкрити папку…", this);
+    auto* openFolder = openFolderAction_ = new QAction(tr("Open Folder…"), this);
     openFolder->setShortcut(QKeySequence::Open);
     connect(openFolder, &QAction::triggered, this, &MainWindow::chooseFolder);
 
-    auto* openSampleAction = openSampleAction_ = new QAction("Приклад", this);
+    auto* openSampleAction = openSampleAction_ = new QAction(tr("Sample"), this);
     connect(openSampleAction, &QAction::triggered, this, &MainWindow::openSample);
 
-    auto* generate = generateAction_ = new QAction("Згенерувати…", this);
+    auto* generate = generateAction_ = new QAction(tr("Generate…"), this);
     generate->setShortcut(QKeySequence::New);
     connect(generate, &QAction::triggered, this, &MainWindow::generateData);
 
-    auto* save = new QAction("Зберегти дані…", this);
+    auto* save = new QAction(tr("Save Data…"), this);
     save->setShortcut(QKeySequence::Save);
     connect(save, &QAction::triggered, this, &MainWindow::saveData);
 
-    auto* saveReport = saveReportAction_ = new QAction("Звіт…", this);
+    auto* saveReport = saveReportAction_ = new QAction(tr("Report…"), this);
     saveReport->setShortcut(QKeySequence("Ctrl+E"));
     connect(saveReport, &QAction::triggered, this, &MainWindow::saveReport);
 
-    auto* openRules = new QAction("Відкрити налаштування правил…", this);
+    auto* openRules = new QAction(tr("Open Rule Settings…"), this);
     connect(openRules, &QAction::triggered, this, &MainWindow::openRuleSettings);
-    auto* saveRules = new QAction("Зберегти налаштування правил…", this);
+    auto* saveRules = new QAction(tr("Save Rule Settings…"), this);
     connect(saveRules, &QAction::triggered, this, &MainWindow::saveRuleSettings);
 
-    QMenu* fileMenu = menuBar()->addMenu("Файл");
+    QMenu* fileMenu = menuBar()->addMenu(tr("File"));
     fileMenu->addAction(openFolder);
     fileMenu->addAction(openSampleAction);
     fileMenu->addAction(generate);
@@ -104,20 +108,38 @@ void MainWindow::createActions()
     fileMenu->addAction(saveRules);
 
     auto* themeGroup = new QActionGroup(this);
-    lightAction_ = new QAction("Світла", themeGroup);
-    darkAction_ = new QAction("Темна", themeGroup);
-    systemAction_ = new QAction("Як у системі", themeGroup);
+    lightAction_ = new QAction(tr("Light"), themeGroup);
+    darkAction_ = new QAction(tr("Dark"), themeGroup);
+    systemAction_ = new QAction(tr("System"), themeGroup);
     for (QAction* action : {lightAction_, darkAction_, systemAction_}) {
         action->setCheckable(true);
-        action->setToolTip("Тема: " + action->text().toLower());
+        action->setToolTip(tr("Theme: %1").arg(action->text().toLower()));
     }
     connect(lightAction_, &QAction::triggered, this, [this] { setThemeChoice(ThemeChoice::Light); });
     connect(darkAction_, &QAction::triggered, this, [this] { setThemeChoice(ThemeChoice::Dark); });
     connect(systemAction_, &QAction::triggered, this, [this] { setThemeChoice(ThemeChoice::System); });
-    QMenu* viewMenu = menuBar()->addMenu("Вигляд");
+    QMenu* viewMenu = menuBar()->addMenu(tr("View"));
     viewMenu->addActions(themeGroup->actions());
 
-    QToolBar* toolBar = addToolBar("Файл");
+    auto* languageGroup = new QActionGroup(this);
+    QMenu* languageMenu = viewMenu->addMenu(tr("Language"));
+    struct Choice {
+        const char* code;
+        const char* name;
+        const char* shortName;
+    };
+    const Choice languages[] = {{language::kEnglish, "English", "EN"}, {language::kUkrainian, "Українська", "UA"}};
+    for (const auto& [code, name, shortName] : languages) {
+        QAction* action = languageMenu->addAction(name);
+        action->setCheckable(true);
+        action->setChecked(language::saved() == code);
+        action->setData(QString(shortName));
+        languageGroup->addAction(action);
+        languageActions_.push_back(action);
+        connect(action, &QAction::triggered, this, [this, code = QString(code)] { setLanguage(code); });
+    }
+
+    QToolBar* toolBar = addToolBar(tr("File"));
     toolBar->setMovable(false);
     toolBar->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
     toolBar->setIconSize(QSize(18, 18));
@@ -126,10 +148,10 @@ void MainWindow::createActions()
     toolBar->addAction(generate);
     toolBar->addSeparator();
     toolBar->addAction(saveReport);
-    openFolder->setToolTip("Відкрити папку з accounts.csv і transactions.csv (⌘O)");
-    openSampleAction->setToolTip("Відкрити вбудований приклад даних");
-    generate->setToolTip("Згенерувати дані зі сценаріями шахрайства (⌘N)");
-    saveReport->setToolTip("Зберегти звіт у CSV або JSON (⌘E)");
+    openFolder->setToolTip(tr("Open a folder with accounts.csv and transactions.csv (⌘O)"));
+    openSampleAction->setToolTip(tr("Open the built-in sample data"));
+    generate->setToolTip(tr("Generate data with fraud scenarios (⌘N)"));
+    saveReport->setToolTip(tr("Save the report as CSV or JSON (⌘E)"));
 }
 
 QWidget* MainWindow::createHeader()
@@ -161,12 +183,27 @@ QWidget* MainWindow::createHeader()
         switchLayout->addWidget(button);
     }
 
+    auto* languageSwitch = new QFrame(header);
+    languageSwitch->setObjectName("themeSwitch"); // same pill look as the theme switch
+    auto* languageLayout = new QHBoxLayout(languageSwitch);
+    languageLayout->setContentsMargins(3, 3, 3, 3);
+    languageLayout->setSpacing(2);
+    for (QAction* action : languageActions_) {
+        auto* button = new QToolButton(languageSwitch);
+        button->setDefaultAction(action);
+        button->setText(action->data().toString());
+        button->setToolTip(action->text());
+        button->setCursor(Qt::PointingHandCursor);
+        languageLayout->addWidget(button);
+    }
+
     auto* layout = new QHBoxLayout(header);
     layout->setContentsMargins(0, 0, 0, 0);
     layout->setSpacing(12);
     layout->addWidget(logo_);
     layout->addLayout(titles);
     layout->addStretch();
+    layout->addWidget(languageSwitch, 0, Qt::AlignVCenter);
     layout->addWidget(themeSwitch, 0, Qt::AlignVCenter);
     return header;
 }
@@ -180,10 +217,10 @@ QWidget* MainWindow::createCentralArea()
     layout->setSpacing(16);
     layout->addWidget(createHeader());
 
-    totalCard_ = new KpiCard("Транзакції", area);
-    suspiciousCard_ = new KpiCard("Підозрілі", area);
-    hitsCard_ = new KpiCard("Спрацювання правил", area);
-    qualityCard_ = new KpiCard("Якість (F1)", area);
+    totalCard_ = new KpiCard(tr("Transactions"), area);
+    suspiciousCard_ = new KpiCard(tr("Suspicious"), area);
+    hitsCard_ = new KpiCard(tr("Rule hits"), area);
+    qualityCard_ = new KpiCard(tr("Quality (F1)"), area);
     auto* cards = new QHBoxLayout();
     cards->setSpacing(12);
     for (KpiCard* card : {totalCard_, suspiciousCard_, hitsCard_, qualityCard_})
@@ -193,16 +230,16 @@ QWidget* MainWindow::createCentralArea()
     tabs_ = new QTabWidget(area);
     tabs_->setIconSize(QSize(16, 16));
     transactionsPage_ = new TransactionsPage(tabs_);
-    tabs_->addTab(transactionsPage_, "Транзакції");
+    tabs_->addTab(transactionsPage_, tr("Transactions"));
     livePage_ = new LivePage(tabs_);
-    tabs_->addTab(livePage_, "Живий режим");
+    tabs_->addTab(livePage_, tr("Live"));
     rulesPage_ = new RulesPage(tabs_);
-    tabs_->addTab(rulesPage_, "Правила");
+    tabs_->addTab(rulesPage_, tr("Rules"));
     qualityPage_ = new QualityPage(tabs_);
-    tabs_->addTab(qualityPage_, "Якість правил");
+    tabs_->addTab(qualityPage_, tr("Rule Quality"));
     connect(rulesPage_, &RulesPage::settingsApplied, this, &MainWindow::applySettings);
     performancePage_ = new PerformancePage(tabs_);
-    tabs_->addTab(performancePage_, "Швидкодія");
+    tabs_->addTab(performancePage_, tr("Performance"));
     layout->addWidget(tabs_, 1);
 
     themeables_ = {transactionsPage_, livePage_, qualityPage_, performancePage_};
@@ -211,60 +248,82 @@ QWidget* MainWindow::createCentralArea()
 
 void MainWindow::chooseFolder()
 {
-    const QString directory = QFileDialog::getExistingDirectory(this, "Папка з accounts.csv і transactions.csv");
+    const QString directory = QFileDialog::getExistingDirectory(this, tr("Folder with accounts.csv and transactions.csv"));
     if (!directory.isEmpty())
         loadFolder(directory);
 }
 
 void MainWindow::openSample()
 {
-    loadFolder(ARGUS_SAMPLE_DIR);
+    // the sample lives in resources, the loader reads files: copy it to a temporary folder
+    QTemporaryDir folder;
+    for (const char* name : {"accounts.csv", "transactions.csv"}) {
+        if (!folder.isValid() || !QFile::copy(QString(":/sample/") + name, folder.filePath(name))) {
+            QMessageBox::critical(this, tr("Could not open the data"), tr("The built-in sample is not available."));
+            return;
+        }
+    }
+    loadFolder(folder.path(), tr("sample"));
+}
+
+void MainWindow::setLanguage(const QString& code)
+{
+    if (code == language::saved())
+        return;
+    language::save(code);
+    const auto answer = QMessageBox::question(this, tr("Language"),
+        tr("The language changes after a restart. Restart Argus now?"));
+    if (answer == QMessageBox::Yes && QProcess::startDetached(QCoreApplication::applicationFilePath(), {}))
+        QCoreApplication::quit();
 }
 
 void MainWindow::generateData()
 {
     bool ok = false;
-    const int seed = QInputDialog::getInt(this, "Згенерувати дані",
-        "Зерно генератора (те саме зерно — ті самі дані):", 42, 0, INT_MAX, 1, &ok);
-    if (!ok)
-        return;
+    const int seed = QInputDialog::getInt(this, tr("Generate Data"),
+        tr("Generator seed (same seed, same data):"), 42, 0, INT_MAX, 1, &ok);
+    if (ok)
+        generate(seed);
+}
 
+void MainWindow::generate(int seed)
+{
     try {
         argus::GeneratedData generated = argus::makeDefaultGenerator(static_cast<unsigned>(seed)).generate();
         showDataset(std::make_unique<argus::TransactionSet>(std::move(generated.data)),
-            std::make_unique<argus::Labels>(std::move(generated.labels)), QString("згенеровано, зерно %1").arg(seed));
+            std::make_unique<argus::Labels>(std::move(generated.labels)), tr("generated, seed %1").arg(seed));
     } catch (const std::exception& error) {
-        QMessageBox::critical(this, "Не вдалося згенерувати дані", fromStd(error.what()));
+        QMessageBox::critical(this, tr("Could not generate data"), fromStd(error.what()));
     }
 }
 
 void MainWindow::saveData()
 {
     if (!data_) {
-        QMessageBox::information(this, "Немає даних", "Спершу відкрийте або згенеруйте дані.");
+        QMessageBox::information(this, tr("No data"), tr("Open or generate data first."));
         return;
     }
-    const QString directory = QFileDialog::getExistingDirectory(this, "Папка, куди зберегти CSV-файли");
+    const QString directory = QFileDialog::getExistingDirectory(this, tr("Folder to save the CSV files to"));
     if (directory.isEmpty())
         return;
 
     try {
         argus::DatasetWriter().write(directory.toStdString(), *data_, labels_ ? *labels_ : argus::Labels());
-        QMessageBox::information(this, "Збережено", "У папці " + directory + " записано accounts.csv, transactions.csv і labels.csv.");
+        QMessageBox::information(this, tr("Saved"), tr("Wrote accounts.csv, transactions.csv and labels.csv to %1.").arg(directory));
     } catch (const argus::ArgusError& error) {
-        QMessageBox::critical(this, "Не вдалося зберегти", fromStd(error.what()));
+        QMessageBox::critical(this, tr("Could not save"), fromStd(error.what()));
     }
 }
 
 void MainWindow::saveReport()
 {
     if (!data_ || !report_) {
-        QMessageBox::information(this, "Немає звіту", "Спершу відкрийте або згенеруйте дані.");
+        QMessageBox::information(this, tr("No report"), tr("Open or generate data first."));
         return;
     }
     QString selectedFilter;
     QString file = QFileDialog::getSaveFileName(
-        this, "Зберегти звіт", "report.csv", "Таблиця CSV (*.csv);;JSON (*.json)", &selectedFilter);
+        this, tr("Save Report"), "report.csv", tr("CSV table (*.csv);;JSON (*.json)"), &selectedFilter);
     if (file.isEmpty())
         return;
     if (!file.endsWith(".csv", Qt::CaseInsensitive) && !file.endsWith(".json", Qt::CaseInsensitive))
@@ -273,15 +332,15 @@ void MainWindow::saveReport()
     try {
         const std::filesystem::path path = file.toStdString();
         argus::ReportWriter::forFile(path)->write(path, *report_, *data_);
-        statusBar()->showMessage("Звіт збережено: " + file, 5'000);
+        statusBar()->showMessage(tr("Report saved: ") + file, 5'000);
     } catch (const argus::ArgusError& error) {
-        QMessageBox::critical(this, "Не вдалося зберегти звіт", fromStd(error.what()));
+        QMessageBox::critical(this, tr("Could not save the report"), fromStd(error.what()));
     }
 }
 
 void MainWindow::openRuleSettings()
 {
-    const QString file = QFileDialog::getOpenFileName(this, "Відкрити налаштування правил", "", "JSON (*.json)");
+    const QString file = QFileDialog::getOpenFileName(this, tr("Open Rule Settings"), "", "JSON (*.json)");
     if (file.isEmpty())
         return;
     try {
@@ -289,26 +348,26 @@ void MainWindow::openRuleSettings()
         rulesPage_->setSettings(settings);
         applySettings(settings);
     } catch (const argus::ArgusError& error) {
-        QMessageBox::critical(this, "Не вдалося відкрити налаштування", fromStd(error.what()));
+        QMessageBox::critical(this, tr("Could not open the settings"), fromStd(error.what()));
     }
 }
 
 void MainWindow::saveRuleSettings()
 {
-    QString file = QFileDialog::getSaveFileName(this, "Зберегти налаштування правил", "rules.json", "JSON (*.json)");
+    QString file = QFileDialog::getSaveFileName(this, tr("Save Rule Settings"), "rules.json", "JSON (*.json)");
     if (file.isEmpty())
         return;
     if (!file.endsWith(".json", Qt::CaseInsensitive))
         file += ".json";
     try {
         argus::RuleSettingsFile().save(file.toStdString(), rulesPage_->settings());
-        statusBar()->showMessage("Налаштування збережено: " + file, 5'000);
+        statusBar()->showMessage(tr("Settings saved: ") + file, 5'000);
     } catch (const argus::ArgusError& error) {
-        QMessageBox::critical(this, "Не вдалося зберегти налаштування", fromStd(error.what()));
+        QMessageBox::critical(this, tr("Could not save the settings"), fromStd(error.what()));
     }
 }
 
-void MainWindow::loadFolder(const QString& directory)
+void MainWindow::loadFolder(const QString& directory, const QString& title)
 {
     try {
         const std::filesystem::path folder = directory.toStdString();
@@ -320,14 +379,14 @@ void MainWindow::loadFolder(const QString& directory)
             labels = std::make_unique<argus::Labels>(loader.loadLabels(folder / "labels.csv", loaded.problems));
 
         showDataset(std::make_unique<argus::TransactionSet>(std::move(loaded.data)), std::move(labels),
-            QDir(directory).dirName());
+            title.isEmpty() ? QDir(directory).dirName() : title);
         if (!loaded.problems.empty())
             showLoadProblems(loaded.problems);
     } catch (const argus::ArgusError& error) {
-        // попередні дані лишаються на екрані
-        QMessageBox::critical(this, "Не вдалося відкрити дані", fromStd(error.what()));
+        // the previous data stays on screen
+        QMessageBox::critical(this, tr("Could not open the data"), fromStd(error.what()));
     } catch (const std::exception& error) {
-        QMessageBox::critical(this, "Неочікувана помилка", fromStd(error.what()));
+        QMessageBox::critical(this, tr("Unexpected error"), fromStd(error.what()));
     }
 }
 
@@ -336,7 +395,7 @@ void MainWindow::showDataset(
 {
     auto report = std::make_unique<argus::Report>(argus::RuleFactory().create(settings_).run(*data));
 
-    // спершу вкладки на нові дані, потім видаляємо старі
+    // point the tabs at the new data first, then delete the old
     showResults(data.get(), report.get(), labels.get());
     data_ = std::move(data);
     report_ = std::move(report);
@@ -358,9 +417,9 @@ void MainWindow::applySettings(const argus::RuleSettings& settings)
             report_ = std::move(report);
             updateSummary();
         }
-        statusBar()->showMessage("Правила застосовано", 3'000);
+        statusBar()->showMessage(tr("Rules applied"), 3'000);
     } catch (const argus::ArgusError& error) {
-        QMessageBox::critical(this, "Некоректні налаштування", fromStd(error.what()));
+        QMessageBox::critical(this, tr("Invalid settings"), fromStd(error.what()));
     }
 }
 
@@ -382,8 +441,8 @@ void MainWindow::showLoadProblems(const std::vector<argus::ParseError>& problems
     for (const auto& problem : problems)
         lines << fromStd(problem.what());
 
-    QMessageBox box(QMessageBox::Warning, "Частину даних пропущено",
-        QString("Записів з помилками: %1. Решту даних завантажено.").arg(problems.size()), QMessageBox::Ok, this);
+    QMessageBox box(QMessageBox::Warning, tr("Some data was skipped"),
+        tr("Records with errors: %1. The rest of the data is loaded.").arg(problems.size()), QMessageBox::Ok, this);
     box.setDetailedText(lines.join("\n"));
     box.exec();
 }
@@ -391,8 +450,8 @@ void MainWindow::showLoadProblems(const std::vector<argus::ParseError>& problems
 void MainWindow::updateSummary()
 {
     if (!data_ || !report_) {
-        subtitle_->setText("Аналіз транзакцій і виявлення шахрайства");
-        const QString hint = "відкрийте дані";
+        subtitle_->setText(tr("Transaction analysis and fraud detection"));
+        const QString hint = tr("open some data");
         for (KpiCard* card : {totalCard_, suspiciousCard_, hitsCard_, qualityCard_})
             card->setValue("—", hint);
         return;
@@ -402,11 +461,11 @@ void MainWindow::updateSummary()
     const std::size_t total = report_->analyzedCount();
     const std::size_t suspicious = report_->suspiciousCount();
     totalCard_->setValue(QLocale().toString(static_cast<qulonglong>(total)),
-        QString("рахунків: %1").arg(data_->accounts().size()));
+        tr("accounts: %1").arg(data_->accounts().size()));
 
     const double share = total == 0 ? 0.0 : 100.0 * static_cast<double>(suspicious) / static_cast<double>(total);
     suspiciousCard_->setValue(QLocale().toString(static_cast<qulonglong>(suspicious)),
-        QString("%1 % від усіх транзакцій").arg(share, 0, 'f', 1), KpiCard::Tone::Danger);
+        tr("%1 % of all transactions").arg(share, 0, 'f', 1), KpiCard::Tone::Danger);
 
     std::size_t hits = 0;
     std::size_t topCount = 0;
@@ -416,19 +475,19 @@ void MainWindow::updateSummary()
         hits += count;
         if (count > topCount) {
             topCount = count;
-            topRule = fromStd(rule);
+            topRule = ruleTitle(rule);
         }
     }
     hitsCard_->setValue(QLocale().toString(static_cast<qulonglong>(hits)),
-        topCount == 0 ? QString("жодне правило не спрацювало") : QString("найчастіше: %1 (%2)").arg(topRule).arg(topCount));
+        topCount == 0 ? tr("no rule fired") : tr("most often: %1 (%2)").arg(topRule).arg(topCount));
 
     if (labels_) {
         const argus::RuleQuality all = argus::Evaluator().evaluate(*report_, *labels_).back();
         qualityCard_->setValue(QString::number(all.f1(), 'f', 2),
-            QString("точність %1 % · повнота %2 %").arg(qRound(all.precision() * 100)).arg(qRound(all.recall() * 100)),
+            tr("precision %1 % · recall %2 %").arg(qRound(all.precision() * 100)).arg(qRound(all.recall() * 100)),
             KpiCard::Tone::Primary);
     } else {
-        qualityCard_->setValue("—", "немає правильних відповідей (labels.csv)");
+        qualityCard_->setValue("—", tr("no ground truth (labels.csv)"));
     }
 }
 

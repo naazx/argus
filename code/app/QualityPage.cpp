@@ -62,12 +62,12 @@ QualityPage::QualityPage(QWidget* parent)
     hint_->setWordWrap(true);
     hint_->setProperty("role", "muted");
 
-    rules_ = makeTable({"Правило", "TP", "FP", "FN", "Точність", "Повнота", "F1"}, this);
-    const QStringList tips{"", "Влучило: спрацювало на шахрайстві", "Хибні тривоги: спрацювало на чесній операції",
-        "Пропущено: шахрайство, якого правило не помітило", "", "", "Поєднання точності й повноти"};
+    rules_ = makeTable({tr("Rule"), "TP", "FP", "FN", tr("Precision"), tr("Recall"), "F1"}, this);
+    const QStringList tips{"", tr("Hit: fired on fraud"), tr("False alarm: fired on an honest transaction"),
+        tr("Missed: fraud the rule did not notice"), "", "", tr("Combines precision and recall")};
     for (int column = 0; column < tips.size(); ++column)
         rules_->horizontalHeaderItem(column)->setToolTip(tips[column]);
-    scenarios_ = makeTable({"Сценарій", "Знайдено"}, this);
+    scenarios_ = makeTable({tr("Scenario"), tr("Found")}, this);
 
     chartCard_ = new QFrame(this);
     chartCard_->setObjectName("card");
@@ -100,8 +100,7 @@ QualityPage::QualityPage(QWidget* parent)
 
 void QualityPage::showNoLabels()
 {
-    hint_->setText("Щоб оцінити правила, потрібні правильні відповіді: згенеруйте дані (⌘N) або відкрийте "
-                   "папку з labels.csv.");
+    hint_->setText(tr("To evaluate the rules you need ground truth: generate data (⌘N) or open a folder with labels.csv."));
     quality_.clear();
     rules_->setRowCount(0);
     scenarios_->setRowCount(0);
@@ -113,8 +112,7 @@ void QualityPage::showNoLabels()
 void QualityPage::showQuality(
     const std::vector<argus::RuleQuality>& quality, const std::vector<argus::ScenarioCoverage>& coverage)
 {
-    hint_->setText("Точність — яка частка спрацювань правила справді шахрайство. Повнота — яку частку всього "
-                   "шахрайства правило знайшло. F1 поєднує обидві в одне число.");
+    hint_->setText(tr("Precision: what share of a rule's hits is really fraud. Recall: what share of all fraud the rule found. F1 combines both into one number."));
     quality_ = quality;
     rules_->setEnabled(true);
     scenarios_->setEnabled(true);
@@ -135,7 +133,7 @@ void QualityPage::fillRulesTable(const std::vector<argus::RuleQuality>& quality)
     rules_->setRowCount(static_cast<int>(quality.size()));
     for (int row = 0; row < static_cast<int>(quality.size()); ++row) {
         const argus::RuleQuality& q = quality[static_cast<std::size_t>(row)];
-        setCell(rules_, row, 0, fromStd(q.ruleName));
+        setCell(rules_, row, 0, ruleTitle(q.ruleName));
         setCell(rules_, row, 1, QString::number(q.truePositives), true);
         setCell(rules_, row, 2, QString::number(q.falsePositives), true);
         setCell(rules_, row, 3, QString::number(q.falseNegatives), true);
@@ -160,7 +158,7 @@ void QualityPage::fillScenariosTable(const std::vector<argus::ScenarioCoverage>&
     for (int row = 0; row < static_cast<int>(coverage.size()); ++row) {
         const argus::ScenarioCoverage& c = coverage[static_cast<std::size_t>(row)];
         setCell(scenarios_, row, 0, scenarioTitle(c.scenario));
-        setCell(scenarios_, row, 1, QString("%1 з %2").arg(c.caught).arg(c.total), true);
+        setCell(scenarios_, row, 1, tr("%1 of %2").arg(c.caught).arg(c.total), true);
     }
     scenarios_->resizeColumnsToContents();
     fitHeightToRows(scenarios_);
@@ -168,13 +166,13 @@ void QualityPage::fillScenariosTable(const std::vector<argus::ScenarioCoverage>&
 
 void QualityPage::showChart(const std::vector<argus::RuleQuality>& quality)
 {
-    auto* precision = new QBarSet("Точність");
-    auto* recall = new QBarSet("Повнота");
+    auto* precision = new QBarSet(tr("Precision"));
+    auto* recall = new QBarSet(tr("Recall"));
     QStringList categories;
     for (auto it = quality.rbegin(); it != quality.rend(); ++it) {
         *precision << qRound(it->precision() * 100.0);
         *recall << qRound(it->recall() * 100.0);
-        categories << fromStd(it->ruleName);
+        categories << ruleTitle(it->ruleName);
     }
     const ThemeColors& c = theme_.colors();
     for (QBarSet* set : {precision, recall}) {
@@ -194,7 +192,7 @@ void QualityPage::showChart(const std::vector<argus::RuleQuality>& quality)
 
     auto* chart = new QChart();
     chart->addSeries(series);
-    chart->setTitle("Точність і повнота, %");
+    chart->setTitle(tr("Precision and recall, %"));
 
     auto* rulesAxis = new QBarCategoryAxis();
     rulesAxis->append(categories);

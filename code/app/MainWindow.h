@@ -29,6 +29,8 @@ class MainWindow final : public QMainWindow {
 public:
     explicit MainWindow(QWidget* parent = nullptr);
 
+    void generate(int seed);
+
 private:
     enum class ThemeChoice { Light, Dark, System };
 
@@ -44,7 +46,7 @@ private:
     void openRuleSettings();
     void saveRuleSettings();
 
-    void loadFolder(const QString& directory);
+    void loadFolder(const QString& directory, const QString& title = {});
 
     void showDataset(std::unique_ptr<argus::TransactionSet> data, std::unique_ptr<argus::Labels> labels,
         const QString& title);
@@ -53,6 +55,7 @@ private:
     void showLoadProblems(const std::vector<argus::ParseError>& problems);
     void updateSummary();
 
+    void setLanguage(const QString& code);
     void setThemeChoice(ThemeChoice choice);
     void applyCurrentTheme();
     Theme resolveTheme() const;
@@ -62,6 +65,7 @@ private:
     std::unique_ptr<argus::Labels> labels_;
     argus::RuleSettings settings_;
     QString sourceTitle_;
+    std::vector<QAction*> languageActions_;
     ThemeChoice themeChoice_ = ThemeChoice::System;
 
     QLabel* logo_ = nullptr;

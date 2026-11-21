@@ -125,7 +125,7 @@ QVariant TransactionTableModel::displayText(const argus::Transaction& transactio
     case Time: return fromStd(argus::formatTimestamp(transaction.timestamp()));
     case From: return fromStd(transaction.from());
     case To: return fromStd(transaction.to());
-    case Amount: return fromStd(argus::formatMoney(transaction.amount())) + " ₴";
+    case Amount: return fromStd(argus::formatMoney(transaction.amount()));
     case Type: return typeTitle(transaction.type());
     case Rules: return ruleNames(transaction);
     case Scenario: return labels_ == nullptr ? QString() : scenarioTitle(labels_->scenarioOf(transaction.id()));
@@ -143,13 +143,13 @@ QVariant TransactionTableModel::headerData(int section, Qt::Orientation orientat
         return {};
     switch (section) {
     case Id: return "ID";
-    case Time: return "Час";
-    case From: return "Від";
-    case To: return "Кому";
-    case Amount: return "Сума";
-    case Type: return "Тип";
-    case Rules: return "Спрацювали правила";
-    case Scenario: return "Насправді";
+    case Time: return tr("Time");
+    case From: return tr("From");
+    case To: return tr("To");
+    case Amount: return tr("Amount");
+    case Type: return tr("Type");
+    case Rules: return tr("Rules fired");
+    case Scenario: return tr("Actually");
     default: return {};
     }
 }
@@ -160,7 +160,7 @@ QString TransactionTableModel::ruleNames(const argus::Transaction& transaction) 
         return {};
     QStringList names;
     for (const argus::Finding* finding : report_->findingsFor(transaction.id()))
-        names << fromStd(finding->ruleName);
+        names << ruleTitle(finding->ruleName);
     return names.join(", ");
 }
 
@@ -168,6 +168,6 @@ QString TransactionTableModel::reasons(const argus::Transaction& transaction) co
 {
     QStringList lines;
     for (const argus::Finding* finding : report_->findingsFor(transaction.id()))
-        lines << fromStd(finding->ruleName + ": " + finding->reason);
+        lines << ruleTitle(finding->ruleName) + ": " + reasonText(finding->reason);
     return lines.join("\n");
 }

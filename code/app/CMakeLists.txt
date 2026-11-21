@@ -1,8 +1,7 @@
-find_package(Qt6 REQUIRED COMPONENTS Widgets Charts Svg)
+find_package(Qt6 REQUIRED COMPONENTS Widgets Charts Svg LinguistTools)
 qt_standard_project_setup()
 
-qt_add_executable(argus
-    main.cpp
+qt_add_library(argus_ui STATIC
     AlertCard.h
     AlertCard.cpp
     ChartStyle.h
@@ -13,6 +12,8 @@ qt_add_executable(argus
     Icons.cpp
     KpiCard.h
     KpiCard.cpp
+    Language.h
+    Language.cpp
     LivePage.h
     LivePage.cpp
     MainWindow.h
@@ -34,19 +35,50 @@ qt_add_executable(argus
     TransactionsPage.cpp
 )
 
-target_link_libraries(argus PRIVATE
+target_include_directories(argus_ui PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+target_link_libraries(argus_ui PUBLIC
     argus_core
     Qt6::Widgets
     Qt6::Charts
     Qt6::Svg
 )
 
-# іконки, вбудовані в програму
-qt_add_resources(argus "icons"
+# icons built into the app
+qt_add_resources(argus_ui "icons"
     PREFIX "/icons"
     BASE resources
     FILES resources/check.svg resources/chevron-up.svg resources/chevron-down.svg
 )
-# папка з прикладом даних
-target_compile_definitions(argus PRIVATE ARGUS_SAMPLE_DIR="${PROJECT_SOURCE_DIR}/data")
+# sample data built into the app
+qt_add_resources(argus_ui "sample"
+    PREFIX "/sample"
+    BASE ../data
+    FILES ../data/accounts.csv ../data/transactions.csv
+)
+
+# English is the source language; the Ukrainian translation is built into the app
+qt_add_translations(TARGETS argus_ui
+    TS_FILES translations/argus_uk.ts
+    RESOURCE_PREFIX "/i18n"
+)
+
+target_compile_options(argus_ui PRIVATE -Wall -Wextra -Wpedantic)
+
+qt_add_executable(argus main.cpp)
+target_link_libraries(argus PRIVATE argus_ui)
 target_compile_options(argus PRIVATE -Wall -Wextra -Wpedantic)
+
+set_target_properties(argus PROPERTIES
+    OUTPUT_NAME "Argus"
+    MACOSX_BUNDLE TRUE
+    MACOSX_BUNDLE_BUNDLE_NAME "Argus"
+    MACOSX_BUNDLE_GUI_IDENTIFIER "io.github.naazx.argus"
+    MACOSX_BUNDLE_BUNDLE_VERSION "${PROJECT_VERSION}"
+    MACOSX_BUNDLE_SHORT_VERSION_STRING "${PROJECT_VERSION}"
+)
+
+# renders every tab to PNG for the README: argus_screenshots <folder> [en|uk]
+qt_add_executable(argus_screenshots screenshots.cpp)
+target_link_libraries(argus_screenshots PRIVATE argus_ui)
+set_target_properties(argus_screenshots PROPERTIES MACOSX_BUNDLE FALSE)
+target_compile_options(argus_screenshots PRIVATE -Wall -Wextra -Wpedantic)

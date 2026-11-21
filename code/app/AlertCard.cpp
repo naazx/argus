@@ -13,7 +13,7 @@ AlertCard::AlertCard(const argus::Transaction& transaction, const std::vector<ar
 {
     setObjectName("alertCard");
 
-    auto* title = new QLabel(QString("%1 · %2 · %3 → %4 · %5 ₴")
+    auto* title = new QLabel(tr("%1 · %2 · %3 → %4 · %5")
                                  .arg(fromStd(argus::formatTimestamp(transaction.timestamp())),
                                      fromStd(transaction.id()),
                                      transaction.from().empty() ? "—" : fromStd(transaction.from()),
@@ -28,9 +28,9 @@ AlertCard::AlertCard(const argus::Transaction& transaction, const std::vector<ar
     layout->addWidget(title);
 
     for (const argus::Finding& finding : findings) {
-        auto* rule = new QLabel(fromStd(finding.ruleName), this);
+        auto* rule = new QLabel(ruleTitle(finding.ruleName), this);
         rule->setObjectName("alertRule");
-        auto* reason = new QLabel(fromStd(finding.reason), this);
+        auto* reason = new QLabel(reasonText(finding.reason), this);
         reason->setProperty("role", "muted");
         reason->setWordWrap(true);
 

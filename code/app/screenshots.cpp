@@ -1,0 +1,97 @@
+#include <QApplication>
+#include <QDir>
+#include <QEventLoop>
+#include <QLineEdit>
+#include <QPushButton>
+#include <QSettings>
+#include <QSlider>
+#include <QTabWidget>
+#include <QTableView>
+#include <QTimer>
+#include <QTranslator>
+
+#include "Language.h"
+#include "MainWindow.h"
+#include "TransactionsPage.h"
+
+namespace {
+
+void wait(int milliseconds)
+{
+    QEventLoop loop;
+    QTimer::singleShot(milliseconds, &loop, &QEventLoop::quit);
+    loop.exec();
+}
+
+QPushButton* button(QWidget* root, const char* context, const char* text)
+{
+    const QString label = QCoreApplication::translate(context, text);
+    for (QPushButton* candidate : root->findChildren<QPushButton*>())
+        if (candidate->text() == label)
+            return candidate;
+    return nullptr;
+}
+
+void prepareTab(MainWindow& window, int index)
+{
+    if (index == 0) {
+        auto* page = window.findChild<TransactionsPage*>();
+        if (auto* search = page->findChild<QLineEdit*>())
+            search->setText("X00"); // the account takeover thief: several rules fire at once
+        wait(100);
+        if (auto* table = page->findChild<QTableView*>())
+            table->selectRow(0);
+    } else if (index == 1) {
+        if (auto* slider = window.findChild<QSlider*>())
+            slider->setValue(slider->maximum());
+        if (QPushButton* start = button(&window, "LivePage", "Start"))
+            start->click();
+        wait(6000);
+        if (QPushButton* pause = button(&window, "LivePage", "Pause"))
+            pause->click();
+    } else if (index == 4) {
+        if (QPushButton* run = button(&window, "PerformancePage", "Run Benchmark"))
+            run->click();
+        wait(1500);
+    }
+    wait(300);
+}
+
+} // namespace
+
+int main(int argc, char* argv[])
+{
+    QApplication app(argc, argv);
+    QApplication::setApplicationName("Argus Screenshots"); // own settings, the user's stay untouched
+    QApplication::setOrganizationName("Argus");
+    QApplication::setStyle("Fusion");
+
+    if (argc < 2) {
+        qWarning("usage: argus_screenshots <folder> [en|uk]");
+        return 1;
+    }
+    const QDir folder(argv[1]);
+    const QString language = argc > 2 ? argv[2] : "en";
+    QDir().mkpath(folder.path());
+
+    language::save(language); // so the header switch shows the right language
+    QTranslator translator;
+    if (language != "en" && translator.load(":/i18n/argus_" + language + ".qm"))
+        QApplication::installTranslator(&translator);
+
+    const QStringList tabs{"transactions", "live", "rules", "quality", "performance"};
+    for (const QString theme : {"light", "dark"}) {
+        QSettings().setValue("appearance/theme", theme);
+        MainWindow window;
+        window.resize(1280, 900);
+        window.show();
+        window.generate(42);
+        auto* tabWidget = window.findChild<QTabWidget*>();
+        for (int i = 0; i < tabs.size(); ++i) {
+            tabWidget->setCurrentIndex(i);
+            prepareTab(window, i);
+            window.grab().save(folder.filePath(QString("%1-%2-%3.png").arg(language, theme, tabs[i])));
+        }
+    }
+    return 0;
+}

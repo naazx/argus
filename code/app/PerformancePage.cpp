@@ -37,14 +37,12 @@ public:
 PerformancePage::PerformancePage(QWidget* parent)
     : QWidget(parent)
 {
-    auto* intro = new QLabel("Правило частоти написане двома способами з однаковим результатом. Ковзне вікно "
-                             "пам'ятає часи останніх операцій і працює за O(1) на транзакцію; наївний спосіб "
-                             "щоразу переглядає всю історію рахунку — O(k). Замір покаже різницю на практиці.",
+    auto* intro = new QLabel(tr("The frequency rule is written in two ways with the same result. The sliding window remembers the times of recent transactions and takes O(1) per transaction; the naive way scans the whole account history every time, O(k). The benchmark shows the difference in practice."),
         this);
     intro->setWordWrap(true);
     intro->setProperty("role", "muted");
 
-    runButton_ = new QPushButton("Виміряти", this);
+    runButton_ = new QPushButton(tr("Run Benchmark"), this);
     runButton_->setProperty("variant", "primary");
     runButton_->setCursor(Qt::PointingHandCursor);
     connect(runButton_, &QPushButton::clicked, this, &PerformancePage::runBenchmark);
@@ -91,7 +89,7 @@ void PerformancePage::runBenchmark()
         points_ = benchmark.measure(kSizes);
         showResults(points_);
     } catch (const std::exception& error) {
-        QMessageBox::critical(this, "Замір не вдався", fromStd(error.what()));
+        QMessageBox::critical(this, tr("Benchmark failed"), fromStd(error.what()));
     }
 }
 
@@ -100,10 +98,10 @@ void PerformancePage::showResults(const std::vector<argus::BenchmarkPoint>& poin
     const ThemeColors& c = theme_.colors();
 
     auto* sliding = new QLineSeries();
-    sliding->setName("Ковзне вікно, O(1)");
+    sliding->setName(tr("Sliding window, O(1)"));
     sliding->setPen(QPen(c.primary, 3));
     auto* naive = new QLineSeries();
-    naive->setName("Наївний перегляд, O(k)");
+    naive->setName(tr("Naive scan, O(k)"));
     naive->setPen(QPen(c.accent, 3, Qt::DashLine));
 
     bool allSame = true;
@@ -122,15 +120,15 @@ void PerformancePage::showResults(const std::vector<argus::BenchmarkPoint>& poin
     auto* chart = new QChart();
     chart->addSeries(sliding);
     chart->addSeries(naive);
-    chart->setTitle("Час аналізу залежно від кількості транзакцій");
+    chart->setTitle(tr("Analysis time by number of transactions"));
 
     auto* axisX = new QValueAxis();
-    axisX->setTitleText("транзакцій");
+    axisX->setTitleText(tr("transactions"));
     axisX->setLabelFormat("%d");
     axisX->setRange(0, static_cast<double>(points.back().transactions));
     axisX->setTickCount(5);
     auto* axisY = new QValueAxis();
-    axisY->setTitleText("мс");
+    axisY->setTitleText(tr("ms"));
     axisY->setLabelFormat("%d");
     axisY->setRange(0, maxTime * 1.1);
     axisY->applyNiceNumbers();
@@ -149,11 +147,10 @@ void PerformancePage::showResults(const std::vector<argus::BenchmarkPoint>& poin
 
     const argus::BenchmarkPoint& last = points.back();
     const double ratio = last.slidingWindowMs > 0.0 ? last.naiveMs / last.slidingWindowMs : 0.0;
-    result_->setText(QString("На <b>%1</b> транзакцій: ковзне вікно — <b>%2 мс</b>, наївний спосіб — <b>%3 мс</b>, "
-                             "у <b>%4</b> раза повільніше. %5")
+    result_->setText(tr("On <b>%1</b> transactions: sliding window <b>%2 ms</b>, naive way <b>%3 ms</b>, <b>%4</b> times slower. %5")
                          .arg(last.transactions)
                          .arg(last.slidingWindowMs, 0, 'f', 1)
                          .arg(last.naiveMs, 0, 'f', 1)
                          .arg(ratio, 0, 'f', 1)
-                         .arg(allSame ? "Результати обох способів однакові." : "Увага: результати відрізняються!"));
+                         .arg(allSame ? tr("Both ways give the same results.") : tr("Warning: the results differ!")));
 }

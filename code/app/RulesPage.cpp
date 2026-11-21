@@ -22,7 +22,6 @@ QDoubleSpinBox* makeMoneyBox(QWidget* parent)
     box->setRange(1.0, 10'000'000.0);
     box->setDecimals(2);
     box->setSingleStep(500.0);
-    box->setSuffix(" ₴");
     box->setGroupSeparatorShown(true);
     box->setMinimumWidth(150);
     return box;
@@ -75,11 +74,11 @@ RulesPage::RulesPage(QWidget* parent)
     grid->addWidget(createCycleGroup(), 1, 0);
     grid->addWidget(createCombinedGroup(), 1, 1);
 
-    auto* apply = new QPushButton("Застосувати", this);
+    auto* apply = new QPushButton(tr("Apply"), this);
     apply->setDefault(true);
     apply->setProperty("variant", "primary");
     apply->setCursor(Qt::PointingHandCursor);
-    auto* reset = new QPushButton("Стандартні значення", this);
+    auto* reset = new QPushButton(tr("Defaults"), this);
 
     connect(apply, &QPushButton::clicked, this, [this] { emit settingsApplied(settings()); });
     connect(reset, &QPushButton::clicked, this, [this] { setSettings(argus::RuleSettings()); });
@@ -103,59 +102,59 @@ RulesPage::RulesPage(QWidget* parent)
 QGroupBox* RulesPage::createThresholdGroup()
 {
     QFormLayout* form = nullptr;
-    threshold_ = makeGroup("Поріг", "Сума однієї операції більша за ліміт для типу рахунку відправника.", form, this);
+    threshold_ = makeGroup(tr("Threshold"), tr("A single transaction is above the limit for the sender's account kind."), form, this);
     personalLimit_ = makeMoneyBox(threshold_);
     businessLimit_ = makeMoneyBox(threshold_);
     merchantLimit_ = makeMoneyBox(threshold_);
-    form->addRow("Людина:", personalLimit_);
-    form->addRow("Компанія:", businessLimit_);
-    form->addRow("Продавець:", merchantLimit_);
+    form->addRow(tr("Person:"), personalLimit_);
+    form->addRow(tr("Company:"), businessLimit_);
+    form->addRow(tr("Merchant:"), merchantLimit_);
     return threshold_;
 }
 
 QGroupBox* RulesPage::createFrequencyGroup()
 {
     QFormLayout* form = nullptr;
-    frequency_ = makeGroup("Частота", "Забагато операцій з одного рахунку за короткий час.", form, this);
+    frequency_ = makeGroup(tr("Frequency"), tr("Too many transactions from one account in a short time."), form, this);
     maxCount_ = makeIntBox(1, 100, "", frequency_);
-    frequencyWindow_ = makeIntBox(1, 86'400, " с", frequency_);
-    form->addRow("Операцій не більше:", maxCount_);
-    form->addRow("За:", frequencyWindow_);
+    frequencyWindow_ = makeIntBox(1, 86'400, tr(" s"), frequency_);
+    form->addRow(tr("At most transactions:"), maxCount_);
+    form->addRow(tr("Within:"), frequencyWindow_);
     return frequency_;
 }
 
 QGroupBox* RulesPage::createDeviationGroup()
 {
     QFormLayout* form = nullptr;
-    deviation_ = makeGroup("Відхилення", "Сума набагато більша за звичну для цього рахунку (z-оцінка).", form, this);
+    deviation_ = makeGroup(tr("Deviation"), tr("The amount is far above usual for this account (z-score)."), form, this);
     maxZScore_ = new QDoubleSpinBox(deviation_);
     maxZScore_->setRange(0.5, 50.0);
     maxZScore_->setSingleStep(0.5);
     maxZScore_->setDecimals(1);
     minHistory_ = makeIntBox(2, 1'000, "", deviation_);
-    form->addRow("Допустимо стандартних відхилень:", maxZScore_);
-    form->addRow("Операцій в історії від:", minHistory_);
+    form->addRow(tr("Allowed standard deviations:"), maxZScore_);
+    form->addRow(tr("Minimum history:"), minHistory_);
     return deviation_;
 }
 
 QGroupBox* RulesPage::createCycleGroup()
 {
     QFormLayout* form = nullptr;
-    cycle_ = makeGroup("Цикл", "Гроші пройшли по колу A → B → … → A.", form, this);
+    cycle_ = makeGroup(tr("Cycle"), tr("Money went around a cycle A → B → … → A."), form, this);
     maxLength_ = makeIntBox(3, 10, "", cycle_);
-    cycleWindowHours_ = makeIntBox(1, 72, " год", cycle_);
-    form->addRow("Рахунків у колі до:", maxLength_);
-    form->addRow("За:", cycleWindowHours_);
+    cycleWindowHours_ = makeIntBox(1, 72, tr(" h"), cycle_);
+    form->addRow(tr("Max accounts in cycle:"), maxLength_);
+    form->addRow(tr("Within:"), cycleWindowHours_);
     return cycle_;
 }
 
 QGroupBox* RulesPage::createCombinedGroup()
 {
     QFormLayout* form = nullptr;
-    combined_ = makeGroup("Незвична велика сума",
-        "Складене правило: відхилення І сума не менша за поріг. Параметри відхилення — з сусідньої рамки.", form, this);
+    combined_ = makeGroup(tr("Unusual large amount"),
+        tr("Composite rule: deviation AND an amount at least the threshold. Deviation parameters come from the box next to it."), form, this);
     combinedMinAmount_ = makeMoneyBox(combined_);
-    form->addRow("Сума від:", combinedMinAmount_);
+    form->addRow(tr("Amount from:"), combinedMinAmount_);
     return combined_;
 }
 
