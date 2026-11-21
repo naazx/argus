@@ -4,17 +4,17 @@
 <context>
     <name>AccountKind</name>
     <message>
-        <location filename="../DisplayText.cpp" line="91" />
+        <location filename="../DisplayText.cpp" line="50" />
         <source>personal</source>
         <translation>особистий</translation>
     </message>
     <message>
-        <location filename="../DisplayText.cpp" line="92" />
+        <location filename="../DisplayText.cpp" line="51" />
         <source>business</source>
         <translation>бізнесовий</translation>
     </message>
     <message>
-        <location filename="../DisplayText.cpp" line="93" />
+        <location filename="../DisplayText.cpp" line="52" />
         <source>merchant</source>
         <translation>продавець</translation>
     </message>
@@ -137,327 +137,326 @@
 <context>
     <name>MainWindow</name>
     <message>
-        <location filename="../MainWindow.cpp" line="75" />
+        <location filename="../MainWindow.cpp" line="120" />
         <source>Open Folder…</source>
         <translation>Відкрити папку…</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cpp" line="79" />
+        <location filename="../MainWindow.cpp" line="124" />
         <source>Sample</source>
         <translation>Приклад</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cpp" line="82" />
+        <location filename="../MainWindow.cpp" line="127" />
         <source>Generate…</source>
         <translation>Згенерувати…</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cpp" line="86" />
+        <location filename="../MainWindow.cpp" line="131" />
         <source>Save Data…</source>
         <translation>Зберегти дані…</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cpp" line="90" />
+        <location filename="../MainWindow.cpp" line="135" />
         <source>Report…</source>
         <translation>Звіт…</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cpp" line="94" />
+        <location filename="../MainWindow.cpp" line="139" />
         <source>Open Rule Settings…</source>
         <translation>Відкрити налаштування правил…</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cpp" line="96" />
+        <location filename="../MainWindow.cpp" line="141" />
         <source>Save Rule Settings…</source>
         <translation>Зберегти налаштування правил…</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cpp" line="99" />
-        <location filename="../MainWindow.cpp" line="137" />
+        <location filename="../MainWindow.cpp" line="144" />
+        <location filename="../MainWindow.cpp" line="187" />
         <source>File</source>
         <translation>Файл</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cpp" line="111" />
+        <location filename="../MainWindow.cpp" line="156" />
         <source>Light</source>
         <translation>Світла</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cpp" line="112" />
+        <location filename="../MainWindow.cpp" line="157" />
         <source>Dark</source>
         <translation>Темна</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cpp" line="113" />
+        <location filename="../MainWindow.cpp" line="158" />
         <source>System</source>
         <translation>Як у системі</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cpp" line="116" />
+        <location filename="../MainWindow.cpp" line="161" />
         <source>Theme: %1</source>
         <translation>Тема: %1</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cpp" line="121" />
+        <location filename="../MainWindow.cpp" line="166" />
         <source>View</source>
         <translation>Вигляд</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cpp" line="125" />
-        <location filename="../MainWindow.cpp" line="269" />
+        <location filename="../MainWindow.cpp" line="170" />
         <source>Language</source>
         <translation>Мова</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cpp" line="146" />
+        <location filename="../MainWindow.cpp" line="196" />
         <source>Open a folder with accounts.csv and transactions.csv (⌘O)</source>
         <translation>Відкрити папку з accounts.csv і transactions.csv (⌘O)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cpp" line="147" />
+        <location filename="../MainWindow.cpp" line="197" />
         <source>Open the built-in sample data</source>
         <translation>Відкрити вбудований приклад даних</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cpp" line="148" />
+        <location filename="../MainWindow.cpp" line="198" />
         <source>Generate data with fraud scenarios (⌘N)</source>
         <translation>Згенерувати дані зі сценаріями шахрайства (⌘N)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cpp" line="149" />
+        <location filename="../MainWindow.cpp" line="199" />
         <source>Save the report as CSV or JSON (⌘E)</source>
         <translation>Зберегти звіт у CSV або JSON (⌘E)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cpp" line="215" />
-        <location filename="../MainWindow.cpp" line="228" />
+        <location filename="../MainWindow.cpp" line="265" />
+        <location filename="../MainWindow.cpp" line="278" />
         <source>Transactions</source>
         <translation>Транзакції</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cpp" line="216" />
+        <location filename="../MainWindow.cpp" line="266" />
         <source>Suspicious</source>
         <translation>Підозрілі</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cpp" line="217" />
+        <location filename="../MainWindow.cpp" line="267" />
         <source>Rule hits</source>
         <translation>Спрацювання правил</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cpp" line="218" />
+        <location filename="../MainWindow.cpp" line="268" />
         <source>Quality (F1)</source>
         <translation>Якість (F1)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cpp" line="230" />
+        <location filename="../MainWindow.cpp" line="280" />
         <source>Live</source>
         <translation>Живий режим</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cpp" line="232" />
+        <location filename="../MainWindow.cpp" line="282" />
         <source>Rules</source>
         <translation>Правила</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cpp" line="234" />
+        <location filename="../MainWindow.cpp" line="284" />
         <source>Rule Quality</source>
         <translation>Якість правил</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cpp" line="237" />
+        <location filename="../MainWindow.cpp" line="287" />
         <source>Performance</source>
         <translation>Швидкодія</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cpp" line="246" />
+        <location filename="../MainWindow.cpp" line="296" />
         <source>Folder with accounts.csv and transactions.csv</source>
         <translation>Папка з accounts.csv і transactions.csv</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cpp" line="257" />
-        <location filename="../MainWindow.cpp" line="382" />
+        <location filename="../MainWindow.cpp" line="307" />
+        <location filename="../MainWindow.cpp" line="467" />
         <source>Could not open the data</source>
         <translation>Не вдалося відкрити дані</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cpp" line="257" />
+        <location filename="../MainWindow.cpp" line="307" />
         <source>The built-in sample is not available.</source>
         <translation>Вбудований приклад недоступний.</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cpp" line="261" />
+        <location filename="../MainWindow.cpp" line="419" />
+        <source>Drop a folder with CSV files or a rule settings JSON file</source>
+        <translation>Перетягніть папку з CSV-файлами або JSON-файл налаштувань правил</translation>
+    </message>
+    <message>
+        <location filename="../MainWindow.cpp" line="440" />
         <source>sample</source>
         <translation>приклад</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cpp" line="270" />
-        <source>The language changes after a restart. Restart Argus now?</source>
-        <translation>Мова зміниться після перезапуску. Перезапустити Argus зараз?</translation>
+        <location filename="../MainWindow.cpp" line="536" />
+        <source>open, generate or drop data here</source>
+        <translation>відкрийте, згенеруйте або перетягніть сюди дані</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cpp" line="278" />
+        <location filename="../MainWindow.cpp" line="326" />
         <source>Generate Data</source>
         <translation>Згенерувати дані</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cpp" line="279" />
+        <location filename="../MainWindow.cpp" line="327" />
         <source>Generator seed (same seed, same data):</source>
         <translation>Зерно генератора (те саме зерно — ті самі дані):</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cpp" line="289" />
+        <location filename="../MainWindow.cpp" line="441" />
         <source>generated, seed %1</source>
         <translation>згенеровано, зерно %1</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cpp" line="291" />
+        <location filename="../MainWindow.cpp" line="339" />
         <source>Could not generate data</source>
         <translation>Не вдалося згенерувати дані</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cpp" line="298" />
+        <location filename="../MainWindow.cpp" line="346" />
         <source>No data</source>
         <translation>Немає даних</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cpp" line="298" />
-        <location filename="../MainWindow.cpp" line="316" />
+        <location filename="../MainWindow.cpp" line="346" />
+        <location filename="../MainWindow.cpp" line="364" />
         <source>Open or generate data first.</source>
         <translation>Спершу відкрийте або згенеруйте дані.</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cpp" line="301" />
+        <location filename="../MainWindow.cpp" line="349" />
         <source>Folder to save the CSV files to</source>
         <translation>Папка, куди зберегти CSV-файли</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cpp" line="307" />
+        <location filename="../MainWindow.cpp" line="355" />
         <source>Saved</source>
         <translation>Збережено</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cpp" line="307" />
+        <location filename="../MainWindow.cpp" line="355" />
         <source>Wrote accounts.csv, transactions.csv and labels.csv to %1.</source>
         <translation>У папці %1 записано accounts.csv, transactions.csv і labels.csv.</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cpp" line="309" />
+        <location filename="../MainWindow.cpp" line="357" />
         <source>Could not save</source>
         <translation>Не вдалося зберегти</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cpp" line="316" />
+        <location filename="../MainWindow.cpp" line="364" />
         <source>No report</source>
         <translation>Немає звіту</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cpp" line="321" />
+        <location filename="../MainWindow.cpp" line="369" />
         <source>Save Report</source>
         <translation>Зберегти звіт</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cpp" line="321" />
+        <location filename="../MainWindow.cpp" line="369" />
         <source>CSV table (*.csv);;JSON (*.json)</source>
         <translation>Таблиця CSV (*.csv);;JSON (*.json)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cpp" line="330" />
+        <location filename="../MainWindow.cpp" line="378" />
         <source>Report saved: </source>
         <translation>Звіт збережено: </translation>
     </message>
     <message>
-        <location filename="../MainWindow.cpp" line="332" />
+        <location filename="../MainWindow.cpp" line="380" />
         <source>Could not save the report</source>
         <translation>Не вдалося зберегти звіт</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cpp" line="338" />
+        <location filename="../MainWindow.cpp" line="386" />
         <source>Open Rule Settings</source>
         <translation>Відкрити налаштування правил</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cpp" line="346" />
+        <location filename="../MainWindow.cpp" line="398" />
         <source>Could not open the settings</source>
         <translation>Не вдалося відкрити налаштування</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cpp" line="352" />
+        <location filename="../MainWindow.cpp" line="424" />
         <source>Save Rule Settings</source>
         <translation>Зберегти налаштування правил</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cpp" line="359" />
+        <location filename="../MainWindow.cpp" line="431" />
         <source>Settings saved: </source>
         <translation>Налаштування збережено: </translation>
     </message>
     <message>
-        <location filename="../MainWindow.cpp" line="361" />
+        <location filename="../MainWindow.cpp" line="433" />
         <source>Could not save the settings</source>
         <translation>Не вдалося зберегти налаштування</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cpp" line="384" />
+        <location filename="../MainWindow.cpp" line="469" />
         <source>Unexpected error</source>
         <translation>Неочікувана помилка</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cpp" line="415" />
+        <location filename="../MainWindow.cpp" line="502" />
         <source>Rules applied</source>
         <translation>Правила застосовано</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cpp" line="417" />
+        <location filename="../MainWindow.cpp" line="504" />
         <source>Invalid settings</source>
         <translation>Некоректні налаштування</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cpp" line="439" />
+        <location filename="../MainWindow.cpp" line="526" />
         <source>Some data was skipped</source>
         <translation>Частину даних пропущено</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cpp" line="440" />
+        <location filename="../MainWindow.cpp" line="527" />
         <source>Records with errors: %1. The rest of the data is loaded.</source>
         <translation>Записів з помилками: %1. Решту даних завантажено.</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cpp" line="448" />
+        <location filename="../MainWindow.cpp" line="535" />
         <source>Transaction analysis and fraud detection</source>
         <translation>Аналіз транзакцій і виявлення шахрайства</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cpp" line="449" />
-        <source>open some data</source>
-        <translation>відкрийте дані</translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cpp" line="459" />
+        <location filename="../MainWindow.cpp" line="546" />
         <source>accounts: %1</source>
         <translation>рахунків: %1</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cpp" line="463" />
+        <location filename="../MainWindow.cpp" line="550" />
         <source>%1 % of all transactions</source>
         <translation>%1 % від усіх транзакцій</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cpp" line="477" />
+        <location filename="../MainWindow.cpp" line="564" />
         <source>no rule fired</source>
         <translation>жодне правило не спрацювало</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cpp" line="477" />
+        <location filename="../MainWindow.cpp" line="564" />
         <source>most often: %1 (%2)</source>
         <translation>найчастіше: %1 (%2)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cpp" line="482" />
+        <location filename="../MainWindow.cpp" line="569" />
         <source>precision %1 % · recall %2 %</source>
         <translation>точність %1 % · повнота %2 %</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cpp" line="485" />
+        <location filename="../MainWindow.cpp" line="572" />
         <source>no ground truth (labels.csv)</source>
         <translation>немає правильних відповідей (labels.csv)</translation>
     </message>
@@ -592,30 +591,33 @@
 </context>
 <context>
     <name>Reason</name>
+    </context>
+<context>
+    <name>ReasonType</name>
     <message>
         <location filename="../DisplayText.cpp" line="53" />
-        <source>weighted score %1 (threshold %2): %3</source>
-        <translation>зважена оцінка %1 (поріг %2): %3</translation>
+        <source>payment</source>
+        <translation>оплати</translation>
     </message>
     <message>
-        <location filename="../DisplayText.cpp" line="70" />
-        <source>amount %1 exceeds the limit %2 for a %3 account</source>
-        <translation>сума %1 перевищує ліміт %2 для рахунку типу «%3»</translation>
+        <location filename="../DisplayText.cpp" line="54" />
+        <source>transfer</source>
+        <translation>переказу</translation>
     </message>
     <message>
-        <location filename="../DisplayText.cpp" line="75" />
-        <source>%1 transactions in %2 s, allowed at most %3</source>
-        <translation>операцій за %2 с: %1, допустимо не більше %3</translation>
+        <location filename="../DisplayText.cpp" line="55" />
+        <source>withdrawal</source>
+        <translation>зняття</translation>
     </message>
     <message>
-        <location filename="../DisplayText.cpp" line="80" />
-        <source>amount %1 is %2 standard deviations above the usual %3 (allowed up to %4)</source>
-        <translation>сума %1 на %2 стандартних відхилень вища за звичну %3 (допустимо до %4)</translation>
+        <location filename="../DisplayText.cpp" line="56" />
+        <source>deposit</source>
+        <translation>поповнення</translation>
     </message>
     <message>
-        <location filename="../DisplayText.cpp" line="85" />
-        <source>money went around the cycle %1 in %2 min</source>
-        <translation>гроші пройшли по колу %1 за %2 хв</translation>
+        <location filename="../DisplayText.cpp" line="57" />
+        <source>transaction</source>
+        <translation>операції</translation>
     </message>
 </context>
 <context>

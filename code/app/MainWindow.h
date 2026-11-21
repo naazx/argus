@@ -18,6 +18,8 @@ class PerformancePage;
 class QAction;
 class QLabel;
 class QTabWidget;
+class QToolBar;
+class QTranslator;
 class QualityPage;
 class RulesPage;
 class Themeable;
@@ -28,12 +30,19 @@ class MainWindow final : public QMainWindow {
 
 public:
     explicit MainWindow(QWidget* parent = nullptr);
+    ~MainWindow() override;
 
     void generate(int seed);
+
+protected:
+    void dragEnterEvent(QDragEnterEvent* event) override;
+    void dropEvent(QDropEvent* event) override;
 
 private:
     enum class ThemeChoice { Light, Dark, System };
 
+    void buildUi();
+    void retranslate();
     void createActions();
     QWidget* createCentralArea();
     QWidget* createHeader();
@@ -45,11 +54,21 @@ private:
     void saveReport();
     void openRuleSettings();
     void saveRuleSettings();
+    void loadRuleSettings(const QString& file);
 
-    void loadFolder(const QString& directory, const QString& title = {});
+    // where the data on screen came from; the title is built again after a language switch
+    struct Source {
+        enum class Kind { None, Sample, Generated, Folder };
+        Kind kind = Kind::None;
+        int seed = 0;
+        QString folder;
+    };
+
+    void loadFolder(const QString& directory, Source source = {Source::Kind::Folder, 0, {}});
+    QString sourceTitle() const;
 
     void showDataset(std::unique_ptr<argus::TransactionSet> data, std::unique_ptr<argus::Labels> labels,
-        const QString& title);
+        Source source);
     void applySettings(const argus::RuleSettings& settings);
     void showResults(const argus::TransactionSet* data, const argus::Report* report, const argus::Labels* labels);
     void showLoadProblems(const std::vector<argus::ParseError>& problems);
@@ -64,8 +83,11 @@ private:
     std::unique_ptr<argus::Report> report_;
     std::unique_ptr<argus::Labels> labels_;
     argus::RuleSettings settings_;
-    QString sourceTitle_;
+    Source source_;
     std::vector<QAction*> languageActions_;
+    std::unique_ptr<QTranslator> translator_ = std::make_unique<QTranslator>();
+    QObject* actionsOwner_ = nullptr;
+    QToolBar* toolBar_ = nullptr;
     ThemeChoice themeChoice_ = ThemeChoice::System;
 
     QLabel* logo_ = nullptr;

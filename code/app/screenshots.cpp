@@ -1,3 +1,4 @@
+#include <QAction>
 #include <QApplication>
 #include <QDir>
 #include <QEventLoop>
@@ -8,7 +9,6 @@
 #include <QTabWidget>
 #include <QTableView>
 #include <QTimer>
-#include <QTranslator>
 
 #include "Language.h"
 #include "MainWindow.h"
@@ -74,10 +74,7 @@ int main(int argc, char* argv[])
     const QString language = argc > 2 ? argv[2] : "en";
     QDir().mkpath(folder.path());
 
-    language::save(language); // so the header switch shows the right language
-    QTranslator translator;
-    if (language != "en" && translator.load(":/i18n/argus_" + language + ".qm"))
-        QApplication::installTranslator(&translator);
+    language::save(language::kEnglish); // start in English and switch live: this also tests the switch
 
     const QStringList tabs{"transactions", "live", "rules", "quality", "performance"};
     for (const QString theme : {"light", "dark"}) {
@@ -86,6 +83,12 @@ int main(int argc, char* argv[])
         window.resize(1280, 900);
         window.show();
         window.generate(42);
+        if (language != language::kEnglish) {
+            for (QAction* action : window.findChildren<QAction*>())
+                if (action->text() == "Українська")
+                    action->trigger();
+            wait(200);
+        }
         auto* tabWidget = window.findChild<QTabWidget*>();
         for (int i = 0; i < tabs.size(); ++i) {
             tabWidget->setCurrentIndex(i);

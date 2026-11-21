@@ -1,7 +1,7 @@
 #include "DisplayText.h"
 
 #include <QCoreApplication>
-#include <QRegularExpression>
+#include <QStringList>
 
 QString typeTitle(argus::TransactionType type)
 {
@@ -46,58 +46,55 @@ QString ruleTitle(const std::string& name)
 
 namespace {
 
-QString translateReason(const QString& reason)
-{
-    static const QRegularExpression weighted(R"(^weighted score (\S+) \(threshold (\S+)\): (.*)$)");
-    if (const auto m = weighted.match(reason); m.hasMatch())
-        return QCoreApplication::translate("Reason", "weighted score %1 (threshold %2): %3")
-            .arg(m.captured(1), m.captured(2), translateReason(m.captured(3)));
-
-    // a composite rule joins its children as "Name: reason; Name: reason"
-    if (reason.contains("; ") || reason.indexOf(": ") > 0) {
-        QStringList parts;
-        for (const QString& part : reason.split("; ")) {
-            const qsizetype colon = part.indexOf(": ");
-            if (colon <= 0)
-                return reason;
-            parts << ruleTitle(part.left(colon).toStdString()) + ": " + translateReason(part.mid(colon + 2));
-        }
-        return parts.join("; ");
-    }
-
-    static const QRegularExpression threshold(R"(^amount (\S+) exceeds the limit (\S+) for a (\w+) account$)");
-    if (const auto m = threshold.match(reason); m.hasMatch())
-        return QCoreApplication::translate("Reason", "amount %1 exceeds the limit %2 for a %3 account")
-            .arg(m.captured(1), m.captured(2), QCoreApplication::translate("AccountKind", m.captured(3).toUtf8().constData()));
-
-    static const QRegularExpression frequency(R"(^(\d+) transactions in (\d+) s, allowed at most (\d+)$)");
-    if (const auto m = frequency.match(reason); m.hasMatch())
-        return QCoreApplication::translate("Reason", "%1 transactions in %2 s, allowed at most %3").arg(m.captured(1), m.captured(2), m.captured(3));
-
-    static const QRegularExpression deviation(
-        R"(^amount (\S+) is (\S+) standard deviations above the usual (\S+) \(allowed up to (\S+)\)$)");
-    if (const auto m = deviation.match(reason); m.hasMatch())
-        return QCoreApplication::translate("Reason", "amount %1 is %2 standard deviations above the usual %3 (allowed up to %4)")
-            .arg(m.captured(1), m.captured(2), m.captured(3), m.captured(4));
-
-    static const QRegularExpression cycle(R"(^money went around the cycle (.+) in (\d+) min$)");
-    if (const auto m = cycle.match(reason); m.hasMatch())
-        return QCoreApplication::translate("Reason", "money went around the cycle %1 in %2 min").arg(m.captured(1), m.captured(2));
-
-    return reason;
-}
-
-[[maybe_unused]] const char* const kAccountKinds[] = {
+[[maybe_unused]] const char* const kWords[] = {
     QT_TRANSLATE_NOOP("AccountKind", "personal"),
     QT_TRANSLATE_NOOP("AccountKind", "business"),
     QT_TRANSLATE_NOOP("AccountKind", "merchant"),
+    QT_TRANSLATE_NOOP("ReasonType", "payment"),
+    QT_TRANSLATE_NOOP("ReasonType", "transfer"),
+    QT_TRANSLATE_NOOP("ReasonType", "withdrawal"),
+    QT_TRANSLATE_NOOP("ReasonType", "deposit"),
+    QT_TRANSLATE_NOOP("ReasonType", "transaction"),
 };
+
+QString word(const char* context, const std::string& text)
+{
+    return QCoreApplication::translate(context, text.c_str());
+}
+
+QString joinParts(const std::vector<argus::Finding>& parts)
+{
+    QStringList texts;
+    for (const argus::Finding& part : parts)
+        texts << ruleTitle(part.ruleName) + ": " + reasonText(part);
+    return texts.join("; ");
+}
 
 } // namespace
 
-QString reasonText(const std::string& reason)
+QString reasonText(const argus::Finding& finding)
 {
-    return translateReason(fromStd(reason));
+    const auto& a = finding.args;
+    const auto arg = [&a](std::size_t i) { return i < a.size() ? fromStd(a[i]) : QString(); };
+    const auto text = [](const char* source) { return QCoreApplication::translate("Reason", source); };
+
+    switch (finding.code) {
+    case argus::ReasonCode::Threshold:
+        return text("amount %1 exceeds the limit %2 for a %3 account")
+            .arg(arg(0), arg(1), a.size() > 2 ? word("AccountKind", a[2]) : QString());
+    case argus::ReasonCode::Frequency:
+        return text("%1 transactions in %2 s, allowed at most %3").arg(arg(0), arg(1), arg(2));
+    case argus::ReasonCode::Deviation:
+        return text("amount %1 is %2 standard deviations above the usual %3 for a %4 (allowed up to %5)")
+            .arg(arg(0), arg(1), arg(2), a.size() > 3 ? word("ReasonType", a[3]) : QString(), arg(4));
+    case argus::ReasonCode::Cycle: return text("money went around the cycle %1 in %2 min").arg(arg(0), arg(1));
+    case argus::ReasonCode::AllOf:
+    case argus::ReasonCode::AnyOf: return joinParts(finding.parts);
+    case argus::ReasonCode::Weighted:
+        return text("weighted score %1 (threshold %2): %3").arg(arg(0), arg(1), joinParts(finding.parts));
+    case argus::ReasonCode::Custom: break;
+    }
+    return fromStd(finding.reason);
 }
 
 QString fromStd(const std::string& text)
