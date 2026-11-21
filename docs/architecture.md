@@ -11,7 +11,7 @@ Argus is split into a plain C++17 library with all the logic and a thin Qt 6 app
 | `code/core` | `argus_core` | data model, rules, analysis, quality metrics, data generator, CSV/JSON. Standard library only, no Qt |
 | `code/app` | `argus_ui` + `Argus.app` | main window, five tabs, table models, themes, translations |
 | `code/tools` | `argus_fraudgen` | command-line generator: writes a labeled data set to a folder |
-| `code/tests` | `argus_tests` | 97 doctest test cases, 6554 assertions |
+| `code/tests` | `argus_tests` | 108 doctest test cases, 6640 assertions |
 
 Because the core does not know about Qt, it is tested and built on Linux and macOS in CI without installing Qt.
 
@@ -29,8 +29,10 @@ Because the core does not know about Qt, it is tested and built on Linux and mac
 | `CompositeRule` → `AllOfRule`, `AnyOfRule`, `WeightedRule` | a rule made of rules |
 | `Analyzer` | feeds transactions through the rules in time order, notifies observers, builds a `Report` |
 | `AnalysisObserver` | interface notified about every analyzed transaction (used by live mode) |
-| `Report`, `Finding` | the result: which rule fired on which transaction, with a score and a reason |
-| `RuleSettings`, `RuleFactory` | rule parameters and building an `Analyzer` from them |
+| `Report`, `Finding` | the result: which rule fired on which transaction, with a score, a reason code with arguments and the findings of child rules |
+| `RuleSettings`, `RuleNode`, `RuleFactory` | rule parameters, composite rule trees, and building an `Analyzer` from them |
+| `compareRuleSets` | runs two rule settings on the same data and reports the difference |
+| `TransferGraph` | accounts and transfers as a graph with cycles marked, and its force-directed layout |
 | `Evaluator`, `Labels` | precision, recall and F1 against known answers |
 | `DataGenerator`, `FraudScenario` | synthetic data with four injected fraud scenarios |
 | `CsvReader`, `JsonParser`, `ReportWriter` | file formats |
@@ -80,3 +82,9 @@ Live mode: a `QTimer` feeds one transaction per tick, the analyzer notifies the 
   reasons come from the core in English and are translated in the app by known patterns.
 - The UI is the static library `argus_ui`, so both `Argus.app` and `argus_screenshots` (renders every tab to PNG
   for this documentation) link the same code.
+- Switching the language rebuilds the menus, toolbar and tabs with the new `QTranslator`; data, report, settings and
+  the open tab are kept by `MainWindow`.
+- The Transfers tab (`GraphPage`, `TransferGraphView`) paints the graph with `QPainter`; the Rules tab hosts the
+  `RuleBuilder` tree editor and opens `CompareDialog`.
+- The benchmark runs on a worker thread (`QtConcurrent::run` + `QFutureWatcher`); each measured size is posted back
+  to the page with a queued call, and a shared atomic flag cancels it.

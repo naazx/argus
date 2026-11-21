@@ -147,9 +147,15 @@ void TransactionsPage::showDetails(const QModelIndex& current)
                                "<span style='color:%3'>· suspicion %4%</span><br>%5</li>")
                         .arg(c.danger.name(), ruleTitle(finding->ruleName).toHtmlEscaped(), muted)
                         .arg(qRound(finding->score * 100))
-                        .arg(reasonText(finding->reason).toHtmlEscaped());
+                        .arg(reasonText(*finding).toHtmlEscaped());
         }
         html += "</ul>";
     }
     details_->setHtml(html);
+}
+
+void TransactionsPage::showAccount(const QString& id)
+{
+    onlySuspicious_->setChecked(false);
+    search_->setText(id);
 }

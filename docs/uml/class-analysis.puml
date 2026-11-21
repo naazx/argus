@@ -44,6 +44,9 @@ class Finding <<struct>> {
   + ruleName : std::string
   + score : double
   + reason : std::string
+  + code : ReasonCode
+  + args : std::vector<std::string>
+  + parts : std::vector<Finding>
 }
 class RuleSettings <<struct>> {
   + thresholdEnabled : bool = true
@@ -54,8 +57,16 @@ class RuleSettings <<struct>> {
   + deviation : DeviationLimits
   + cycleEnabled : bool = true
   + cycle : CycleLimits
-  + combinedEnabled : bool = true
-  + combinedMinAmount : Cents
+  + composites : std::vector<RuleNode>
+}
+class RuleNode <<struct>> {
+  + kind : Kind
+  + name : std::string
+  + weight : double
+  + threshold : double
+  + amount : Cents
+  + children : std::vector<RuleNode>
+  + isGroup() : bool
 }
 class RuleFactory {
   + create(settings : const RuleSettings&) : Analyzer
@@ -67,6 +78,8 @@ Analyzer "1" *-- "0..1" TransactionSet : seen_
 Analyzer "1" *-- "1" Report : report_
 Report "1" *-- "0..*" Finding : findings_
 RuleFactory ..> RuleSettings : <<use>>
+RuleSettings "1" *-- "0..*" RuleNode : composites
+RuleNode "1" *-- "0..*" RuleNode : children
 RuleFactory ..> Analyzer : <<create>>
 RuleFactory ..> Rule : <<create>>
 @enduml

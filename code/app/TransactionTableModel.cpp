@@ -168,6 +168,6 @@ QString TransactionTableModel::reasons(const argus::Transaction& transaction) co
 {
     QStringList lines;
     for (const argus::Finding* finding : report_->findingsFor(transaction.id()))
-        lines << ruleTitle(finding->ruleName) + ": " + reasonText(finding->reason);
+        lines << ruleTitle(finding->ruleName) + ": " + reasonText(*finding);
     return lines.join("\n");
 }

@@ -27,6 +27,9 @@ with known fraud, so you can see each rule's precision and recall instead of gue
 
 Named after Argus Panoptes, the hundred-eyed watchman of Greek myth.
 
+**New in 1.1:** transfer graph, rule builder, rule set comparison, a deviation rule with five times fewer false
+alarms, live language switch, drag and drop. [What's new](docs/whats-new-1.1.md).
+
 ## Download
 
 Get the file for your system from the [latest release](https://github.com/naazx/argus/releases/latest):
@@ -41,39 +44,49 @@ Or [build from source](#build-from-source).
 
 ## Highlights
 
-- **Five rules, all explainable.** Each alert says why: *"amount 31042.43 exceeds the limit 10000.00 for a
-  personal account"*, *"money went around the cycle C → A → B → C in 20 min"*.
-- **Composite rules.** AND, OR and weighted vote; a composite rule is itself a rule, so they nest into trees.
+- **Explainable rules.** Each alert says why: *"amount 31042.43 exceeds the limit 10000.00 for a personal
+  account"*, *"money went around the cycle C → A → B → C in 20 min"*.
+- **Build your own rules.** AND, OR and weighted-vote rules made of the simple ones, nested into trees, edited in the
+  app and saved as JSON. Compare any two rule sets on the same data.
+- **See the money move.** The Transfers tab draws accounts and transfers as a graph; money cycles stand out on
+  their own cards. Click an account to see its transactions.
 - **Measured, not guessed.** A generator injects four fraud scenarios — card testing, account takeover, money
   mule, carousel — with ground-truth labels; the Rule Quality tab shows precision, recall and F1.
 - **Live mode.** Transactions stream in one by one; alerts appear as they happen.
 - **Two algorithms, one benchmark.** The frequency rule exists as an O(n) sliding window and an O(n²) naive scan;
   the Performance tab plots both.
-- **Robust input.** Damaged CSV lines do not stop loading — they are listed with line numbers.
-- **English and Ukrainian UI, light and dark themes.**
+- **Robust input.** Damaged CSV lines do not stop loading — they are listed with line numbers. Drop a folder or
+  files onto the window to open them.
+- **English and Ukrainian UI** switched on the fly, **light and dark themes**.
 
 ## Results
 
 Generated data, seed 42: 1 153 transactions, 75 of them fraudulent.
 
-| | Precision | Recall | F1 |
-|---|---:|---:|---:|
-| All rules | 43 % | 56 % | 0.49 |
-| All rules, composite instead of plain deviation | **98 %** | 56 % | **0.71** |
+| | False alarms | Precision | Recall | F1 |
+|---|---:|---:|---:|---:|
+| All rules, 1.0 | 56 | 43 % | 56 % | 0.49 |
+| All rules, 1.1 (deviation per transaction type) | 11 | 79 % | 55 % | 0.65 |
+| Composite *"deviation **and** amount ≥ 2 000"* instead of plain deviation | **1** | **98 %** | 55 % | **0.70** |
 
-The plain deviation rule raises 56 false alarms — transfers and cash withdrawals are naturally larger than
-purchases. The composite *"deviation **and** amount ≥ 2 000"* catches the same fraud with one false alarm.
-On 64 000 transactions the sliding window is **36× faster** than the naive scan with identical results.
+Transfers and cash withdrawals are naturally larger than purchases, so comparing them with the account's average
+purchase raised most false alarms; 1.1 keeps separate statistics per transaction type. On 128 000 transactions the
+sliding window is **68× faster** than the naive scan with identical results.
 Details: [rules and algorithms](docs/algorithms.md).
 
+![Transfer graph with money cycles](docs/images/en-dark-transfers.png)
+
 <table>
+  <tr>
+    <td><img src="docs/images/en-light-rules.png" alt="Rule builder"></td>
+    <td><img src="docs/images/en-light-compare.png" alt="Comparing two rule sets"></td>
+  </tr>
   <tr>
     <td><img src="docs/images/en-light-quality.png" alt="Rule quality"></td>
     <td><img src="docs/images/en-dark-live.png" alt="Live mode, dark theme"></td>
   </tr>
   <tr>
-    <td><img src="docs/images/en-light-rules.png" alt="Rule settings"></td>
-    <td><img src="docs/images/en-dark-performance.png" alt="Performance benchmark"></td>
+    <td colspan="2"><img src="docs/images/en-dark-performance.png" alt="Performance benchmark"></td>
   </tr>
 </table>
 
@@ -90,10 +103,13 @@ CSV files / generator ──► TransactionSet ──► Analyzer ──► Repo
   CSV and JSON parsers written from scratch.
 - **App** (`code/app`): Qt 6 Widgets and Charts; only displays what the core computed.
 - A rule sees a read-only view of the past only, so batch analysis and live mode give identical results.
+- Findings are structured (reason code, arguments, child findings), so the UI translates them without parsing text.
 - Strategy (rules), Composite (composite rules), Observer (live mode), Template Method, Factory Method.
+- The transfer graph uses a force-directed layout (Fruchterman–Reingold), deterministic and computed per connected
+  part; the benchmark runs on a worker thread with QtConcurrent.
 
 More: [architecture](docs/architecture.md) with UML diagrams · [rules and algorithms](docs/algorithms.md) ·
-[roadmap](docs/roadmap.md).
+[what's new in 1.1](docs/whats-new-1.1.md) · [roadmap](docs/roadmap.md).
 
 ## Build from source
 
@@ -139,7 +155,7 @@ Examples: [`code/data/`](code/data/).
 | `code/core/` | the library: model, rules, analysis, generator, files |
 | `code/app/` | the Qt app, translations, icon, screenshot tool |
 | `code/tools/` | `argus_fraudgen` command-line generator |
-| `code/tests/` | 97 doctest test cases |
+| `code/tests/` | 108 doctest test cases |
 | `code/data/` | sample data and rule settings |
 | `docs/` | architecture, algorithms, UML, roadmap; `docs/uk/` in Ukrainian |
 | `docs/coursework/` | the original coursework report and code listing (Ukrainian, PDF) |

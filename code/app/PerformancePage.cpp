@@ -2,7 +2,6 @@
 
 #include <algorithm>
 
-#include <QApplication>
 #include <QChart>
 #include <QChartView>
 #include <QFrame>
@@ -11,7 +10,9 @@
 #include <QLineSeries>
 #include <QMessageBox>
 #include <QPen>
+#include <QProgressBar>
 #include <QPushButton>
+#include <QtConcurrent/QtConcurrentRun>
 #include <QValueAxis>
 #include <QVBoxLayout>
 
@@ -22,15 +23,7 @@ namespace {
 
 const argus::FrequencyLimits kLimits{3, 60};
 constexpr std::size_t kAccounts = 4;
-const std::vector<std::size_t> kSizes{2'000, 4'000, 8'000, 16'000, 32'000};
-
-class WaitCursor {
-public:
-    WaitCursor() { QApplication::setOverrideCursor(Qt::WaitCursor); }
-    ~WaitCursor() { QApplication::restoreOverrideCursor(); }
-    WaitCursor(const WaitCursor&) = delete;
-    WaitCursor& operator=(const WaitCursor&) = delete;
-};
+const std::vector<std::size_t> kSizes{2'000, 4'000, 8'000, 16'000, 32'000, 64'000, 128'000};
 
 } // namespace
 
@@ -45,7 +38,14 @@ PerformancePage::PerformancePage(QWidget* parent)
     runButton_ = new QPushButton(tr("Run Benchmark"), this);
     runButton_->setProperty("variant", "primary");
     runButton_->setCursor(Qt::PointingHandCursor);
-    connect(runButton_, &QPushButton::clicked, this, &PerformancePage::runBenchmark);
+    connect(runButton_, &QPushButton::clicked, this, &PerformancePage::startOrCancel);
+    connect(&watcher_, &QFutureWatcherBase::finished, this, &PerformancePage::finish);
+
+    progress_ = new QProgressBar(this);
+    progress_->setRange(0, static_cast<int>(kSizes.size()));
+    progress_->setTextVisible(false);
+    progress_->setMaximumWidth(180);
+    progress_->setVisible(false);
 
     result_ = new QLabel(this);
     result_->setWordWrap(true);
@@ -62,6 +62,7 @@ PerformancePage::PerformancePage(QWidget* parent)
     auto* top = new QHBoxLayout();
     top->setSpacing(12);
     top->addWidget(runButton_);
+    top->addWidget(progress_);
     top->addWidget(result_, 1);
 
     auto* layout = new QVBoxLayout(this);
@@ -81,13 +82,50 @@ void PerformancePage::applyTheme(const Theme& theme)
         showResults(points_);
 }
 
-void PerformancePage::runBenchmark()
+PerformancePage::~PerformancePage()
 {
-    try {
-        const WaitCursor wait;
+    cancel_->store(true);
+    watcher_.waitForFinished(); // the worker posts results to this page, so it must not outlive it
+}
+
+void PerformancePage::startOrCancel()
+{
+    if (watcher_.isRunning()) {
+        cancel_->store(true);
+        runButton_->setEnabled(false); // stops after the size being measured
+        return;
+    }
+
+    points_.clear();
+    cancel_->store(false);
+    progress_->setValue(0);
+    progress_->setVisible(true);
+    runButton_->setText(tr("Cancel"));
+
+    watcher_.setFuture(QtConcurrent::run([this, cancel = cancel_] {
         const argus::FrequencyBenchmark benchmark(kLimits, kAccounts, 1);
-        points_ = benchmark.measure(kSizes);
-        showResults(points_);
+        return benchmark.measure(kSizes, [this, cancel](const argus::BenchmarkPoint& point) {
+            QMetaObject::invokeMethod(this, [this, point] { addPoint(point); }, Qt::QueuedConnection);
+            return !cancel->load();
+        });
+    }));
+}
+
+void PerformancePage::addPoint(const argus::BenchmarkPoint& point)
+{
+    points_.push_back(point);
+    progress_->setValue(static_cast<int>(points_.size()));
+    showResults(points_);
+}
+
+void PerformancePage::finish()
+{
+    progress_->setVisible(false);
+    runButton_->setEnabled(true);
+    runButton_->setText(tr("Run Benchmark"));
+    try {
+        watcher_.waitForFinished();
+        watcher_.result();
     } catch (const std::exception& error) {
         QMessageBox::critical(this, tr("Benchmark failed"), fromStd(error.what()));
     }

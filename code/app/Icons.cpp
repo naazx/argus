@@ -22,6 +22,7 @@ const QHash<QString, QString>& shapes()
         {"activity", R"(<path d="M3 12h4l3-8 4 16 3-8h4"/>)"},
         {"sliders", R"(<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>)"},
         {"chart", R"(<path d="M3 20h18"/><rect x="5" y="11" width="3" height="9" rx="1"/><rect x="11" y="5" width="3" height="15" rx="1"/><rect x="17" y="14" width="3" height="6" rx="1"/>)"},
+        {"graph", R"(<circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="12" cy="18" r="2"/><path d="M7 6h10M6 8l5 8.3M18 8l-5 8.3"/>)"},
         {"zap", R"(<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>)"},
         {"play", R"(<path d="M7 4l13 8-13 8z"/>)"},
         {"pause", R"(<path d="M8 5v14M16 5v14"/>)"},

@@ -91,7 +91,14 @@ TEST_CASE("Default rules on generated data")
     const RuleQuality& combined = quality[4];
     CHECK(combined.truePositives == deviation.truePositives);
     CHECK(combined.precision() > 0.8);
-    CHECK(deviation.precision() < 0.5);
+    // the composite adds a condition to deviation, so it can only drop false alarms
+    CHECK(combined.falsePositives <= deviation.falsePositives);
+
+    // statistics per transaction type: transfers and withdrawals are no longer compared with purchases
+    RuleSettings oneStatistic;
+    oneStatistic.deviation.perType = false;
+    const auto before = evaluator.evaluate(RuleFactory().create(oneStatistic).run(generated.data), generated.labels);
+    CHECK(deviation.falsePositives < before[2].falsePositives);
 
     for (const ScenarioCoverage& scenario : evaluator.coverage(report, generated.labels)) {
         CAPTURE(scenario.scenario);

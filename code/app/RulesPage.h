@@ -4,7 +4,9 @@
 
 #include "argus/rule_factory.h"
 
+class QCheckBox;
 class QDoubleSpinBox;
+class RuleBuilder;
 class QGroupBox;
 class QSpinBox;
 
@@ -19,13 +21,13 @@ public:
 
 signals:
     void settingsApplied(const argus::RuleSettings& settings);
+    void compareRequested();
 
 private:
     QGroupBox* createThresholdGroup();
     QGroupBox* createFrequencyGroup();
     QGroupBox* createDeviationGroup();
     QGroupBox* createCycleGroup();
-    QGroupBox* createCombinedGroup();
 
     QGroupBox* threshold_ = nullptr;
     QDoubleSpinBox* personalLimit_ = nullptr;
@@ -39,11 +41,11 @@ private:
     QGroupBox* deviation_ = nullptr;
     QDoubleSpinBox* maxZScore_ = nullptr;
     QSpinBox* minHistory_ = nullptr;
+    QCheckBox* perType_ = nullptr;
 
     QGroupBox* cycle_ = nullptr;
     QSpinBox* maxLength_ = nullptr;
     QSpinBox* cycleWindowHours_ = nullptr;
 
-    QGroupBox* combined_ = nullptr;
-    QDoubleSpinBox* combinedMinAmount_ = nullptr;
+    RuleBuilder* builder_ = nullptr;
 };

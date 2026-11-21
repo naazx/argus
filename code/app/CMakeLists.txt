@@ -1,4 +1,4 @@
-find_package(Qt6 REQUIRED COMPONENTS Widgets Charts Svg LinguistTools)
+find_package(Qt6 REQUIRED COMPONENTS Widgets Charts Svg Concurrent LinguistTools)
 qt_standard_project_setup()
 
 qt_add_library(argus_ui STATIC
@@ -6,8 +6,12 @@ qt_add_library(argus_ui STATIC
     AlertCard.cpp
     ChartStyle.h
     ChartStyle.cpp
+    CompareDialog.h
+    CompareDialog.cpp
     DisplayText.h
     DisplayText.cpp
+    GraphPage.h
+    GraphPage.cpp
     Icons.h
     Icons.cpp
     KpiCard.h
@@ -22,6 +26,8 @@ qt_add_library(argus_ui STATIC
     PerformancePage.cpp
     QualityPage.h
     QualityPage.cpp
+    RuleBuilder.h
+    RuleBuilder.cpp
     RulesPage.h
     RulesPage.cpp
     Theme.h
@@ -33,6 +39,8 @@ qt_add_library(argus_ui STATIC
     TransactionTableModel.cpp
     TransactionsPage.h
     TransactionsPage.cpp
+    TransferGraphView.h
+    TransferGraphView.cpp
 )
 
 target_include_directories(argus_ui PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
@@ -41,6 +49,7 @@ target_link_libraries(argus_ui PUBLIC
     Qt6::Widgets
     Qt6::Charts
     Qt6::Svg
+    Qt6::Concurrent
 )
 
 # icons built into the app

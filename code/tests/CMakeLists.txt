@@ -30,6 +30,7 @@ add_executable(argus_tests
     test_scenarios.cpp
     test_transaction.cpp
     test_transaction_set.cpp
+    test_transfer_graph.cpp
 )
 
 target_include_directories(argus_tests PRIVATE ${doctest_SOURCE_DIR})

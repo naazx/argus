@@ -10,13 +10,16 @@ abstract class Rule <<abstract>> {
   + name() : const std::string&
   + {abstract} inspect(transaction : const Transaction&, history : const TransactionHistory&) : std::optional<Finding>
   + reset() : void {virtual}
-  # makeFinding(transaction : const Transaction&, score : double, reason : std::string) : Finding
+  # makeFinding(transaction : const Transaction&, score : double, code : ReasonCode, args, parts) : Finding
 }
 class Finding <<struct>> {
   + transactionId : std::string
   + ruleName : std::string
   + score : double
   + reason : std::string
+  + code : ReasonCode
+  + args : std::vector<std::string>
+  + parts : std::vector<Finding>
 }
 interface TransactionHistory <<interface>>
 

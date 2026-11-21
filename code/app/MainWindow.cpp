@@ -8,6 +8,10 @@
 #include <QActionGroup>
 #include <QApplication>
 #include <QDir>
+#include <QDragEnterEvent>
+#include <QDropEvent>
+#include <QFileInfo>
+#include <QMimeData>
 #include <QFileDialog>
 #include <QFrame>
 #include <QGuiApplication>
@@ -17,9 +21,10 @@
 #include <QMenuBar>
 #include <QMessageBox>
 #include <QFile>
-#include <QProcess>
 #include <QSettings>
 #include <QTemporaryDir>
+#include <QTimer>
+#include <QTranslator>
 #include <QStatusBar>
 #include <QStringList>
 #include <QStyleHints>
@@ -28,7 +33,9 @@
 #include <QToolButton>
 #include <QVBoxLayout>
 
+#include "CompareDialog.h"
 #include "DisplayText.h"
+#include "GraphPage.h"
 #include "KpiCard.h"
 #include "Language.h"
 #include "LivePage.h"
@@ -56,10 +63,11 @@ MainWindow::MainWindow(QWidget* parent)
     setWindowTitle("Argus " + fromStd(argus::version()));
     resize(1280, 820);
     setMinimumSize(1000, 640);
+    setAcceptDrops(true);
 
-    createActions();
-    setCentralWidget(createCentralArea());
-    updateSummary();
+    if (language::load(*translator_))
+        QCoreApplication::installTranslator(translator_.get());
+    buildUi();
 
     const QString saved = QSettings().value(kThemeKey, "system").toString();
     setThemeChoice(saved == "light" ? ThemeChoice::Light : saved == "dark" ? ThemeChoice::Dark : ThemeChoice::System);
@@ -70,30 +78,69 @@ MainWindow::MainWindow(QWidget* parent)
     });
 }
 
+MainWindow::~MainWindow()
+{
+    QCoreApplication::removeTranslator(translator_.get());
+}
+
+void MainWindow::buildUi()
+{
+    languageActions_.clear();
+    createActions();
+    setCentralWidget(createCentralArea());
+    rulesPage_->setSettings(settings_);
+    if (data_)
+        showResults(data_.get(), report_.get(), labels_.get());
+    updateSummary();
+}
+
+void MainWindow::retranslate()
+{
+    QCoreApplication::removeTranslator(translator_.get());
+    translator_ = std::make_unique<QTranslator>();
+    if (language::load(*translator_))
+        QCoreApplication::installTranslator(translator_.get());
+
+    const int tab = tabs_->currentIndex();
+    removeToolBar(toolBar_);
+    delete toolBar_;
+    delete actionsOwner_;
+    setMenuBar(new QMenuBar(this));
+    takeCentralWidget()->deleteLater();
+
+    buildUi();
+    tabs_->setCurrentIndex(tab);
+    setThemeChoice(themeChoice_);
+    if (source_.kind != Source::Kind::None)
+        setWindowTitle("Argus — " + sourceTitle());
+}
+
 void MainWindow::createActions()
 {
-    auto* openFolder = openFolderAction_ = new QAction(tr("Open Folder…"), this);
+    actionsOwner_ = new QObject(this); // owns every action, so a language switch can drop them at once
+
+    auto* openFolder = openFolderAction_ = new QAction(tr("Open Folder…"), actionsOwner_);
     openFolder->setShortcut(QKeySequence::Open);
     connect(openFolder, &QAction::triggered, this, &MainWindow::chooseFolder);
 
-    auto* openSampleAction = openSampleAction_ = new QAction(tr("Sample"), this);
+    auto* openSampleAction = openSampleAction_ = new QAction(tr("Sample"), actionsOwner_);
     connect(openSampleAction, &QAction::triggered, this, &MainWindow::openSample);
 
-    auto* generate = generateAction_ = new QAction(tr("Generate…"), this);
+    auto* generate = generateAction_ = new QAction(tr("Generate…"), actionsOwner_);
     generate->setShortcut(QKeySequence::New);
     connect(generate, &QAction::triggered, this, &MainWindow::generateData);
 
-    auto* save = new QAction(tr("Save Data…"), this);
+    auto* save = new QAction(tr("Save Data…"), actionsOwner_);
     save->setShortcut(QKeySequence::Save);
     connect(save, &QAction::triggered, this, &MainWindow::saveData);
 
-    auto* saveReport = saveReportAction_ = new QAction(tr("Report…"), this);
+    auto* saveReport = saveReportAction_ = new QAction(tr("Report…"), actionsOwner_);
     saveReport->setShortcut(QKeySequence("Ctrl+E"));
     connect(saveReport, &QAction::triggered, this, &MainWindow::saveReport);
 
-    auto* openRules = new QAction(tr("Open Rule Settings…"), this);
+    auto* openRules = new QAction(tr("Open Rule Settings…"), actionsOwner_);
     connect(openRules, &QAction::triggered, this, &MainWindow::openRuleSettings);
-    auto* saveRules = new QAction(tr("Save Rule Settings…"), this);
+    auto* saveRules = new QAction(tr("Save Rule Settings…"), actionsOwner_);
     connect(saveRules, &QAction::triggered, this, &MainWindow::saveRuleSettings);
 
     QMenu* fileMenu = menuBar()->addMenu(tr("File"));
@@ -107,7 +154,7 @@ void MainWindow::createActions()
     fileMenu->addAction(openRules);
     fileMenu->addAction(saveRules);
 
-    auto* themeGroup = new QActionGroup(this);
+    auto* themeGroup = new QActionGroup(actionsOwner_);
     lightAction_ = new QAction(tr("Light"), themeGroup);
     darkAction_ = new QAction(tr("Dark"), themeGroup);
     systemAction_ = new QAction(tr("System"), themeGroup);
@@ -121,7 +168,7 @@ void MainWindow::createActions()
     QMenu* viewMenu = menuBar()->addMenu(tr("View"));
     viewMenu->addActions(themeGroup->actions());
 
-    auto* languageGroup = new QActionGroup(this);
+    auto* languageGroup = new QActionGroup(actionsOwner_);
     QMenu* languageMenu = viewMenu->addMenu(tr("Language"));
     struct Choice {
         const char* code;
@@ -139,7 +186,7 @@ void MainWindow::createActions()
         connect(action, &QAction::triggered, this, [this, code = QString(code)] { setLanguage(code); });
     }
 
-    QToolBar* toolBar = addToolBar(tr("File"));
+    QToolBar* toolBar = toolBar_ = addToolBar(tr("File"));
     toolBar->setMovable(false);
     toolBar->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
     toolBar->setIconSize(QSize(18, 18));
@@ -231,6 +278,12 @@ QWidget* MainWindow::createCentralArea()
     tabs_->setIconSize(QSize(16, 16));
     transactionsPage_ = new TransactionsPage(tabs_);
     tabs_->addTab(transactionsPage_, tr("Transactions"));
+    graphPage_ = new GraphPage(tabs_);
+    tabs_->addTab(graphPage_, tr("Transfers"));
+    connect(graphPage_, &GraphPage::accountClicked, this, [this](const QString& id) {
+        transactionsPage_->showAccount(id);
+        tabs_->setCurrentWidget(transactionsPage_);
+    });
     livePage_ = new LivePage(tabs_);
     tabs_->addTab(livePage_, tr("Live"));
     rulesPage_ = new RulesPage(tabs_);
@@ -238,11 +291,12 @@ QWidget* MainWindow::createCentralArea()
     qualityPage_ = new QualityPage(tabs_);
     tabs_->addTab(qualityPage_, tr("Rule Quality"));
     connect(rulesPage_, &RulesPage::settingsApplied, this, &MainWindow::applySettings);
+    connect(rulesPage_, &RulesPage::compareRequested, this, &MainWindow::compareRuleSets);
     performancePage_ = new PerformancePage(tabs_);
     tabs_->addTab(performancePage_, tr("Performance"));
     layout->addWidget(tabs_, 1);
 
-    themeables_ = {transactionsPage_, livePage_, qualityPage_, performancePage_};
+    themeables_ = {transactionsPage_, graphPage_, livePage_, qualityPage_, performancePage_};
     return area;
 }
 
@@ -263,7 +317,7 @@ void MainWindow::openSample()
             return;
         }
     }
-    loadFolder(folder.path(), tr("sample"));
+    loadFolder(folder.path(), {Source::Kind::Sample, 0, {}});
 }
 
 void MainWindow::setLanguage(const QString& code)
@@ -271,10 +325,8 @@ void MainWindow::setLanguage(const QString& code)
     if (code == language::saved())
         return;
     language::save(code);
-    const auto answer = QMessageBox::question(this, tr("Language"),
-        tr("The language changes after a restart. Restart Argus now?"));
-    if (answer == QMessageBox::Yes && QProcess::startDetached(QCoreApplication::applicationFilePath(), {}))
-        QCoreApplication::quit();
+    // the triggering action is rebuilt too, so switch after its signal returns
+    QTimer::singleShot(0, this, &MainWindow::retranslate);
 }
 
 void MainWindow::generateData()
@@ -291,7 +343,7 @@ void MainWindow::generate(int seed)
     try {
         argus::GeneratedData generated = argus::makeDefaultGenerator(static_cast<unsigned>(seed)).generate();
         showDataset(std::make_unique<argus::TransactionSet>(std::move(generated.data)),
-            std::make_unique<argus::Labels>(std::move(generated.labels)), tr("generated, seed %1").arg(seed));
+            std::make_unique<argus::Labels>(std::move(generated.labels)), Source{Source::Kind::Generated, seed, {}});
     } catch (const std::exception& error) {
         QMessageBox::critical(this, tr("Could not generate data"), fromStd(error.what()));
     }
@@ -341,8 +393,12 @@ void MainWindow::saveReport()
 void MainWindow::openRuleSettings()
 {
     const QString file = QFileDialog::getOpenFileName(this, tr("Open Rule Settings"), "", "JSON (*.json)");
-    if (file.isEmpty())
-        return;
+    if (!file.isEmpty())
+        loadRuleSettings(file);
+}
+
+void MainWindow::loadRuleSettings(const QString& file)
+{
     try {
         const argus::RuleSettings settings = argus::RuleSettingsFile().load(file.toStdString());
         rulesPage_->setSettings(settings);
@@ -350,6 +406,45 @@ void MainWindow::openRuleSettings()
     } catch (const argus::ArgusError& error) {
         QMessageBox::critical(this, tr("Could not open the settings"), fromStd(error.what()));
     }
+}
+
+void MainWindow::compareRuleSets()
+{
+    if (!data_) {
+        QMessageBox::information(this, tr("No data"), tr("Open or generate data first."));
+        return;
+    }
+    const QString file = QFileDialog::getOpenFileName(this, tr("Compare With Rule Settings"), "", "JSON (*.json)");
+    if (file.isEmpty())
+        return;
+    try {
+        const argus::RuleSettings other = argus::RuleSettingsFile().load(file.toStdString());
+        const argus::RuleSetComparison comparison
+            = argus::compareRuleSets(*data_, labels_.get(), rulesPage_->settings(), other);
+        CompareDialog(comparison, labels_.get(), QFileInfo(file).fileName(), this).exec();
+    } catch (const argus::ArgusError& error) {
+        QMessageBox::critical(this, tr("Could not compare"), fromStd(error.what()));
+    }
+}
+
+void MainWindow::dragEnterEvent(QDragEnterEvent* event)
+{
+    if (event->mimeData()->hasUrls() && !event->mimeData()->urls().first().toLocalFile().isEmpty())
+        event->acceptProposedAction();
+}
+
+void MainWindow::dropEvent(QDropEvent* event)
+{
+    const QFileInfo dropped(event->mimeData()->urls().first().toLocalFile());
+    event->acceptProposedAction();
+    if (dropped.isDir())
+        loadFolder(dropped.filePath());
+    else if (dropped.suffix().compare("json", Qt::CaseInsensitive) == 0)
+        loadRuleSettings(dropped.filePath());
+    else if (dropped.suffix().compare("csv", Qt::CaseInsensitive) == 0)
+        loadFolder(dropped.absolutePath()); // a CSV file stands for the folder it lies in
+    else
+        statusBar()->showMessage(tr("Drop a folder with CSV files or a rule settings JSON file"), 5'000);
 }
 
 void MainWindow::saveRuleSettings()
@@ -367,8 +462,21 @@ void MainWindow::saveRuleSettings()
     }
 }
 
-void MainWindow::loadFolder(const QString& directory, const QString& title)
+QString MainWindow::sourceTitle() const
 {
+    switch (source_.kind) {
+    case Source::Kind::Sample: return tr("sample");
+    case Source::Kind::Generated: return tr("generated, seed %1").arg(source_.seed);
+    case Source::Kind::Folder: return source_.folder;
+    case Source::Kind::None: break;
+    }
+    return {};
+}
+
+void MainWindow::loadFolder(const QString& directory, Source source)
+{
+    if (source.kind == Source::Kind::Folder && source.folder.isEmpty())
+        source.folder = directory;
     try {
         const std::filesystem::path folder = directory.toStdString();
         const argus::DatasetLoader loader;
@@ -379,7 +487,7 @@ void MainWindow::loadFolder(const QString& directory, const QString& title)
             labels = std::make_unique<argus::Labels>(loader.loadLabels(folder / "labels.csv", loaded.problems));
 
         showDataset(std::make_unique<argus::TransactionSet>(std::move(loaded.data)), std::move(labels),
-            title.isEmpty() ? QDir(directory).dirName() : title);
+            std::move(source));
         if (!loaded.problems.empty())
             showLoadProblems(loaded.problems);
     } catch (const argus::ArgusError& error) {
@@ -391,7 +499,7 @@ void MainWindow::loadFolder(const QString& directory, const QString& title)
 }
 
 void MainWindow::showDataset(
-    std::unique_ptr<argus::TransactionSet> data, std::unique_ptr<argus::Labels> labels, const QString& title)
+    std::unique_ptr<argus::TransactionSet> data, std::unique_ptr<argus::Labels> labels, Source source)
 {
     auto report = std::make_unique<argus::Report>(argus::RuleFactory().create(settings_).run(*data));
 
@@ -401,8 +509,10 @@ void MainWindow::showDataset(
     report_ = std::move(report);
     labels_ = std::move(labels);
 
-    sourceTitle_ = title;
-    setWindowTitle("Argus — " + title);
+    if (source.kind == Source::Kind::Folder)
+        source.folder = QDir(source.folder).dirName();
+    source_ = std::move(source);
+    setWindowTitle("Argus — " + sourceTitle());
     updateSummary();
 }
 
@@ -426,6 +536,7 @@ void MainWindow::applySettings(const argus::RuleSettings& settings)
 void MainWindow::showResults(const argus::TransactionSet* data, const argus::Report* report, const argus::Labels* labels)
 {
     transactionsPage_->setSource(data, report, labels);
+    graphPage_->setSource(data, report);
     livePage_->setSource(data, settings_);
     if (labels != nullptr) {
         const argus::Evaluator evaluator;
@@ -451,12 +562,12 @@ void MainWindow::updateSummary()
 {
     if (!data_ || !report_) {
         subtitle_->setText(tr("Transaction analysis and fraud detection"));
-        const QString hint = tr("open some data");
+        const QString hint = tr("open, generate or drop data here");
         for (KpiCard* card : {totalCard_, suspiciousCard_, hitsCard_, qualityCard_})
             card->setValue("—", hint);
         return;
     }
-    subtitle_->setText(sourceTitle_);
+    subtitle_->setText(sourceTitle());
 
     const std::size_t total = report_->analyzedCount();
     const std::size_t suspicious = report_->suspiciousCount();
@@ -525,7 +636,7 @@ void MainWindow::applyCurrentTheme()
     lightAction_->setIcon(theme.icon("sun"));
     darkAction_->setIcon(theme.icon("moon"));
     systemAction_->setIcon(theme.icon("monitor"));
-    const char* tabIcons[] = {"table", "activity", "sliders", "chart", "zap"};
+    const char* tabIcons[] = {"table", "graph", "activity", "sliders", "chart", "zap"};
     for (int i = 0; i < tabs_->count(); ++i)
         tabs_->setTabIcon(i, theme.icon(tabIcons[i], theme.colors().textMuted));
     logo_->setPixmap(theme.icon("eye", theme.colors().primary).pixmap(QSize(32, 32)));

@@ -30,7 +30,7 @@ AlertCard::AlertCard(const argus::Transaction& transaction, const std::vector<ar
     for (const argus::Finding& finding : findings) {
         auto* rule = new QLabel(ruleTitle(finding.ruleName), this);
         rule->setObjectName("alertRule");
-        auto* reason = new QLabel(reasonText(finding.reason), this);
+        auto* reason = new QLabel(reasonText(finding), this);
         reason->setProperty("role", "muted");
         reason->setWordWrap(true);
 
