@@ -1,9 +1,5 @@
-# Безперервна інтеграція (CI): після кожного push у main GitHub сам збирає ядро і запускає тести
-# на Linux (компілятор GCC) і macOS (Clang). Так видно, що код збирається не лише на одному
-# комп'ютері і жоден коміт не зламав тести.
-#
-# Qt-застосунок тут не збирається: для цього на сервері треба ставити Qt (кілька гігабайтів).
-# Ядро від Qt не залежить — саме тому його можна перевіряти окремо (ARGUS_BUILD_APP=OFF).
+# Builds the core and runs the tests on Linux (GCC) and macOS (Clang) after every push,
+# and checks that the Qt app builds on macOS.
 name: CI
 
 on:
@@ -13,27 +9,46 @@ on:
 
 jobs:
   core:
-    name: Ядро і тести (${{ matrix.os }})
+    name: Core and tests (${{ matrix.os }})
     strategy:
-      fail-fast: false # якщо впаде одна система, інша однаково добіжить до кінця
+      fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest]
     runs-on: ${{ matrix.os }}
-
     steps:
-      - name: Отримати код
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Налаштувати CMake без Qt
+      - name: Configure without Qt
         run: cmake -S code -B build -DARGUS_BUILD_APP=OFF -DCMAKE_BUILD_TYPE=Release
 
-      - name: Зібрати
+      - name: Build
         run: cmake --build build --parallel
 
-      - name: Запустити тести
+      - name: Test
         run: ctest --test-dir build --output-on-failure
 
-      - name: Перевірити генератор даних
+      - name: Generate a data set
         run: |
           ./build/tools/argus_fraudgen generated 42
           head -3 generated/transactions.csv
+
+  app:
+    name: Qt app (macOS)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Qt
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.8.3'
+          modules: 'qtcharts'
+          cache: true
+
+      - name: Build the app and the tests
+        run: |
+          cmake -S code -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --parallel
+
+      - name: Test
+        run: ctest --test-dir build --output-on-failure

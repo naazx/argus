@@ -64,7 +64,10 @@ qt_add_translations(TARGETS argus_ui
 
 target_compile_options(argus_ui PRIVATE -Wall -Wextra -Wpedantic)
 
-qt_add_executable(argus main.cpp)
+# app icon: icon/argus.svg is the source, Argus.icns is built from it with iconutil
+set(ARGUS_ICON ${CMAKE_CURRENT_SOURCE_DIR}/icon/Argus.icns)
+set_source_files_properties(${ARGUS_ICON} PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
+qt_add_executable(argus main.cpp ${ARGUS_ICON})
 target_link_libraries(argus PRIVATE argus_ui)
 target_compile_options(argus PRIVATE -Wall -Wextra -Wpedantic)
 
@@ -72,6 +75,7 @@ set_target_properties(argus PROPERTIES
     OUTPUT_NAME "Argus"
     MACOSX_BUNDLE TRUE
     MACOSX_BUNDLE_BUNDLE_NAME "Argus"
+    MACOSX_BUNDLE_ICON_FILE "Argus.icns"
     MACOSX_BUNDLE_GUI_IDENTIFIER "io.github.naazx.argus"
     MACOSX_BUNDLE_BUNDLE_VERSION "${PROJECT_VERSION}"
     MACOSX_BUNDLE_SHORT_VERSION_STRING "${PROJECT_VERSION}"

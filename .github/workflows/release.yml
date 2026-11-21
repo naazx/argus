@@ -1,0 +1,41 @@
+# On a version tag (v1.0.0, …) builds a universal Argus.app, packs it into a DMG
+# and publishes it as a GitHub release.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  macos:
+    name: macOS DMG
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Qt
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.8.3'
+          modules: 'qtcharts'
+          cache: true
+
+      - name: Build and package
+        run: QT_DIR="$QT_ROOT_DIR" scripts/package-macos.sh
+
+      - name: Publish the release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*.dmg
+          body_path: docs/release-notes.md
+
+      - name: Keep the DMG as a build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Argus-macOS
+          path: dist/*.dmg

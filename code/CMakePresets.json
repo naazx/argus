@@ -14,7 +14,7 @@
         },
         {
             "name": "release",
-            "displayName": "Release (для вимірів швидкодії)",
+            "displayName": "Release (for benchmarks)",
             "inherits": "debug",
             "binaryDir": "${sourceDir}/build/release",
             "cacheVariables": {
