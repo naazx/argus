@@ -464,57 +464,63 @@
 <context>
     <name>PerformancePage</name>
     <message>
-        <location filename="../PerformancePage.cpp" line="40" />
+        <location filename="../PerformancePage.cpp" line="33" />
         <source>The frequency rule is written in two ways with the same result. The sliding window remembers the times of recent transactions and takes O(1) per transaction; the naive way scans the whole account history every time, O(k). The benchmark shows the difference in practice.</source>
         <translation>Правило частоти написане двома способами з однаковим результатом. Ковзне вікно пам'ятає часи останніх операцій і працює за O(1) на транзакцію; наївний спосіб щоразу переглядає всю історію рахунку — O(k). Замір покаже різницю на практиці.</translation>
     </message>
     <message>
-        <location filename="../PerformancePage.cpp" line="45" />
+        <location filename="../PerformancePage.cpp" line="38" />
+        <location filename="../PerformancePage.cpp" line="125" />
         <source>Run Benchmark</source>
         <translation>Виміряти</translation>
     </message>
     <message>
-        <location filename="../PerformancePage.cpp" line="92" />
+        <location filename="../PerformancePage.cpp" line="103" />
+        <source>Cancel</source>
+        <translation>Скасувати</translation>
+    </message>
+    <message>
+        <location filename="../PerformancePage.cpp" line="130" />
         <source>Benchmark failed</source>
         <translation>Замір не вдався</translation>
     </message>
     <message>
-        <location filename="../PerformancePage.cpp" line="101" />
+        <location filename="../PerformancePage.cpp" line="139" />
         <source>Sliding window, O(1)</source>
         <translation>Ковзне вікно, O(1)</translation>
     </message>
     <message>
-        <location filename="../PerformancePage.cpp" line="104" />
+        <location filename="../PerformancePage.cpp" line="142" />
         <source>Naive scan, O(k)</source>
         <translation>Наївний перегляд, O(k)</translation>
     </message>
     <message>
-        <location filename="../PerformancePage.cpp" line="123" />
+        <location filename="../PerformancePage.cpp" line="161" />
         <source>Analysis time by number of transactions</source>
         <translation>Час аналізу залежно від кількості транзакцій</translation>
     </message>
     <message>
-        <location filename="../PerformancePage.cpp" line="126" />
+        <location filename="../PerformancePage.cpp" line="164" />
         <source>transactions</source>
         <translation>транзакцій</translation>
     </message>
     <message>
-        <location filename="../PerformancePage.cpp" line="131" />
+        <location filename="../PerformancePage.cpp" line="169" />
         <source>ms</source>
         <translation>мс</translation>
     </message>
     <message>
-        <location filename="../PerformancePage.cpp" line="150" />
+        <location filename="../PerformancePage.cpp" line="188" />
         <source>On &lt;b&gt;%1&lt;/b&gt; transactions: sliding window &lt;b&gt;%2 ms&lt;/b&gt;, naive way &lt;b&gt;%3 ms&lt;/b&gt;, &lt;b&gt;%4&lt;/b&gt; times slower. %5</source>
         <translation>На &lt;b&gt;%1&lt;/b&gt; транзакцій: ковзне вікно — &lt;b&gt;%2 мс&lt;/b&gt;, наївний спосіб — &lt;b&gt;%3 мс&lt;/b&gt;, у &lt;b&gt;%4&lt;/b&gt; раза повільніше. %5</translation>
     </message>
     <message>
-        <location filename="../PerformancePage.cpp" line="155" />
+        <location filename="../PerformancePage.cpp" line="193" />
         <source>Both ways give the same results.</source>
         <translation>Результати обох способів однакові.</translation>
     </message>
     <message>
-        <location filename="../PerformancePage.cpp" line="155" />
+        <location filename="../PerformancePage.cpp" line="193" />
         <source>Warning: the results differ!</source>
         <translation>Увага: результати відрізняються!</translation>
     </message>

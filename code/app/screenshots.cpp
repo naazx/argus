@@ -52,7 +52,9 @@ void prepareTab(MainWindow& window, int index)
     } else if (index == 4) {
         if (QPushButton* run = button(&window, "PerformancePage", "Run Benchmark"))
             run->click();
-        wait(1500);
+        // the benchmark runs in the background; wait while its button reads Cancel
+        for (int i = 0; i < 240 && button(&window, "PerformancePage", "Cancel") != nullptr; ++i)
+            wait(250);
     }
     wait(300);
 }

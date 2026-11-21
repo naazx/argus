@@ -1,4 +1,4 @@
-find_package(Qt6 REQUIRED COMPONENTS Widgets Charts Svg LinguistTools)
+find_package(Qt6 REQUIRED COMPONENTS Widgets Charts Svg Concurrent LinguistTools)
 qt_standard_project_setup()
 
 qt_add_library(argus_ui STATIC
@@ -41,6 +41,7 @@ target_link_libraries(argus_ui PUBLIC
     Qt6::Widgets
     Qt6::Charts
     Qt6::Svg
+    Qt6::Concurrent
 )
 
 # icons built into the app
