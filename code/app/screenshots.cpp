@@ -35,16 +35,16 @@ QPushButton* button(QWidget* root, const char* context, const char* text)
     return nullptr;
 }
 
-void prepareTab(MainWindow& window, int index)
+void prepareTab(MainWindow& window, const QString& tab)
 {
-    if (index == 0) {
+    if (tab == "transactions") {
         auto* page = window.findChild<TransactionsPage*>();
         if (auto* search = page->findChild<QLineEdit*>())
             search->setText("X00"); // the account takeover thief: several rules fire at once
         wait(100);
         if (auto* table = page->findChild<QTableView*>())
             table->selectRow(0);
-    } else if (index == 1) {
+    } else if (tab == "live") {
         if (auto* slider = window.findChild<QSlider*>())
             slider->setValue(slider->maximum());
         if (QPushButton* start = button(&window, "LivePage", "Start"))
@@ -52,7 +52,7 @@ void prepareTab(MainWindow& window, int index)
         wait(6000);
         if (QPushButton* pause = button(&window, "LivePage", "Pause"))
             pause->click();
-    } else if (index == 4) {
+    } else if (tab == "performance") {
         if (QPushButton* run = button(&window, "PerformancePage", "Run Benchmark"))
             run->click();
         // the benchmark runs in the background; wait while its button reads Cancel
@@ -81,7 +81,7 @@ int main(int argc, char* argv[])
 
     language::save(language::kEnglish); // start in English and switch live: this also tests the switch
 
-    const QStringList tabs{"transactions", "live", "rules", "quality", "performance"};
+    const QStringList tabs{"transactions", "transfers", "live", "rules", "quality", "performance"};
     for (const QString theme : {"light", "dark"}) {
         QSettings().setValue("appearance/theme", theme);
         MainWindow window;
@@ -97,7 +97,7 @@ int main(int argc, char* argv[])
         auto* tabWidget = window.findChild<QTabWidget*>();
         for (int i = 0; i < tabs.size(); ++i) {
             tabWidget->setCurrentIndex(i);
-            prepareTab(window, i);
+            prepareTab(window, tabs[i]);
             window.grab().save(folder.filePath(QString("%1-%2-%3.png").arg(language, theme, tabs[i])));
         }
 

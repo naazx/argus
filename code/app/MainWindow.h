@@ -12,6 +12,7 @@
 #include "argus/rule_factory.h"
 #include "argus/transaction_set.h"
 
+class GraphPage;
 class KpiCard;
 class LivePage;
 class PerformancePage;
@@ -99,6 +100,7 @@ private:
     KpiCard* qualityCard_ = nullptr;
     QTabWidget* tabs_ = nullptr;
     TransactionsPage* transactionsPage_ = nullptr;
+    GraphPage* graphPage_ = nullptr;
     LivePage* livePage_ = nullptr;
     RulesPage* rulesPage_ = nullptr;
     QualityPage* qualityPage_ = nullptr;

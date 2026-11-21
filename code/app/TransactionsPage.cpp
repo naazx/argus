@@ -153,3 +153,9 @@ void TransactionsPage::showDetails(const QModelIndex& current)
     }
     details_->setHtml(html);
 }
+
+void TransactionsPage::showAccount(const QString& id)
+{
+    onlySuspicious_->setChecked(false);
+    search_->setText(id);
+}

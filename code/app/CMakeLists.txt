@@ -10,6 +10,8 @@ qt_add_library(argus_ui STATIC
     CompareDialog.cpp
     DisplayText.h
     DisplayText.cpp
+    GraphPage.h
+    GraphPage.cpp
     Icons.h
     Icons.cpp
     KpiCard.h
@@ -37,6 +39,8 @@ qt_add_library(argus_ui STATIC
     TransactionTableModel.cpp
     TransactionsPage.h
     TransactionsPage.cpp
+    TransferGraphView.h
+    TransferGraphView.cpp
 )
 
 target_include_directories(argus_ui PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})

@@ -35,6 +35,7 @@
 
 #include "CompareDialog.h"
 #include "DisplayText.h"
+#include "GraphPage.h"
 #include "KpiCard.h"
 #include "Language.h"
 #include "LivePage.h"
@@ -277,6 +278,12 @@ QWidget* MainWindow::createCentralArea()
     tabs_->setIconSize(QSize(16, 16));
     transactionsPage_ = new TransactionsPage(tabs_);
     tabs_->addTab(transactionsPage_, tr("Transactions"));
+    graphPage_ = new GraphPage(tabs_);
+    tabs_->addTab(graphPage_, tr("Transfers"));
+    connect(graphPage_, &GraphPage::accountClicked, this, [this](const QString& id) {
+        transactionsPage_->showAccount(id);
+        tabs_->setCurrentWidget(transactionsPage_);
+    });
     livePage_ = new LivePage(tabs_);
     tabs_->addTab(livePage_, tr("Live"));
     rulesPage_ = new RulesPage(tabs_);
@@ -289,7 +296,7 @@ QWidget* MainWindow::createCentralArea()
     tabs_->addTab(performancePage_, tr("Performance"));
     layout->addWidget(tabs_, 1);
 
-    themeables_ = {transactionsPage_, livePage_, qualityPage_, performancePage_};
+    themeables_ = {transactionsPage_, graphPage_, livePage_, qualityPage_, performancePage_};
     return area;
 }
 
@@ -529,6 +536,7 @@ void MainWindow::applySettings(const argus::RuleSettings& settings)
 void MainWindow::showResults(const argus::TransactionSet* data, const argus::Report* report, const argus::Labels* labels)
 {
     transactionsPage_->setSource(data, report, labels);
+    graphPage_->setSource(data, report);
     livePage_->setSource(data, settings_);
     if (labels != nullptr) {
         const argus::Evaluator evaluator;
@@ -628,7 +636,7 @@ void MainWindow::applyCurrentTheme()
     lightAction_->setIcon(theme.icon("sun"));
     darkAction_->setIcon(theme.icon("moon"));
     systemAction_->setIcon(theme.icon("monitor"));
-    const char* tabIcons[] = {"table", "activity", "sliders", "chart", "zap"};
+    const char* tabIcons[] = {"table", "graph", "activity", "sliders", "chart", "zap"};
     for (int i = 0; i < tabs_->count(); ++i)
         tabs_->setTabIcon(i, theme.icon(tabIcons[i], theme.colors().textMuted));
     logo_->setPixmap(theme.icon("eye", theme.colors().primary).pixmap(QSize(32, 32)));

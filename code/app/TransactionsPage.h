@@ -26,6 +26,7 @@ public:
     void setSource(const argus::TransactionSet* data, const argus::Report* report, const argus::Labels* labels);
 
     void applyTheme(const Theme& theme) override;
+    void showAccount(const QString& id);
 
 private:
     void showDetails(const QModelIndex& current);

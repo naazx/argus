@@ -64,8 +64,8 @@ TEST_CASE("TransferGraph: layout fits the unit square and is stable")
     const TransactionSet data = circle();
     TransferGraph first(data, nullptr);
     TransferGraph second(data, nullptr);
-    first.layout();
-    second.layout();
+    first.layout(2.0);
+    second.layout(2.0);
 
     for (std::size_t i = 0; i < first.nodes().size(); ++i) {
         const GraphNode& node = first.nodes()[i];
@@ -76,6 +76,7 @@ TEST_CASE("TransferGraph: layout fits the unit square and is stable")
         CHECK(node.x == second.nodes()[i].x);
         CHECK(node.y == second.nodes()[i].y);
     }
+    CHECK(first.partCount() == 1);
     const GraphNode& a = first.nodes()[0];
     const GraphNode& b = first.nodes()[1];
     CHECK(std::hypot(a.x - b.x, a.y - b.y) > 0.05);
