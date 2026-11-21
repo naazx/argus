@@ -528,7 +528,7 @@ void MainWindow::applyCurrentTheme()
     const char* tabIcons[] = {"table", "activity", "sliders", "chart", "zap"};
     for (int i = 0; i < tabs_->count(); ++i)
         tabs_->setTabIcon(i, theme.icon(tabIcons[i], theme.colors().textMuted));
-    logo_->setPixmap(theme.icon("shield", theme.colors().primary).pixmap(QSize(32, 32)));
+    logo_->setPixmap(theme.icon("eye", theme.colors().primary).pixmap(QSize(32, 32)));
 
     for (Themeable* page : themeables_)
         page->applyTheme(theme);

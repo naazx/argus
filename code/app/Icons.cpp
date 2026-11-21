@@ -27,7 +27,7 @@ const QHash<QString, QString>& shapes()
         {"pause", R"(<path d="M8 5v14M16 5v14"/>)"},
         {"restart", R"(<path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/>)"},
         {"search", R"(<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>)"},
-        {"shield", R"(<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>)"},
+        {"eye", R"(<path d="M2.5 12C5.5 7 18.5 7 21.5 12C18.5 17 5.5 17 2.5 12Z"/><circle cx="12" cy="12" r="3.2"/>)"},
     };
     return kShapes;
 }
