@@ -3,7 +3,8 @@
 [Українською](uk/algorithms.md)
 
 Every rule answers one question: *is this transaction suspicious, given everything that happened before it?*
-It returns either nothing or a `Finding` with a score from 0 to 1 and a human-readable reason.
+It returns either nothing or a `Finding` with a score from 0 to 1, a reason code with its arguments (and the findings
+of child rules for composite rules), and the English sentence built from them.
 
 ## Rules
 
@@ -11,9 +12,9 @@ It returns either nothing or a `Finding` with a score from 0 to 1 and a human-re
 |---|---|---|---|
 | Threshold | one amount is above the limit for the sender's account kind | 10 000 personal, 100 000 business and merchant | comparison, O(1) |
 | Frequency | too many transactions from one account in a short window | more than 3 in 60 s | sliding window, O(1) amortized |
-| Deviation | the amount is far above usual for this account | z-score > 3 with at least 3 past transactions | Welford's online mean and variance, O(1) |
+| Deviation | the amount is far above usual for this account and transaction type | z-score > 3 with at least 3 past transactions of the type | Welford's online mean and variance, O(1) |
 | Cycle | money goes around a loop of accounts A → B → C → A | 3 to 5 accounts within 6 hours | depth-first search with backtracking |
-| Unusual large amount | deviation **and** an amount of at least 2 000 | composite (`AllOfRule`) | asks both child rules |
+| Unusual large amount | deviation **and** an amount of at least 2 000 | composite (`AllOfRule`), editable in the rule builder | asks both child rules |
 
 ### Frequency: two implementations
 
@@ -32,13 +33,14 @@ Release build, Apple M4, median of 7 runs, 4 accounts:
 | 8 000 | 1.2 | 5.4 | 4.7× |
 | 16 000 | 2.1 | 20.6 | 9.6× |
 | 32 000 | 4.5 | 82.8 | 18.3× |
-| 64 000 | 9.2 | 334.3 | 36.2× |
+| 64 000 | 9.2 | 333.3 | 36.3× |
+| 128 000 | 19.7 | 1 338.1 | 68.0× |
 
 Twice the data takes twice as long for the sliding window and four times as long for the naive scan.
 
 ### Deviation: Welford's algorithm
 
-For every account the rule keeps a running count, mean and sum of squared differences (`RunningStats`) and updates
+For every account and transaction type (payment, transfer, withdrawal) the rule keeps a running count, mean and sum of squared differences (`RunningStats`) and updates
 them in one pass, without storing past amounts:
 
 ```
@@ -51,6 +53,10 @@ z      = (x − mean) / σ
 ```
 
 With σ = 0 (all past amounts equal) z is undefined, and the rule does not fire.
+
+Separate statistics per type matter: transfers and cash withdrawals are naturally larger than purchases, and in 1.0,
+when one statistic covered everything, they caused 56 false alarms on seed 42. Per type it is 11. The switch is in the
+Rules tab (`"perType"` in the settings JSON).
 
 ### Cycle: depth-first search
 
@@ -68,7 +74,15 @@ outgoing transfers back to A, within the time window and the length limit. Histo
 - `AnyOfRule`: when at least one does;
 - `WeightedRule`: when the weighted average score reaches a threshold.
 
-Composites nest, so `(A and B) or C` is a tree of rules.
+Composites nest, so `(A and B) or C` is a tree of rules. The rule builder edits such trees (`RuleNode` in
+`RuleSettings`), and `RuleFactory` turns them into rule objects recursively. In the settings JSON:
+
+```json
+"composites": [
+  { "kind": "all", "name": "Unusual large amount",
+    "children": [ { "kind": "deviation" }, { "kind": "minAmount", "amount": "2000.00" } ] }
+]
+```
 
 ## Measuring quality
 
@@ -90,16 +104,17 @@ Seed 42: 76 accounts, 1 153 transactions, 75 of them fraudulent.
 |---|---:|---:|---:|---:|---:|---:|
 | Threshold | 7 | 0 | 68 | 100 % | 9 % | 0.17 |
 | Frequency | 16 | 0 | 59 | 100 % | 21 % | 0.35 |
-| Deviation | 10 | 56 | 65 | 15 % | 13 % | 0.14 |
+| Deviation | 5 | 11 | 70 | 31 % | 7 % | 0.11 |
 | Cycle | 16 | 0 | 59 | 100 % | 21 % | 0.35 |
-| Unusual large amount | 10 | 1 | 65 | 91 % | 13 % | 0.23 |
-| **All rules combined** | 42 | 56 | 33 | 43 % | 56 % | 0.49 |
-| **All without plain deviation** | 42 | 1 | 33 | **98 %** | 56 % | **0.71** |
+| Unusual large amount | 5 | 1 | 70 | 83 % | 7 % | 0.12 |
+| **All rules combined** | 41 | 11 | 34 | 79 % | 55 % | 0.65 |
+| **All without plain deviation** | 41 | 1 | 34 | **98 %** | 55 % | **0.70** |
 
-The plain deviation rule raises many false alarms: ordinary transfers and cash withdrawals are larger than a usual
-purchase. The composite "deviation **and** large amount" finds the same fraud with one false alarm instead of 56.
-Dropping the plain deviation rule lifts the precision of all rules from 43 % to 98 % without losing recall
-(`code/data/rules-precise.json`).
+The plain deviation rule still raises most false alarms. The composite "deviation **and** large amount" keeps the
+useful part of it; dropping the plain rule lifts the precision of all rules to 98 % without losing recall
+(`code/data/rules-precise.json`). The Compare With… button shows exactly which transactions change.
+
+In 1.0, with one statistic per account, the same data gave 56 false alarms and a precision of 43 % (F1 0.49).
 
 ## Supporting algorithms
 

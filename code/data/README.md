@@ -11,6 +11,7 @@ Fields with a comma are quoted: `"Koval, Petro"`; quotes inside a field are doub
 Transactions T0012–T0017 are a deliberate card testing case: five purchases of 1.00 within a minute, then a large
 one at the same online shop. The default rules find it. This sample is also built into the app (**Sample**).
 
-`rules-precise.json` turns off the plain deviation rule and keeps the composite "Unusual large amount". Open it with
+`rules-precise.json` turns off the plain deviation rule and keeps the composite "Unusual large amount" (the
+`composites` section holds composite rules as trees). Open it with
 **File → Open Rule Settings…**, generate data and look at **Rule Quality**: the precision of all rules together goes
-from about 43 % to about 98 %.
+from 79 % to 98 %. Or keep your rules and use **Compare With…** on the Rules tab to see the difference.
