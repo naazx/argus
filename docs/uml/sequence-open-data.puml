@@ -1,0 +1,61 @@
+@startuml
+!include _style.iuml
+mainframe sd Open data from CSV files
+autonumber
+
+actor "Analyst" as U
+participant "<u>:MainWindow</u>" as W
+participant "<u>:DatasetLoader</u>" as L
+participant "<u>:CsvReader</u>" as C
+participant "<u>:RuleFactory</u>" as F
+participant "<u>:Analyzer</u>" as A
+participant "<u>:TransactionsPage</u>" as P
+
+U -> W : choose a data folder
+activate W
+W -> L ** : <<create>>
+W -> L : load(accounts.csv, transactions.csv)
+activate L
+L -> C ** : <<create>> (path, expected header)
+alt file missing or wrong header
+  C --> L : FileError / ParseError
+  L --> W : FileError / ParseError exception
+  W --> U : error message,\nprevious data stays
+else file opened
+  loop for every line of the file
+    L -> C : next(row)
+    activate C
+    C --> L : true, line fields
+    deactivate C
+    alt line is valid
+      L -> L : data.add(transaction)
+    else line is damaged
+      L -> L : problems.push_back(ParseError)
+    end
+  end
+  L --> W : LoadResult (data + list of problems)
+  deactivate L
+  W -> F ** : <<create>>
+  W -> F : create(settings_)
+  activate F
+  F -> A ** : <<create>>, addRule(...) for every rule
+  F --> W : Analyzer
+  deactivate F
+  W -> A : run(data)
+  activate A
+  loop for every transaction
+    A -> A : feed(transaction): inspect() of every rule
+  end
+  A --> W : Report
+  deactivate A
+  W -> P : setSource(data, report, labels)
+  activate P
+  P --> W
+  deactivate P
+  opt there are damaged lines
+    W --> U : "Some data was skipped" dialog
+  end
+  W --> U : summary cards and transaction table
+end
+deactivate W
+@enduml

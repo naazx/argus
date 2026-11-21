@@ -1,0 +1,52 @@
+@startuml
+!include _style.iuml
+mainframe sd Run live mode
+autonumber
+
+actor "Analyst" as U
+participant "<u>:LivePage</u>" as P
+participant "<u>:RuleFactory</u>" as F
+participant "<u>:Analyzer</u>" as A
+participant "<u>rule:Rule</u>" as R
+participant "<u>:AlertCard</u>" as C
+
+U -> P : press Start
+activate P
+P -> F ** : <<create>>
+P -> F : create(settings_)
+activate F
+F --> P : Analyzer
+deactivate F
+P -> A : subscribe(this)
+P -> A : start(data)
+P --> U : timer started
+deactivate P
+
+loop while transactions remain and Pause is not pressed
+  [o-> P : timeout() (QTimer signal)
+  activate P
+  P -> A : feed(transactions[next_])
+  activate A
+  loop for every rule
+    A -> R : inspect(transaction, history)
+    activate R
+    R --> A : std::optional<Finding>
+    deactivate R
+  end
+  A -> A : report_.add(findings)
+  A -> P : onTransactionAnalyzed(transaction, findings)
+  activate P
+  alt findings not empty (suspicious transaction)
+    P -> C ** : <<create>> (transaction, findings)
+    P -> P : addAlert(): card on top of the feed
+  else normal transaction
+    P -> P : only update the counters
+  end
+  P --> A
+  deactivate P
+  A --> P : findings
+  deactivate A
+  P -> P : ++next_, update progress
+  deactivate P
+end
+@enduml

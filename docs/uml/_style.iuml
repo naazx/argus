@@ -1,0 +1,68 @@
+' Shared style of all diagrams
+skinparam dpi 110
+skinparam shadowing false
+skinparam defaultFontName "Helvetica"
+skinparam defaultFontSize 13
+skinparam classAttributeIconSize 0
+skinparam backgroundColor white
+skinparam ArrowColor black
+skinparam ArrowThickness 1
+skinparam roundCorner 0
+skinparam nodesep 25
+skinparam ranksep 40
+skinparam class {
+  BackgroundColor white
+  BorderColor black
+  HeaderBackgroundColor #F2F2F2
+  StereotypeFontSize 12
+}
+skinparam stereotypeCBackgroundColor white
+skinparam stereotypeIBackgroundColor white
+skinparam stereotypeABackgroundColor white
+skinparam stereotypeEBackgroundColor white
+skinparam stereotypeSBackgroundColor white
+skinparam note {
+  BackgroundColor white
+  BorderColor black
+}
+skinparam package {
+  BackgroundColor white
+  BorderColor black
+}
+skinparam component {
+  BackgroundColor white
+  BorderColor black
+}
+skinparam usecase {
+  BackgroundColor white
+  BorderColor black
+}
+skinparam actor {
+  BackgroundColor white
+  BorderColor black
+}
+skinparam activity {
+  BackgroundColor white
+  BorderColor black
+  DiamondBackgroundColor white
+  DiamondBorderColor black
+}
+skinparam state {
+  BackgroundColor white
+  BorderColor black
+}
+skinparam object {
+  BackgroundColor white
+  BorderColor black
+}
+skinparam sequence {
+  LifeLineBorderColor black
+  ParticipantBackgroundColor white
+  ParticipantBorderColor black
+  ActorBackgroundColor white
+  ActorBorderColor black
+  GroupBackgroundColor #F2F2F2
+  BoxBackgroundColor white
+}
+hide circle
+hide empty members

@@ -1,0 +1,86 @@
+@startuml
+!include _style.iuml
+
+class "AccountId" as AccountId <<typedef>> {
+  = std::string
+}
+class "Timestamp" as Timestamp <<typedef>> {
+  = std::int64_t (seconds since 1970)
+}
+class "Cents" as Cents <<typedef>> {
+  = std::int64_t (cents)
+}
+enum AccountKind <<enumeration>> {
+  Personal
+  Business
+  Merchant
+}
+enum TransactionType <<enumeration>> {
+  Payment
+  Transfer
+  Withdrawal
+  Deposit
+}
+class Account {
+  - id_ : AccountId
+  - owner_ : std::string
+  - kind_ : AccountKind
+  «constructor» + Account(id : AccountId, owner : std::string, kind : AccountKind)
+  + id() : const AccountId&
+  + owner() : const std::string&
+  + kind() : AccountKind
+}
+class Transaction {
+  - id_ : std::string
+  - timestamp_ : Timestamp
+  - from_ : AccountId
+  - to_ : AccountId
+  - amount_ : Cents
+  - type_ : TransactionType
+  «constructor» + Transaction(id, timestamp, from, to, amount, type)
+  + id() : const std::string&
+  + timestamp() : Timestamp
+  + from() : const AccountId&
+  + to() : const AccountId&
+  + amount() : Cents
+  + type() : TransactionType
+  - validate() : void
+}
+interface TransactionHistory <<interface>> {
+  + {abstract} findAccount(id : const AccountId&) : const Account*
+  + {abstract} outgoing(id : const AccountId&) : const TransactionList&
+  + {abstract} incoming(id : const AccountId&) : const TransactionList&
+  + {abstract} transactionCount() : std::size_t
+  ..
+  TransactionList = std::vector<const Transaction*>
+}
+class TransactionSet <<final>> {
+  - transactions_ : std::deque<Transaction>
+  - accounts_ : std::unordered_map<AccountId, Account>
+  - outgoing_ : std::unordered_map<AccountId, TransactionList>
+  - incoming_ : std::unordered_map<AccountId, TransactionList>
+  - byId_ : std::unordered_map<std::string, const Transaction*>
+  «constructor» + TransactionSet()
+  + TransactionSet(const TransactionSet&) = delete
+  + addAccount(account : Account) : void
+  + add(transaction : Transaction) : void
+  + checkCanAdd(transaction : const Transaction&) : void
+  + findTransaction(id : const std::string&) : const Transaction*
+  + findAccount(id : const AccountId&) : const Account*
+  + outgoing(id : const AccountId&) : const TransactionList&
+  + incoming(id : const AccountId&) : const TransactionList&
+  + transactionCount() : std::size_t
+  + transactions() : const std::deque<Transaction>&
+  + accounts() : const std::unordered_map<AccountId, Account>&
+  - requireKnownAccount(id, transaction) : void
+  - {static} listOrEmpty(index, id) : const TransactionList&
+}
+
+TransactionHistory <|.. TransactionSet
+TransactionSet "1" *-- "0..*" Transaction : transactions_
+TransactionSet "1" *-- "0..*" Account : accounts_
+Account --> "1" AccountKind : kind_
+Transaction --> "1" TransactionType : type_
+AccountId -[hidden]- Timestamp
+Timestamp -[hidden]- Cents
+@enduml

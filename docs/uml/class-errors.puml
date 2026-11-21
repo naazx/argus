@@ -1,0 +1,48 @@
+@startuml
+!include _style.iuml
+left to right direction
+
+class "std::runtime_error" as RE <<std>>
+class ArgusError {
+  «constructor» + ArgusError(message : const std::string&) {inherited from runtime_error}
+}
+class ValidationError {
+  «constructor» + ValidationError(message : const std::string&) {inherited from ArgusError}
+}
+class FileError {
+  - path_ : std::string
+  «constructor» + FileError(path : std::string, reason : const std::string&)
+  + path() : const std::string&
+}
+class ParseError {
+  - file_ : std::string
+  - line_ : std::size_t
+  - reason_ : std::string
+  «constructor» + ParseError(file : std::string, line : std::size_t, reason : std::string)
+  + file() : const std::string&
+  + line() : std::size_t
+  + reason() : const std::string&
+}
+RE <|-- ArgusError
+ArgusError <|-- ValidationError
+ArgusError <|-- FileError
+ArgusError <|-- ParseError
+
+class "money.h" as Money <<utility>> {
+  + parseMoney(text : const std::string&) : Cents
+  + formatMoney(amount : Cents) : std::string
+}
+class "datetime.h" as DateTime <<utility>> {
+  + parseTimestamp(text : const std::string&) : Timestamp
+  + formatTimestamp(timestamp : Timestamp) : std::string
+}
+class "account.h, transaction.h" as EnumText <<utility>> {
+  + formatAccountKind(kind : AccountKind) : std::string
+  + parseAccountKind(text : const std::string&) : AccountKind
+  + formatTransactionType(type : TransactionType) : std::string
+  + parseTransactionType(text : const std::string&) : TransactionType
+}
+Money ..> ValidationError : <<create>>
+DateTime ..> ValidationError : <<create>>
+EnumText ..> ValidationError : <<create>>
+@enduml

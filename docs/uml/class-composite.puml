@@ -1,0 +1,48 @@
+@startuml
+!include _style.iuml
+left to right direction
+
+abstract class Rule <<abstract>> {
+  + {abstract} inspect(transaction, history) : std::optional<Finding>
+  + reset() : void {virtual}
+}
+abstract class CompositeRule <<abstract>> {
+  - children_ : std::vector<Child>
+  «constructor» # CompositeRule(name : std::string)
+  + add(child : std::unique_ptr<Rule>, weight : double = 1.0) : void
+  + childCount() : std::size_t
+  + inspect(transaction, history) : std::optional<Finding> {final}
+  + reset() : void {final}
+  # {abstract} combine(transaction : const Transaction&, results : const std::vector<ChildResult>&) : std::optional<Finding>
+  # {static} joinReasons(results : const std::vector<ChildResult>&) : std::string
+}
+class "CompositeRule::Child" as Child <<struct>> {
+  + rule : std::unique_ptr<Rule>
+  + weight : double
+}
+class "CompositeRule::ChildResult" as ChildResult <<struct>> {
+  + weight : double
+  + finding : std::optional<Finding>
+}
+class AllOfRule <<final>> {
+  «constructor» + AllOfRule(name : std::string)
+  # combine(transaction, results) : std::optional<Finding>
+}
+class AnyOfRule <<final>> {
+  «constructor» + AnyOfRule(name : std::string)
+  # combine(transaction, results) : std::optional<Finding>
+}
+class WeightedRule <<final>> {
+  - threshold_ : double
+  «constructor» + WeightedRule(name : std::string, threshold : double)
+  # combine(transaction, results) : std::optional<Finding>
+}
+
+Rule <|-- CompositeRule
+CompositeRule <|-- AllOfRule
+CompositeRule <|-- AnyOfRule
+CompositeRule <|-- WeightedRule
+CompositeRule "1" *-- "1..*" Child : children_
+Child "1" *-- "1" Rule : rule
+CompositeRule ..> ChildResult : <<create>>
+@enduml

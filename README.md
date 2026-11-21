@@ -1,145 +1,144 @@
-# Argus
+<p align="center">
+  <img src="docs/images/icon.png" width="112" alt="Argus icon">
+</p>
 
-[![CI](https://github.com/naazx/argus/actions/workflows/ci.yml/badge.svg)](https://github.com/naazx/argus/actions/workflows/ci.yml)
+<h1 align="center">Argus</h1>
 
-Застосунок, що аналізує фінансові транзакції і знаходить підозрілі операції за набором правил:
-перевищення порога, надмірна частота, відхилення від звичної поведінки рахунку, перекази по колу.
-Правила можна комбінувати, а якість кожного — перевіряти на згенерованих даних з відомими сценаріями шахрайства.
+<p align="center">
+  Fraud detection for bank transactions with explainable rules — and a way to measure how good each rule is.
+</p>
 
-Курсовий проєкт з об'єктно-орієнтованого програмування (2 курс, варіант 7 «Аналіз транзакцій та виявлення
-нетипових операцій»). Назва — від Аргуса, стоокого вартового з грецьких міфів.
+<p align="center">
+  <a href="https://github.com/naazx/argus/actions/workflows/ci.yml"><img src="https://github.com/naazx/argus/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/naazx/argus/releases/latest"><img src="https://img.shields.io/github/v/release/naazx/argus?label=download" alt="Download"></a>
+  <img src="https://img.shields.io/badge/C%2B%2B-17-blue" alt="C++17">
+  <img src="https://img.shields.io/badge/Qt-6-41cd52" alt="Qt 6">
+</p>
 
-![Argus, світла тема](docs/Пояснення/img/etap-6-light.png)
+<p align="center">
+  <b>English</b> · <a href="README.uk.md">Українська</a>
+</p>
 
-![Argus, темна тема: якість правил](docs/Пояснення/img/etap-6-quality-dark.png)
+![Argus: transactions with the reasons why they are suspicious](docs/images/en-light-transactions.png)
 
-## Можливості
+Argus reads accounts and transactions, runs them through a set of rules — amount threshold, frequency, deviation
+from the usual amount, money moving in a cycle — and explains every alert in plain words. It also generates data
+with known fraud, so you can see each rule's precision and recall instead of guessing.
 
-- **П'ять правил:** поріг суми, частота операцій (двома способами), відхилення від звичної суми (z-оцінка),
-  цикли переказів A → B → C → A і складене «незвична велика сума».
-- **Комбінування правил:** І, АБО і зважене голосування — складене правило саме є правилом (патерн Composite).
-- **Генератор даних** з чотирма сценаріями шахрайства і відомою відповіддю: перевірка вкраденої картки, захоплення
-  рахунку, рахунок-дроп, «карусель» для відмивання.
-- **Оцінка якості:** точність, повнота і F1 для кожного правила і для всіх разом.
-- **Заміри швидкодії** двох способів правила частоти з графіком.
-- **Живий режим:** транзакції надходять по одній, тривоги з'являються одразу.
-- **Файли:** CSV на вході, звіт у CSV або JSON, налаштування правил у JSON (власний розбирач JSON).
-  Зіпсовані рядки не зупиняють завантаження — програма показує їх з номерами рядків.
-- **Інтерфейс:** світла й темна теми, картки-показники, пошук і фільтр, налаштування правил у вікні.
+Named after Argus Panoptes, the hundred-eyed watchman of Greek myth.
 
-## Результати
+## Download
 
-Згенеровані дані, зерно 42: 1153 транзакції, з них 75 шахрайських.
+**macOS (Apple Silicon and Intel):** [latest release](https://github.com/naazx/argus/releases/latest) → open the
+DMG → drag Argus to Applications. The app is not notarized, so on first launch right-click it and choose
+**Open**. Or [build from source](#build-from-source).
 
-| Правило | Влучило | Хибні тривоги | Пропущено | Точність | Повнота | F1 |
-|---|---|---|---|---|---|---|
-| Поріг | 7 | 0 | 68 | 100 % | 9 % | 0.17 |
-| Частота | 16 | 0 | 59 | 100 % | 21 % | 0.35 |
-| Відхилення | 10 | 56 | 65 | 15 % | 13 % | 0.14 |
-| Цикл | 16 | 0 | 59 | 100 % | 21 % | 0.35 |
-| Незвична велика сума (відхилення **І** сума ≥ 2000 ₴) | 10 | 1 | 65 | 91 % | 13 % | 0.23 |
-| **Усі правила разом** | 42 | 56 | 33 | 43 % | 56 % | 0.49 |
-| **Усі разом без окремого відхилення** | 42 | 1 | 33 | **98 %** | 56 % | **0.71** |
+## Highlights
 
-- Поріг, частота і цикл не дають жодної хибної тривоги, але кожне бачить лише свій тип шахрайства.
-- Окреме правило відхилення часто помиляється: звичайні перекази й зняття готівки більші за звичну покупку.
-- Складене правило «відхилення **І** велика сума» знаходить те саме, що й відхилення, але з однією хибною тривогою
-  замість 56. Якщо прибрати окреме відхилення, точність усіх правил разом зростає з 43 % до 98 % без втрати повноти —
-  це головний аргумент на користь комбінування правил.
+- **Five rules, all explainable.** Each alert says why: *"amount 31042.43 exceeds the limit 10000.00 for a
+  personal account"*, *"money went around the cycle C → A → B → C in 20 min"*.
+- **Composite rules.** AND, OR and weighted vote; a composite rule is itself a rule, so they nest into trees.
+- **Measured, not guessed.** A generator injects four fraud scenarios — card testing, account takeover, money
+  mule, carousel — with ground-truth labels; the Rule Quality tab shows precision, recall and F1.
+- **Live mode.** Transactions stream in one by one; alerts appear as they happen.
+- **Two algorithms, one benchmark.** The frequency rule exists as an O(n) sliding window and an O(n²) naive scan;
+  the Performance tab plots both.
+- **Robust input.** Damaged CSV lines do not stop loading — they are listed with line numbers.
+- **English and Ukrainian UI, light and dark themes.**
 
-Знайдено за сценаріями: захоплення рахунку 5 з 5, «карусель» 16 з 26, перевірка картки 13 з 25, дроп 8 з 19.
-Частина шахрайства навмисно непомітна (перші пробні покупки, вхідний переказ дропу), тому повнота не 100 %.
+## Results
 
-### Швидкодія правила частоти
+Generated data, seed 42: 1 153 transactions, 75 of them fraudulent.
 
-Release-збірка, Apple M4, медіана з 7 запусків, 4 рахунки:
+| | Precision | Recall | F1 |
+|---|---:|---:|---:|
+| All rules | 43 % | 56 % | 0.49 |
+| All rules, composite instead of plain deviation | **98 %** | 56 % | **0.71** |
 
-| Транзакцій | Ковзне вікно, мс | Наївний перегляд, мс | У скільки разів |
-|---|---|---|---|
-| 2 000 | 0.5 | 0.7 | 1.4 |
-| 8 000 | 1.2 | 5.4 | 4.7 |
-| 16 000 | 2.1 | 20.6 | 9.6 |
-| 32 000 | 4.5 | 82.8 | 18.3 |
-| 64 000 | 9.2 | 334.3 | 36.2 |
+The plain deviation rule raises 56 false alarms — transfers and cash withdrawals are naturally larger than
+purchases. The composite *"deviation **and** amount ≥ 2 000"* catches the same fraud with one false alarm.
+On 64 000 transactions the sliding window is **36× faster** than the naive scan with identical results.
+Details: [rules and algorithms](docs/algorithms.md).
 
-Удвічі більше даних — ковзне вікно працює вдвічі довше (O(n) на весь аналіз), а наївний перегляд — учетверо (O(n²)).
-Результати обох способів однакові: це перевіряє тест на 3000 випадкових операцій.
+<table>
+  <tr>
+    <td><img src="docs/images/en-light-quality.png" alt="Rule quality"></td>
+    <td><img src="docs/images/en-dark-live.png" alt="Live mode, dark theme"></td>
+  </tr>
+  <tr>
+    <td><img src="docs/images/en-light-rules.png" alt="Rule settings"></td>
+    <td><img src="docs/images/en-dark-performance.png" alt="Performance benchmark"></td>
+  </tr>
+</table>
 
-## Архітектура
+## How it works
 
 ```
-code/core   бібліотека argus_core: модель, правила, аналіз, генератор, файли — лише стандартна бібліотека C++
-code/app    Qt-застосунок: лише показує те, що порахувало ядро
-code/tools  argus_fraudgen — генерує дані в папку
-code/tests  97 тестів (doctest)
+CSV files / generator ──► TransactionSet ──► Analyzer ──► Report ──► Qt UI
+                                               │
+                                     for each transaction, in time order:
+                                     ask every Rule → Finding (score, reason)
 ```
 
-ООП і патерни: абстрактні класи `Rule`, `CompositeRule`, `FraudScenario`, `ReportWriter`; інтерфейси
-`TransactionHistory`, `AnalysisObserver`, `Themeable`; **Strategy** (правила), **Composite** (складені правила),
-**Template Method** (`CompositeRule::inspect`, `ReportWriter::write`), **Observer** (живий режим),
-**Factory** (`RuleFactory`, `ReportWriter::forFile`). Власні алгоритми: ковзне вікно, алгоритм Велфорда, пошук
-у глибину по графу переказів, скінченний автомат для CSV, розбір JSON рекурсивним спуском, перетворення дат
-(алгоритм Хіннанта).
+- **Core** (`code/core`, library `argus_core`): plain C++17, no Qt — model, rules, analyzer, metrics, generator,
+  CSV and JSON parsers written from scratch.
+- **App** (`code/app`): Qt 6 Widgets and Charts; only displays what the core computed.
+- A rule sees a read-only view of the past only, so batch analysis and live mode give identical results.
+- Strategy (rules), Composite (composite rules), Observer (live mode), Template Method, Factory Method.
 
-UML-діаграми класів і послідовностей: [`docs/UML/`](docs/UML/UML%20—%20огляд.md).
-Докладніше: [`docs/Опис проєкту.md`](docs/Опис%20проєкту.md) (задача, класи, рішення),
-[`docs/Принципи коду.md`](docs/Принципи%20коду.md) (ООП, SOLID, стиль),
-[`docs/Загальний план.md`](docs/Загальний%20план.md) (етапи).
+More: [architecture](docs/architecture.md) with UML diagrams · [rules and algorithms](docs/algorithms.md) ·
+[roadmap](docs/roadmap.md).
 
-## Стек
+## Build from source
 
-- C++17, Qt 6 (Widgets, Charts, Svg), CMake
-- Тести: doctest; CI: GitHub Actions (Linux і macOS)
-- Без бази даних і сторонніх бібліотек у ядрі
-
-## Як зібрати і запустити
-
-Потрібні Qt 6 (у `~/Qt`) і CMake. З папки `code/`:
+Requirements: CMake 3.21+, a C++17 compiler, Qt 6.5+ with Charts and Svg.
 
 ```bash
-cmake --preset debug && cmake --build --preset debug && ctest --preset debug
+cmake -S code -B build -DCMAKE_PREFIX_PATH=~/Qt/6.10.2/macos -DCMAKE_BUILD_TYPE=Release
+cmake --build build --parallel
+ctest --test-dir build
+open build/app/Argus.app        # macOS; ./build/app/Argus elsewhere
 ```
 
-Запустити застосунок:
-
-```bash
-./build/debug/app/argus
-```
-
-Далі «Згенерувати…» (⌘N), «Приклад» або «Відкрити папку…» (⌘O) з `accounts.csv` і `transactions.csv`
-(і `labels.csv`, якщо відомі правильні відповіді). Або відкрити `code/CMakeLists.txt` у Qt Creator.
-
-Згенерувати набір даних у папку без вікна:
-
-```bash
-./build/debug/tools/argus_fraudgen ~/Desktop/fraud-data 42
-```
-
-Лише ядро і тести, без Qt (так збирає CI):
+Core and tests only, without Qt (this is what CI runs on Linux and macOS):
 
 ```bash
 cmake -S code -B build -DARGUS_BUILD_APP=OFF && cmake --build build && ctest --test-dir build
 ```
 
-## Формат даних
+Package a DMG: `scripts/package-macos.sh` (the release workflow does the same on every `v*` tag).
+
+Generate a data set without the window:
+
+```bash
+./build/tools/argus_fraudgen ~/Desktop/fraud-data 42
+```
+
+## Data format
 
 ```
-accounts.csv:     id,owner,kind                        (kind: personal, business, merchant)
-transactions.csv: id,timestamp,from,to,amount,type     (type: payment, transfer, withdrawal, deposit)
-labels.csv:       transaction_id,scenario              (необов'язковий: які транзакції шахрайські)
+accounts.csv:     id,owner,kind                      kind: personal, business, merchant
+transactions.csv: id,timestamp,from,to,amount,type   type: payment, transfer, withdrawal, deposit
+labels.csv:       transaction_id,scenario            optional: which transactions are fraud
 ```
 
-Час `YYYY-MM-DD HH:MM:SS`, суми в гривнях з крапкою або комою. Налаштування правил і звіт — JSON;
-приклади: [`code/data/`](code/data/).
+Time is `YYYY-MM-DD HH:MM:SS`, amounts use a dot or a comma. Rule settings and reports are JSON.
+Examples: [`code/data/`](code/data/).
 
-## Структура
+## Project layout
 
-| Папка | Що там |
+| Folder | Contents |
 |---|---|
-| `code/core/` | бібліотека з логікою. Не залежить від Qt |
-| `code/app/` | Qt-застосунок: вікно, вкладки, теми, графіки |
-| `code/tools/` | консольна утиліта `argus_fraudgen` |
-| `code/tests/` | тести (doctest) |
-| `code/data/` | приклади даних і налаштувань |
-| `docs/` | опис, план, принципи коду, UML, пояснення до кожного етапу, датовані нотатки, звіт (`docs/Звіт/`) |
-| `.github/workflows/` | CI |
+| `code/core/` | the library: model, rules, analysis, generator, files |
+| `code/app/` | the Qt app, translations, icon, screenshot tool |
+| `code/tools/` | `argus_fraudgen` command-line generator |
+| `code/tests/` | 97 doctest test cases |
+| `code/data/` | sample data and rule settings |
+| `docs/` | architecture, algorithms, UML, roadmap; `docs/uk/` in Ukrainian |
+| `docs/coursework/` | the original coursework report and code listing (Ukrainian, PDF) |
+| `scripts/` | DMG packaging |
+
+## Background
+
+Argus began as a 2nd-year OOP coursework at Lviv Polytechnic (2026) and was then turned into this portfolio
+project. The original report is kept in [docs/coursework](docs/coursework/).

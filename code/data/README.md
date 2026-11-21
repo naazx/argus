@@ -1,16 +1,16 @@
-# Приклади даних
+# Sample data
 
-- `accounts.csv` — рахунки: `id,owner,kind` (`personal`, `business`, `merchant`).
-- `transactions.csv` — операції: `id,timestamp,from,to,amount,type`.
-  - `timestamp` — `YYYY-MM-DD HH:MM:SS` (UTC);
-  - `amount` — у гривнях, до двох знаків після крапки;
-  - `type` — `payment`, `transfer`, `withdrawal` (без `to`) або `deposit` (без `from`).
+- `accounts.csv`: accounts, `id,owner,kind` (`personal`, `business`, `merchant`).
+- `transactions.csv`: transactions, `id,timestamp,from,to,amount,type`.
+  - `timestamp` is `YYYY-MM-DD HH:MM:SS` (UTC);
+  - `amount` has up to two decimals, with a dot or a comma;
+  - `type` is `payment`, `transfer`, `withdrawal` (no `to`) or `deposit` (no `from`).
 
-Поля з комою беруться в лапки: `"Коваль, Петро"`; лапки всередині поля подвоюються: `"ТОВ ""Сонях"""`.
+Fields with a comma are quoted: `"Koval, Petro"`; quotes inside a field are doubled: `"Sunflower ""Agro"" Ltd"`.
 
-Операції T0012–T0017 — навмисний сценарій card testing: п'ять покупок по 1 грн
-за хвилину, а потім одна велика на тому ж сайті. Його мають знайти правила з етапу 2.
+Transactions T0012–T0017 are a deliberate card testing case: five purchases of 1.00 within a minute, then a large
+one at the same online shop. The default rules find it. This sample is also built into the app (**Sample**).
 
-`rules-precise.json` — налаштування правил без окремого правила відхилення (лишається складене «Незвична
-велика сума»). Відкрийте в застосунку: «Файл → Відкрити налаштування правил…», а потім подивіться на вкладку
-«Якість правил» на згенерованих даних — точність усіх правил разом зросте з ~43 % до ~98 %.
+`rules-precise.json` turns off the plain deviation rule and keeps the composite "Unusual large amount". Open it with
+**File → Open Rule Settings…**, generate data and look at **Rule Quality**: the precision of all rules together goes
+from about 43 % to about 98 %.

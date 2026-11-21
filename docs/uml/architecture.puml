@@ -1,0 +1,42 @@
+@startuml
+!include _style.iuml
+skinparam packageStyle folder
+skinparam ranksep 55
+skinparam nodesep 35
+
+package "code/app — Argus app (Qt 6)\nMainWindow, tabs, table models, themes, translations" as APP {
+}
+package "code/tools — argus_fraudgen" as TOOL {
+}
+package "code/tests — argus_tests (doctest)" as TESTS {
+}
+
+package "code/core — argus_core library (C++17 standard library only)" as CORE {
+  package "Quality\nEvaluator, Labels,\nFrequencyBenchmark" as EVAL {
+  }
+  package "Analysis\nAnalyzer, Report,\nRuleFactory" as ANALYSIS {
+  }
+  package "Generator\nDataGenerator,\nFraudScenario" as GEN {
+  }
+  package "Rules\nRule and subclasses" as RULES {
+  }
+  package "Files\nCSV, JSON,\nReportWriter" as FILES {
+  }
+  package "Data model\nAccount, Transaction,\nTransactionSet" as MODEL {
+  }
+  package "Errors\nArgusError and subclasses" as ERR {
+  }
+}
+
+APP ..> CORE : <<use>>
+TESTS ..> CORE : <<use>>
+TOOL ..> GEN : <<use>>
+TOOL ..> FILES : <<use>>
+EVAL ..> ANALYSIS : <<use>>
+ANALYSIS ..> RULES : <<use>>
+ANALYSIS ..> MODEL : <<use>>
+RULES ..> MODEL : <<use>>
+GEN ..> MODEL : <<use>>
+FILES ..> MODEL : <<use>>
+MODEL ..> ERR : <<use>>
+@enduml

@@ -1,15 +1,23 @@
 # Argus
 
-Курсовий з ООП (варіант 7), C++17 і Qt 6 Widgets, CMake.
+Portfolio project: fraud detection for bank transactions, C++17 and Qt 6 Widgets, CMake. It started as an OOP
+coursework (Lviv Polytechnic, 2026); `docs/coursework/` keeps that report and is frozen.
 
-- Before writing code, read `docs/Принципи коду.md`: classic OOP (classes, inheritance, abstract classes, interfaces as pure virtual classes), RAII and `unique_ptr` ownership, SOLID, no singletons or globals. If a change does not fit, update that note in the same change.
-- Logic lives in `code/core/` (library `argus_core`, standard library only, no Qt). The Qt app in `code/app/` only shows it.
-- Current state and plan: `docs/Загальний план.md`. After each stage: add a dated note in `docs/Розробка/` (what was done, decisions, a "Qt: що нового" section, what was checked) and update the plan and `README.md`. Dated notes are not rewritten.
-- Work in stages; after each stage the app builds and all tests pass. Commit and push straight to `main`, no branches or PRs.
-- Make 2–3 commits per stage (for example: core with tests, app, notes) and push them. Every commit builds and passes tests.
-- Each stage also gets an explanation file `docs/Пояснення/Етап N — <тема>.md` for the owner, who knows C++ but not Qt: walk through every new or changed file (logic and Qt), what each class and method does and why, the Qt concepts used, and likely defense questions. After a stage, stop: the owner reviews the code with the explanation, we discuss it, and only then start the next stage.
-- At the end: UML diagrams and the explanatory note (звіт).
-- `docs/` is the source of truth; a copy lives in the owner's Obsidian vault `mind` (folder `Argus`). After changing notes, sync it: `rsync -a --exclude .DS_Store --exclude .obsidian docs/ ~/Library/Mobile\ Documents/iCloud~md~obsidian/Documents/mind/Argus/`.
+- Logic lives in `code/core/` (library `argus_core`, standard library only, no Qt). The Qt app in `code/app/`
+  (static library `argus_ui` + `Argus.app`) only shows it.
+- Code principles: classic OOP (abstract classes, interfaces as pure virtual classes), RAII and `unique_ptr`
+  ownership, Qt parent-child ownership, no singletons or globals, exceptions from the `ArgusError` hierarchy.
+- English is the main language of code, comments, docs and UI. Ukrainian is a translation:
+  - UI: every string goes through `tr()`; after changing UI text run the `Argus_lupdate` target and fill
+    `code/app/translations/argus_uk.ts`. Rule names and finding reasons from the core are translated in
+    `DisplayText.cpp` by known patterns — keep them in sync when core messages change.
+  - Docs: `README.md` ↔ `README.uk.md`, `docs/*.md` ↔ `docs/uk/*.md`.
+- Comments are few and short: one line, only where the code does not speak for itself.
+- Docs: `docs/architecture.md`, `docs/algorithms.md`, `docs/roadmap.md`, UML sources in `docs/uml/*.puml` rendered
+  to SVG with `plantuml -tsvg`. Screenshots in `docs/images/` come from `build/debug/app/argus_screenshots <dir> en|uk`.
 - Checks, from `code/`: `cmake --preset debug && cmake --build --preset debug && ctest --preset debug`.
-- Comments in code are few and short: one line, only where the code does not speak for itself (units, a non-obvious algorithm step, why this order). No explanations or tutorials in code — those go into `docs/Пояснення/`.
-- Notes and code comments are in Ukrainian; identifiers in English.
+- Commit and push straight to `main` in small commits; every commit builds and passes the tests.
+- Release: bump `project(Argus VERSION …)` in `code/CMakeLists.txt`, push a `vX.Y.Z` tag; the release workflow
+  builds the DMG with `scripts/package-macos.sh` and publishes it with `docs/release-notes.md`.
+- The owner's Obsidian vault `mind/Argus` holds the Ukrainian coursework-era notes as an archive; it is no longer
+  synced from `docs/`.

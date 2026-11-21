@@ -1,0 +1,101 @@
+@startuml
+!include _style.iuml
+left to right direction
+
+abstract class Rule <<abstract>> {
+  - name_ : std::string
+  «constructor» + Rule(name : std::string)
+  + ~Rule() {virtual}
+  + Rule(const Rule&) = delete
+  + name() : const std::string&
+  + {abstract} inspect(transaction : const Transaction&, history : const TransactionHistory&) : std::optional<Finding>
+  + reset() : void {virtual}
+  # makeFinding(transaction : const Transaction&, score : double, reason : std::string) : Finding
+}
+class Finding <<struct>> {
+  + transactionId : std::string
+  + ruleName : std::string
+  + score : double
+  + reason : std::string
+}
+interface TransactionHistory <<interface>>
+
+class ThresholdLimits <<struct>> {
+  + personal : Cents
+  + business : Cents
+  + merchant : Cents
+}
+class ThresholdRule <<final>> {
+  - limits_ : ThresholdLimits
+  «constructor» + ThresholdRule(limits : ThresholdLimits)
+  + inspect(transaction, history) : std::optional<Finding>
+  - limitFor(kind : AccountKind) : Cents
+}
+class FrequencyLimits <<struct>> {
+  + maxCount : std::size_t
+  + window : Timestamp
+}
+class FrequencyRule <<final>> {
+  - limits_ : FrequencyLimits
+  - windows_ : std::unordered_map<AccountId, std::deque<Timestamp>>
+  «constructor» + FrequencyRule(limits : FrequencyLimits)
+  + inspect(transaction, history) : std::optional<Finding>
+  + reset() : void
+}
+class NaiveFrequencyRule <<final>> {
+  - limits_ : FrequencyLimits
+  «constructor» + NaiveFrequencyRule(limits : FrequencyLimits)
+  + inspect(transaction, history) : std::optional<Finding>
+}
+class "frequency_rule.h" as FrequencyHelpers <<utility>> {
+  + validateFrequencyLimits(limits) : void
+  + describeFrequency(count, limits) : std::string
+  + frequencyScore(count, limits) : double
+}
+class DeviationLimits <<struct>> {
+  + maxZScore : double
+  + minHistory : std::size_t
+}
+class DeviationRule <<final>> {
+  - limits_ : DeviationLimits
+  - stats_ : std::unordered_map<AccountId, RunningStats>
+  «constructor» + DeviationRule(limits : DeviationLimits)
+  + inspect(transaction, history) : std::optional<Finding>
+  + reset() : void
+}
+class "DeviationRule::RunningStats" as RunningStats {
+  - count_ : std::size_t
+  - mean_ : double
+  - m2_ : double
+  + add(value : double) : void
+  + count() : std::size_t
+  + mean() : double
+  + standardDeviation() : double
+}
+class CycleLimits <<struct>> {
+  + maxLength : std::size_t
+  + window : Timestamp
+}
+class CycleRule <<final>> {
+  - limits_ : CycleLimits
+  «constructor» + CycleRule(limits : CycleLimits)
+  + inspect(transaction, history) : std::optional<Finding>
+  - search(history, path : std::vector<AccountId>&, target, notBefore : Timestamp, firstTime : Timestamp&) : bool
+}
+
+Rule <|-- ThresholdRule
+Rule <|-- FrequencyRule
+Rule <|-- NaiveFrequencyRule
+Rule <|-- DeviationRule
+Rule <|-- CycleRule
+ThresholdRule "1" *-- "1" ThresholdLimits : limits_
+FrequencyRule "1" *-- "1" FrequencyLimits : limits_
+NaiveFrequencyRule "1" *-- "1" FrequencyLimits : limits_
+DeviationRule "1" *-- "1" DeviationLimits : limits_
+DeviationRule "1" *-- "0..*" RunningStats : stats_
+CycleRule "1" *-- "1" CycleLimits : limits_
+FrequencyRule ..> FrequencyHelpers : <<use>>
+NaiveFrequencyRule ..> FrequencyHelpers : <<use>>
+Rule ..> Finding : <<create>>
+Rule ..> TransactionHistory : <<use>>
+@enduml
