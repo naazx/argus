@@ -28,7 +28,7 @@ protected:
 
     virtual std::optional<Finding> combine(const Transaction& transaction, const std::vector<ChildResult>& results) const = 0;
 
-    static std::string joinReasons(const std::vector<ChildResult>& results);
+    static std::vector<Finding> firedParts(const std::vector<ChildResult>& results);
 
 private:
     struct Child {

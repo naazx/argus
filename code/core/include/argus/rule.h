@@ -24,6 +24,8 @@ public:
 
 protected:
     Finding makeFinding(const Transaction& transaction, double score, std::string reason) const;
+    Finding makeFinding(const Transaction& transaction, double score, ReasonCode code, std::vector<std::string> args,
+        std::vector<Finding> parts = {}) const;
 
 private:
     std::string name_;

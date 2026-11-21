@@ -46,7 +46,8 @@ std::optional<Finding> DeviationRule::inspect(const Transaction& transaction, co
     if (transaction.from().empty())
         return std::nullopt;
 
-    RunningStats& stats = stats_[transaction.from()];
+    const std::string type = limits_.perType ? formatTransactionType(transaction.type()) : "transaction";
+    RunningStats& stats = stats_[transaction.from() + '\n' + type];
     const auto amount = static_cast<double>(transaction.amount());
 
     std::optional<Finding> finding;
@@ -56,10 +57,9 @@ std::optional<Finding> DeviationRule::inspect(const Transaction& transaction, co
         const double z = (amount - stats.mean()) / deviation;
         if (z > limits_.maxZScore) {
             const auto mean = static_cast<Cents>(std::llround(stats.mean()));
-            finding = makeFinding(transaction, z / (2.0 * limits_.maxZScore),
-                "amount " + formatMoney(transaction.amount()) + " is " + formatDecimal(z)
-                    + " standard deviations above the usual " + formatMoney(mean) + " (allowed up to "
-                    + formatDecimal(limits_.maxZScore) + ")");
+            finding = makeFinding(transaction, z / (2.0 * limits_.maxZScore), ReasonCode::Deviation,
+                {formatMoney(transaction.amount()), formatDecimal(z), formatMoney(mean), type,
+                    formatDecimal(limits_.maxZScore)});
         }
     }
     stats.add(amount);

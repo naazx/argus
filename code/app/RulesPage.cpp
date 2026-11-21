@@ -177,8 +177,9 @@ void RulesPage::setSettings(const argus::RuleSettings& settings)
     maxLength_->setValue(static_cast<int>(settings.cycle.maxLength));
     cycleWindowHours_->setValue(static_cast<int>(settings.cycle.window / kSecondsPerHour));
 
-    combined_->setChecked(settings.combinedEnabled);
-    combinedMinAmount_->setValue(toHryvnias(settings.combinedMinAmount));
+    combined_->setChecked(!settings.composites.empty());
+    if (!settings.composites.empty())
+        combinedMinAmount_->setValue(toHryvnias(settings.composites.front().children.back().amount));
 }
 
 argus::RuleSettings RulesPage::settings() const
@@ -191,13 +192,16 @@ argus::RuleSettings RulesPage::settings() const
     result.frequency = {static_cast<std::size_t>(maxCount_->value()), frequencyWindow_->value()};
 
     result.deviationEnabled = deviation_->isChecked();
-    result.deviation = {maxZScore_->value(), static_cast<std::size_t>(minHistory_->value())};
+    result.deviation.maxZScore = maxZScore_->value();
+    result.deviation.minHistory = static_cast<std::size_t>(minHistory_->value());
 
     result.cycleEnabled = cycle_->isChecked();
     result.cycle = {static_cast<std::size_t>(maxLength_->value()),
         static_cast<argus::Timestamp>(cycleWindowHours_->value()) * kSecondsPerHour};
 
-    result.combinedEnabled = combined_->isChecked();
-    result.combinedMinAmount = toCents(combinedMinAmount_);
+    if (combined_->isChecked())
+        result.composites.front().children.back().amount = toCents(combinedMinAmount_);
+    else
+        result.composites.clear();
     return result;
 }

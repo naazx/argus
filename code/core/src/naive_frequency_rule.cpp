@@ -23,7 +23,7 @@ std::optional<Finding> NaiveFrequencyRule::inspect(const Transaction& transactio
 
     if (count <= limits_.maxCount)
         return std::nullopt;
-    return makeFinding(transaction, frequencyScore(count, limits_), describeFrequency(count, limits_));
+    return makeFinding(transaction, frequencyScore(count, limits_), ReasonCode::Frequency, frequencyArgs(count, limits_));
 }
 
 } // namespace argus

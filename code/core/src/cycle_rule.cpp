@@ -31,8 +31,7 @@ std::optional<Finding> CycleRule::inspect(const Transaction& transaction, const 
     const Timestamp duration = transaction.timestamp() - firstTime;
 
     const double score = 1.0 - 0.5 * static_cast<double>(duration) / static_cast<double>(limits_.window);
-    return makeFinding(transaction, score,
-        "money went around the cycle " + route + " in " + std::to_string(duration / 60) + " min");
+    return makeFinding(transaction, score, ReasonCode::Cycle, {route, std::to_string(duration / 60)});
 }
 
 // depth-first search with backtracking

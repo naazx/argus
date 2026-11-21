@@ -10,6 +10,7 @@ namespace argus {
 struct DeviationLimits {
     double maxZScore = 0.0;
     std::size_t minHistory = 0;
+    bool perType = true; // separate statistics for payments, transfers and withdrawals
 };
 
 class DeviationRule final : public Rule {
@@ -34,7 +35,7 @@ private:
     };
 
     DeviationLimits limits_;
-    std::unordered_map<AccountId, RunningStats> stats_;
+    std::unordered_map<std::string, RunningStats> stats_; // key: account, or account and type
 };
 
 } // namespace argus

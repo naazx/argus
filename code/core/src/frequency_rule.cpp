@@ -10,10 +10,9 @@ void validateFrequencyLimits(const FrequencyLimits& limits)
         throw ValidationError("frequency rule count and window must be positive");
 }
 
-std::string describeFrequency(std::size_t count, const FrequencyLimits& limits)
+std::vector<std::string> frequencyArgs(std::size_t count, const FrequencyLimits& limits)
 {
-    return std::to_string(count) + " transactions in " + std::to_string(limits.window)
-        + " s, allowed at most " + std::to_string(limits.maxCount);
+    return {std::to_string(count), std::to_string(limits.window), std::to_string(limits.maxCount)};
 }
 
 double frequencyScore(std::size_t count, const FrequencyLimits& limits)
@@ -42,7 +41,7 @@ std::optional<Finding> FrequencyRule::inspect(const Transaction& transaction, co
     const std::size_t count = window.size();
     if (count <= limits_.maxCount)
         return std::nullopt;
-    return makeFinding(transaction, frequencyScore(count, limits_), describeFrequency(count, limits_));
+    return makeFinding(transaction, frequencyScore(count, limits_), ReasonCode::Frequency, frequencyArgs(count, limits_));
 }
 
 void FrequencyRule::reset()

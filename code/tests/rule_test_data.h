@@ -29,6 +29,14 @@ public:
         return *this;
     }
 
+    RuleTestData& transfer(argus::Timestamp time, argus::Cents hryvnias, const argus::AccountId& from = "ACC1",
+        const argus::AccountId& to = "BIZ1")
+    {
+        set_.add(argus::Transaction("T" + std::to_string(next_++), time, from, to, hryvnias * 100,
+            argus::TransactionType::Transfer));
+        return *this;
+    }
+
     const argus::TransactionSet& set() const { return set_; }
 
     argus::Report run(std::unique_ptr<argus::Rule> rule) const

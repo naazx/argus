@@ -14,6 +14,7 @@ add_library(argus_core
     src/default_generator.cpp
     src/deviation_rule.cpp
     src/errors.cpp
+    src/finding.cpp
     src/evaluator.cpp
     src/fraud_scenario.cpp
     src/frequency_benchmark.cpp

@@ -27,9 +27,8 @@ std::optional<Finding> ThresholdRule::inspect(const Transaction& transaction, co
         return std::nullopt;
 
     const double score = static_cast<double>(transaction.amount()) / (2.0 * static_cast<double>(limit));
-    return makeFinding(transaction, score,
-        "amount " + formatMoney(transaction.amount()) + " exceeds the limit " + formatMoney(limit) + " for a "
-            + formatAccountKind(sender->kind()) + " account");
+    return makeFinding(transaction, score, ReasonCode::Threshold,
+        {formatMoney(transaction.amount()), formatMoney(limit), formatAccountKind(sender->kind())});
 }
 
 Cents ThresholdRule::limitFor(AccountKind kind) const

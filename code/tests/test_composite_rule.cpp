@@ -143,7 +143,7 @@ TEST_CASE("RuleFactory: rules from settings")
     CHECK(RuleFactory().create(settings).ruleCount() == 5);
 
     settings.frequencyEnabled = false;
-    settings.combinedEnabled = false;
+    settings.composites.clear();
     CHECK(RuleFactory().create(settings).ruleCount() == 3);
 
     settings.cycle.maxLength = 2;

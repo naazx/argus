@@ -33,7 +33,20 @@ TEST_CASE("RuleSettingsFile: what is saved reads back")
     settings.frequency = {7, 90};
     settings.deviation.maxZScore = 2.5;
     settings.cycle = {4, 7'200};
-    settings.combinedMinAmount = 999'99;
+    settings.deviation.perType = false;
+    settings.composites.front().children.back().amount = 999'99;
+
+    RuleNode cycle;
+    cycle.kind = RuleNode::Kind::Cycle;
+    cycle.weight = 2.0;
+    RuleNode frequency;
+    frequency.kind = RuleNode::Kind::Frequency;
+    RuleNode weighted;
+    weighted.kind = RuleNode::Kind::Weighted;
+    weighted.name = "Busy or circular";
+    weighted.threshold = 0.4;
+    weighted.children = {cycle, frequency};
+    settings.composites.push_back(weighted);
 
     const TempFile file("", "rules.json");
     RuleSettingsFile().save(file.path(), settings);
@@ -47,7 +60,26 @@ TEST_CASE("RuleSettingsFile: what is saved reads back")
     CHECK(back.deviation.maxZScore == 2.5);
     CHECK(back.cycle.maxLength == 4);
     CHECK(back.cycle.window == 7'200);
-    CHECK(back.combinedMinAmount == 999'99);
+    CHECK_FALSE(back.deviation.perType);
+    REQUIRE(back.composites.size() == 2);
+    CHECK(back.composites[0].children.back().amount == 999'99);
+    const RuleNode& readBack = back.composites[1];
+    CHECK(readBack.kind == RuleNode::Kind::Weighted);
+    CHECK(readBack.name == "Busy or circular");
+    CHECK(readBack.threshold == 0.4);
+    REQUIRE(readBack.children.size() == 2);
+    CHECK(readBack.children[0].kind == RuleNode::Kind::Cycle);
+    CHECK(readBack.children[0].weight == 2.0);
+    CHECK(RuleFactory().create(back).ruleCount() == 5);
+}
+
+TEST_CASE("RuleSettingsFile: files from version 1.0 keep their composite rule")
+{
+    const auto load = [](const char* json) { return RuleSettingsFile::fromJson(JsonValue::parse(json)); };
+    const RuleSettings changed = load(R"({"unusualLargeAmount": {"enabled": true, "minAmount": "500.00"}})");
+    REQUIRE(changed.composites.size() == 1);
+    CHECK(changed.composites[0].children.back().amount == 500'00);
+    CHECK(load(R"({"unusualLargeAmount": {"enabled": false}})").composites.empty());
 }
 
 TEST_CASE("RuleSettingsFile: missing fields get defaults")
@@ -70,6 +102,10 @@ TEST_CASE("RuleSettingsFile: invalid content")
     CHECK_THROWS_AS(load(R"({"threshold": {"personal": "abc"}})"), ValidationError);
     CHECK_THROWS_AS(load(R"({"cycle": {"maxLength": 2}})"), ValidationError);
     CHECK_THROWS_AS(load(R"({"cycle": {"enabled": 1}})"), ValidationError);
+    CHECK_THROWS_AS(load(R"({"composites": {}})"), ValidationError);
+    CHECK_THROWS_AS(load(R"({"composites": [{"kind": "both", "name": "X"}]})"), ValidationError);
+    CHECK_THROWS_AS(load(R"({"composites": [{"kind": "all", "name": "Empty", "children": []}]})"), ValidationError);
+    CHECK_THROWS_AS(load(R"({"composites": [{"kind": "deviation"}]})"), ValidationError);
 
     CHECK_THROWS_AS(RuleSettingsFile().load("/no/such/rules.json"), FileError);
     const TempFile broken("{ not json", "rules.json");
@@ -114,6 +150,6 @@ TEST_CASE("RuleSettingsFile: the data/ sample reads")
 {
     const RuleSettings settings = RuleSettingsFile().load(std::string(ARGUS_DATA_DIR) + "/rules-precise.json");
     CHECK_FALSE(settings.deviationEnabled);
-    CHECK(settings.combinedEnabled);
+    CHECK(settings.composites.size() == 1);
     CHECK(RuleFactory().create(settings).ruleCount() == 4);
 }

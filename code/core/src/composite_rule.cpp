@@ -41,17 +41,13 @@ void CompositeRule::reset()
         child.rule->reset();
 }
 
-std::string CompositeRule::joinReasons(const std::vector<ChildResult>& results)
+std::vector<Finding> CompositeRule::firedParts(const std::vector<ChildResult>& results)
 {
-    std::string text;
-    for (const ChildResult& result : results) {
-        if (!result.finding)
-            continue;
-        if (!text.empty())
-            text += "; ";
-        text += result.finding->ruleName + ": " + result.finding->reason;
-    }
-    return text;
+    std::vector<Finding> parts;
+    for (const ChildResult& result : results)
+        if (result.finding)
+            parts.push_back(*result.finding);
+    return parts;
 }
 
 AllOfRule::AllOfRule(std::string name)
@@ -67,7 +63,7 @@ std::optional<Finding> AllOfRule::combine(const Transaction& transaction, const 
             return std::nullopt;
         score = std::min(score, result.finding->score);
     }
-    return makeFinding(transaction, score, joinReasons(results));
+    return makeFinding(transaction, score, ReasonCode::AllOf, {}, firedParts(results));
 }
 
 AnyOfRule::AnyOfRule(std::string name)
@@ -84,7 +80,7 @@ std::optional<Finding> AnyOfRule::combine(const Transaction& transaction, const 
     }
     if (!score)
         return std::nullopt;
-    return makeFinding(transaction, *score, joinReasons(results));
+    return makeFinding(transaction, *score, ReasonCode::AnyOf, {}, firedParts(results));
 }
 
 WeightedRule::WeightedRule(std::string name, double threshold)
@@ -108,9 +104,10 @@ std::optional<Finding> WeightedRule::combine(const Transaction& transaction, con
     if (score < threshold_)
         return std::nullopt;
 
-    char prefix[64];
-    std::snprintf(prefix, sizeof prefix, "weighted score %.2f (threshold %.2f): ", score, threshold_);
-    return makeFinding(transaction, score, prefix + joinReasons(results));
+    char values[2][16];
+    std::snprintf(values[0], sizeof values[0], "%.2f", score);
+    std::snprintf(values[1], sizeof values[1], "%.2f", threshold_);
+    return makeFinding(transaction, score, ReasonCode::Weighted, {values[0], values[1]}, firedParts(results));
 }
 
 } // namespace argus

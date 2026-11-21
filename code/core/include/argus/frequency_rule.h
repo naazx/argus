@@ -26,7 +26,7 @@ private:
 };
 
 void validateFrequencyLimits(const FrequencyLimits& limits);
-std::string describeFrequency(std::size_t count, const FrequencyLimits& limits);
+std::vector<std::string> frequencyArgs(std::size_t count, const FrequencyLimits& limits);
 double frequencyScore(std::size_t count, const FrequencyLimits& limits);
 
 } // namespace argus

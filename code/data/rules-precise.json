@@ -13,15 +13,27 @@
   "deviation": {
     "enabled": false,
     "maxZScore": 3,
-    "minHistory": 3
+    "minHistory": 3,
+    "perType": true
   },
   "cycle": {
     "enabled": true,
     "maxLength": 5,
     "windowSeconds": 21600
   },
-  "unusualLargeAmount": {
-    "enabled": true,
-    "minAmount": "2000.00"
-  }
+  "composites": [
+    {
+      "kind": "all",
+      "name": "Unusual large amount",
+      "children": [
+        {
+          "kind": "deviation"
+        },
+        {
+          "kind": "minAmount",
+          "amount": "2000.00"
+        }
+      ]
+    }
+  ]
 }
